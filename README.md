@@ -1,32 +1,28 @@
-# Cars Arena Web 0.5
+# Cars Arena Web 0.6
 
-Mobile-friendly browser version of Cars Arena, based on the 3.1 reference controls and arena loop.
+Mobile browser version based on Cars Arena 3.1 reference controls and arena loop.
 
-## Version 0.5 changes
+## Version 0.6 changes
 
-- Reined in drift, shockwave, jump and landing effects so they remain readable rather than filling the screen.
-- Restored the six outer crystal beacons and arena rim lights, repositioned so the front towers are visible on mobile.
-- Strengthened car body details, including wheels, cabin, lights and side trim.
-- Made the fall more visible with a longer downward drop and car rotation.
-- Strengthened Normal and Hard AI pressure, prediction, ramming and speed while preserving edge avoidance.
-- Four difficulty choices stay on one row on mobile.
+- Reworked AI routing: Easy roams safely, Normal uses spaced orbit slots without intentional ramming, Hard performs rare timed attacks from a gap instead of permanently chasing the player, Mixed combines classes.
+- Added oriented vehicle collision checks and position separation to reduce cars overlapping or ghosting through each other.
+- Drift now scores points, builds a combo and grants a short reward boost.
+- Added a continuous arena-edge rail and aligned beacon towers with the rounded arena boundary.
 
-## Four optional additions in 0.5
+## Four additions in 0.6
 
 **Visual**
-1. Subtle aurora ribbons in the sky.
-2. Small moving glints on selected ice tiles.
+1. Continuous perimeter barrier with pulse edge lights.
+2. Small sparks on physical car contact.
 
-**Gameplay**
-1. Drift-chain bonuses for consecutive clean drifts.
-2. A short boost after a clean, stable landing.
-
-The optional features can be enabled together using the Extras toggle. They are off by default.
+**Gameplay (optional, off by default)**
+1. Clean near-pass bonus.
+2. Crystal-chain boost.
 
 ## Controls
 
-- Drag horizontally to steer and drift.
-- Tap briefly to jump.
-- Press SHOCK to push opponents away.
+- Drag horizontally to steer.
+- Short tap jumps.
+- SHOCK pushes nearby opponents away.
 
-The static entry page loads the compressed game from the six `game05-*.txt` parts.
+The entry page loads the compressed game from the nine `game06-0*.txt` parts.
