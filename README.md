@@ -1,0 +1,1 @@
+# Cars Arena Web\n\nMobile-friendly browser version of Cars Arena. The page loads the self-contained game from `game.html.gz.b64`.\n\n## Publish\n\nIn repository Settings → Pages, set the build and deployment source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` then publishes the site on every push to `main`.\n
