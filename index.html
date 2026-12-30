@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071728">
-<title>Cars Arena Web 0.6</title>
+<title>Cars Arena Web 0.8</title>
 <style>html,body{margin:0;width:100%;height:100%;background:#061322;color:#eefaff;font:16px system-ui}#loading{height:100%;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style>
 </head>
 <body>
-<div id="loading">CARS ARENA WEB 0.6<br>Spiel wird geladen …</div>
+<div id="loading">CARS ARENA WEB 0.8<br>Spiel wird geladen …</div>
 <script>
 (async()=>{
  try{
-  const names=["game06-01.txt","game06-02.txt","game06-03.txt","game06-04.txt","game06-05.txt","game06-06.txt","game06-07.txt","game06-08.txt","game06-09.txt"];
+  const names=["game08-01.txt","game08-02.txt","game08-03.txt","game08-04.txt","game08-05.txt","game08-07.txt"];
   const parts=await Promise.all(names.map(async name=>{
-   const r=await fetch("./"+name+"?v=06",{cache:"no-store"});
+   const r=await fetch("./"+name+"?v=08",{cache:"no-store"});
    if(!r.ok) throw new Error("Spieldatei "+name+" nicht erreichbar ("+r.status+")");
    return (await r.text()).trim();
   }));
   const encoded=parts.join("");
-  if(encoded.length!==25968) throw new Error("Spieldaten unvollständig: "+encoded.length+" Zeichen");
+  if(encoded.length!==30368) throw new Error("Spieldaten unvollständig: "+encoded.length+" Zeichen");
   const binary=atob(encoded),bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
   if(!("DecompressionStream" in window)) throw new Error("Dein Browser unterstützt das benötigte Komprimierungsformat nicht.");
