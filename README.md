@@ -1,45 +1,35 @@
-# Cars Arena Web 0.8
+# Cars Arena Web 0.9
 
-Mobile browser version of Cars Arena. The playable web build is a Canvas-based 2.5D arena game.
+Mobile browser version of Cars Arena. The public GitHub Pages entry point is:
+https://paulmaleta2012-lab.github.io/Cars-arena-web/
 
-## Version 0.8 changes
+## Included in 0.9
 
-- AI now uses individual racing lanes and checks the center path plus both wheel tracks ahead for warning, sinking and missing tiles.
-- Leicht, Normal, Schwer and Gemischt have distinct driving profiles. Normal and Hard should survive much longer by planning safer routes and jumping before holes.
-- Vehicle-to-vehicle contact uses oriented hitboxes and physical separation.
-- Drifting now rewards controlled slip angles: hold the drift in the 17–41 degree range (ideal 23–34 degrees), then release to receive combo points and a speed boost.
-- Shockwave has a much wider radius and stronger knockback/stun.
-- Exactly three larger, clearly labeled power-ups spawn per match: Flamme (speed), Schild (blocks one hit), and Eisgriff (traction).
-- Menu background includes four moving cars; original procedural music/sounds can be enabled in the menu; tapping the logo seven times reveals a small Easter egg.
-- Current playable car: BLITZ (01/10), ability: SCHOCK.
+- A minimal main menu and a separate garage/setup screen.
+- Ten selectable vehicles with individual stats and abilities.
+- Four playable modes: Survival, Police Escape, Bulldozer Run and Drift Rush.
+- Police Escape: survive the pursuit for 65 seconds.
+- Bulldozer Run: reach all eight checkpoints while staying ahead of the bulldozer; missed sections return the player to the last checkpoint.
+- Drift Rush: pass eight drift gates and earn points for controlled drifts.
+- Three power-ups with pickup hitboxes aligned to the visible badges.
+- Improved vehicle side details, towers, jump/landing effects and procedural sound effects.
+- Extras have an explanation panel and can be toggled.
 
-## Four new additions in 0.8
+## Four new additions in 0.9
 
-**Visual**
-1. Shock impact rings.
-2. Boost and flame trails.
+**Graphics**
+1. Dynamic showroom presentation with a rotating vehicle platform and moving background traffic.
+2. An approaching bulldozer visual whose scale and glow communicate its distance.
 
 **Gameplay**
-1. Perfect-drift multiplier and boost reward.
-2. Multi-hit shock combo.
-
-The optional gameplay extras are off by default and can be enabled using the Extras switch.
-
-## Planned roadmap
-
-- Ten cars, each with a distinct ability and visual identity.
-- Tutorial and short story introduction.
-- Fifteen minigames such as drift challenges, police chase, obstacle courses and combat.
-- Online rooms (maximum five cars; bots fill empty seats).
-- Full garage, detailed settings, sound/music controls, more menu animation and Easter eggs.
-
-These roadmap items are plans, not finished game features.
+1. Power-ups can spawn in all three street modes.
+2. Vehicle abilities are adjusted to the mode, including knockback in police pursuit and gate protection in Drift Rush.
 
 ## Controls
 
-- Drag horizontally to steer.
-- Hold a controlled drift angle, then release for a drift boost.
-- Tap briefly to jump.
-- Press SHOCK to push nearby opponents away.
+- Touch: drag horizontally to steer; tap briefly to jump.
+- Keyboard: A/D or arrow keys to steer; Space to jump.
+- The ability button activates the selected vehicle's skill.
+- Use the TON control to enable or disable sound.
 
-The entry page loads the compressed 0.8 build from six game08 payload files.
+Online multiplayer and the Android/Java port are not included in this web build.
