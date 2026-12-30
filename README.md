@@ -1,14 +1,19 @@
-# Cars Arena Web 0.3
+# Cars Arena Web 0.4
 
-Mobile-friendly browser version of Cars Arena, based on the driving model and 3D perspective of the Python/Pygame 3.1 reference. The static page loads the self-contained compressed game from `game.html.gz.b64`.
+Mobile-friendly browser version of Cars Arena, based on the 3.1 reference controls and arena loop.
+
+## Version 0.4 changes
+
+- Fixed the rendering-loop crash that caused the arena to disappear after starting.
+- Four difficulty choices fit on one row on mobile: Easy, Normal, Hard, Mixed.
+- Replaced two unclear assist checkboxes with one explained optional gameplay-extra toggle.
+- Added visible ice cracks before tile collapse and camera lean while steering.
+- Added optional drift-combo boost and clean-landing bonus.
 
 ## Controls
 
 - Drag horizontally to steer and drift.
-- A short tap on the arena jumps.
-- Use SHOCK to push nearby opponents away.
-- Optional assists: slipstream boost and one-use edge stabilizer.
+- Tap briefly to jump.
+- Press SHOCK to push opponents away.
 
-## Publishing
-
-GitHub Pages is configured to publish the `main` branch from the repository root.
+The static entry page loads the compressed game from the four `game04-*.txt` parts.
