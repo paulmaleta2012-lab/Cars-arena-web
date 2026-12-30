@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071728">
+<title>Cars Arena</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#061322;color:#eefaff;font:16px system-ui}#loading{height:100%;display:grid;place-items:center;text-align:center}</style>
+</head>
+<body>
+<div id="loading">CARS ARENA<br>Webversion wird geladen …</div>
+<script>
+(async()=>{
+  try {
+    const response=await fetch("./game.html.gz.b64",{cache:"no-store"});
+    if(!response.ok) throw new Error("Spiel-Datei nicht gefunden ("+response.status+")");
+    const encoded=(await response.text()).trim();
+    const binary=atob(encoded);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    if(!("DecompressionStream" in window)) throw new Error("Dieser Browser unterstützt die Komprimierung nicht.");
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const html=await new Response(stream).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch(error) {
+    document.getElementById("loading").textContent="Cars Arena konnte nicht geladen werden: "+error.message;
+  }
+})();
+</script>
+</body>
+</html>
