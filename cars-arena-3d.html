@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#061522">
-<title>Cars Arena · 3D Alpha 0.2</title>
+<title>Cars Arena · 3D Alpha 0.3 Dev Build</title>
 <style>
 :root{color-scheme:dark;--cyan:#62eaff;--mint:#7df7cd;--panel:rgba(5,18,31,.91);--line:rgba(111,225,255,.32);--gold:#ffcf70}
 *{box-sizing:border-box}
@@ -203,6 +203,17 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 .tutorial-footer{display:flex;gap:9px;margin-top:14px}
 .tutorial-footer .btn{flex:1;min-height:48px}
 @media(max-width:390px){.home-wallet{padding:10px;gap:8px}.home-wallet strong{font-size:17px}.dev-pill{font-size:7px;max-width:105px}.home-nav-btn{min-height:64px;padding:10px}.mode-card{min-height:63px}.speech-card{min-height:156px}}
+
+/* Alpha 0.3 garage fit and mobile menu */
+#garageScreen{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:calc(env(safe-area-inset-bottom) + 4px);justify-content:space-between;gap:0;overflow-y:auto}
+#garageScreen .garage-stage{flex:0 0 40vh;min-height:34vh;justify-content:space-between}
+#garageScreen .shell{max-height:52vh;flex:0 1 auto;padding:12px 14px}
+#garageScreen .modal-head{margin-bottom:7px}
+#garageScreen .vehicle-strip{margin-top:0}
+#garageScreen .sub{margin:7px 0;font-size:10px}
+#garageScreen .vehicle-info{padding:8px 10px}
+#garageScreen .arrow{height:48px}
+@media(max-width:390px){#garageScreen .garage-stage{flex-basis:40vh;min-height:34vh}#garageScreen .shell{max-height:52vh;padding:11px 12px}}
 </style>
 </head>
 <body>
@@ -708,12 +719,12 @@ function updateHomeCar(){
  $("buyCar").style.display=saveData.ownedCars.includes(v.id)?"none":"block";$("buyCar").textContent="KAUFEN · "+v.price+" CR";
  updateCareerUI();
  if(carPreview){try{carPreview.dispose()}catch(e){}carPreview=null}
- if(scene&&camera){carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.30,0);const garageVisible=$("garageScreen").classList.contains("active");camera.target=new BABYLON.Vector3(0,garageVisible?-1.35:1.35,0);camera.radius=garageVisible?15:13}
+ if(scene&&camera){carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.30,0);const garageVisible=$("garageScreen").classList.contains("active");camera.target=new BABYLON.Vector3(0,garageVisible?-2.2:1.35,0);camera.radius=garageVisible?17:13}
 }
 function cycleCar(dir){let idx=VEHICLES.findIndex(v=>v.id===saveData.selectedCar);idx=(idx+dir+VEHICLES.length)%VEHICLES.length;saveData.selectedCar=VEHICLES[idx].id;persist();updateHomeCar();playSfx("select")}
 function openGarage(){
  carPreview=null;setupScene("SHOWROOM",true);showScreen("garageScreen");updateHomeCar();
- if(camera){camera.target=new BABYLON.Vector3(0,-1.35,0);camera.radius=15;camera.beta=1.05}
+ if(camera){camera.target=new BABYLON.Vector3(0,-2.2,0);camera.radius=17;camera.beta=1.08}
 }
 function buyVehicle(id){const v=CAR_BY_ID[id];if(!v||saveData.ownedCars.includes(id))return; if(saveData.credits<v.price){toast("ZU WENIG CREDITS");return}saveData.credits-=v.price;saveData.ownedCars.push(id);saveData.selectedCar=id;persist();renderShop();updateHomeCar();toast(v.name+" FREIGESCHALTET!");playSfx("pickup")}
 function renderShop(){
@@ -918,7 +929,7 @@ function update(dt){
  player.phaseVisual=player.phaseVisual||false;
  const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
  if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
- else{player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=(2.3+Math.sin(modeState.time*2.2)*1.5)*dt;player.yaw=steer*.58}
+ else{player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=Math.sin(modeState.time*2.2)*dt*3.2;player.yaw=steer*.58}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
  if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
  player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
@@ -992,8 +1003,8 @@ $("tutorialNext").onclick=advanceTutorial;
 $("tutorialSkip").onclick=skipTutorial;
 $("musicToggle").onclick=()=>{musicOn=!musicOn;if(musicOn)startMusicAudio();else stopMusicAudio();updateMusicButton()};
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;playSfx("button");if(musicOn)startMusicAudio()},true);
- $("openGarage").onclick=openGarage;$("openShop").onclick=openShop;$("openLobby").onclick=openLobby;$("runQA").onclick=showQA;$("closeQA").onclick=()=>$("qaPanel").style.display="none";
-$("carPrev").onclick=()=>cycleCar(-1);$("carNext").onclick=()=>cycleCar(1);$("garagePrev").onclick=()=>cycleCar(-1);$("garageNext").onclick=()=>cycleCar(1);
+ $("openGarage").onclick=openGarage;$("closeQA").onclick=()=>$("qaPanel").style.display="none";
+$("garagePrev").onclick=()=>cycleCar(-1);$("garageNext").onclick=()=>cycleCar(1);
 $("selectCar").onclick=()=>{if(saveData.ownedCars.includes(saveData.selectedCar)){toast(currentCar().name+" AUSGEWÄHLT");showScreen("homeScreen");updateHomeCar()}else toast("DIESES AUTO MUSS ERST GEKAUFT WERDEN")};
 $("buyCar").onclick=()=>{const v=currentCar();if(saveData.ownedCars.includes(v.id)){toast("BEREITS FREIGESCHALTET");return}buyVehicle(v.id);showScreen("homeScreen");updateHomeCar()};
 $("shopVehicles").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buyVehicle(b.dataset.buy)});
