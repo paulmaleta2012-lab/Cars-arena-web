@@ -1,48 +1,51 @@
-# Cars Arena Web 1.4
+# Cars Arena 2.0 — Babylon.js 3D rebuild
 
-**Direkt spielen:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=14
+**Status: early playable 3D prototype / development build.** This is a new 3D foundation for the existing Cars Arena idea. It is not a finished production game yet.
 
-Mobile Browser-Rennspiel mit HTML5 Canvas, JavaScript und Web Audio API.
+## Play
 
-## Version 1.4
+- GitHub Pages: https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=20
+- Repository: https://github.com/paulmaleta2012-lab/Cars-arena-web
 
-- Neues, aufgeräumtes Hauptmenü mit zusammenhängendem Sci-Fi-Werkstatt-Hintergrund.
-- Separate Garage nur für Fahrzeugwahl; Modus, Schwierigkeit und Extras liegen im Setup.
-- Zehn individuelle räumliche Low-Poly-Fahrzeugmodelle: Bastion-Panzer mit Ketten und Turm, Raptor-Offroader mit großen Reifen, Titan-Truck mit sechs Rädern.
-- Aktive und passive Fähigkeit plus Topspeed, Handling und Gewicht werden je Auto angezeigt.
-- Alle zehn aktiven Skills haben genau 10 Sekunden Abklingzeit.
-- Sound-Schalter im Hauptmenü, in der Garage und im Spiel.
-- Ein-Finger-Mobilsteuerung: automatisch vorwärts, horizontal ziehen zum Lenken, kurz tippen zum Springen. Kein Rückwärtsgang und keine zweite Handbrems-Taste.
-- Drift Park mit Serpentinen und automatischem Seitenschlupf beim Lenken.
-- Dozer Chase mit wechselnden engen Schikanen und großem Bulldozer, der dicht hinter dem Spieler bleibt.
-- City Escape: Polizei zielt auf prognostizierte Landeposition; echte Sprunghöhe wird bei der Trefferprüfung berücksichtigt.
-- Fehlerdiagnose mit Code, Ursache, Fundstelle und kopierbarem Bericht.
+## Technology
 
-## Vier zusätzliche Add-ons in 1.4
+- Babylon.js 9.40.0, loaded from a version-pinned browser bundle.
+- WebGL renderer via Babylon.js Engine.
+- Procedurally generated 3D vehicles and environment meshes, PBR materials, fog, directional and hemispheric lighting, shadow generation, chase camera and 3D collision/gameplay logic.
+- Static GitHub Pages deployment. No application server is currently deployed.
+- Local browser storage for progression and options.
 
-**Grafik**
-1. Volumetrische Werkstatt-Scheinwerfer und langsam rotierende, reflektierende Fahrzeugplattform.
-2. Animierter Regen- und Nassasphalt-Effekt in City Escape und Drift Park.
+## Controls
 
-**Gameplay**
-1. Clean-Line-Kombo mit zusätzlichen 240 Punkten nach jedem dritten sauberen Drift-Gate.
-2. Kurzzeitiger Vortriebs-Boost nach erfolgreichem Drift-Gate.
+**Touch:** drag on the left/main play area to steer; auto-acceleration is on. Use the separate JUMP and ABILITY buttons when available.
 
-## Modi
+**Keyboard:** A/D or arrow keys to steer, Space to jump in compatible modes, F to handbrake, Shift to activate the selected car ability. W/S controls movement in Bumper Arena.
 
-- **SURVIVAL:** Eis-Hexagon-Arena mit KI und fallenden Feldern.
-- **CITY ESCAPE:** offene Stadt, Polizeiverfolger, Radar, Hindernisse und Sprung-Ausweichmanöver.
-- **DOZER CHASE:** Industriepark, acht Checkpoints, schmale Schikanen und Verfolger.
-- **DRIFT PARK:** kurviger Park-Rundkurs, Bäume, Drift-Tore und Punkteserie.
+## Included game content
 
-## Build und QA
+- 10 procedural 3D vehicle silhouettes: Raptor, Titan, Volt, Badger, Apex, Wraith, Mammoth, Phantom, Bruiser and Comet.
+- Garage with car-by-car stats, active ability and passive trait.
+- Career/story introduction: Rise of the Underground.
+- Driving academy / training entry.
+- Ten selectable mode prototypes: Drop Arena, City Escape, Drift District, Dozer Run, Money Job, Checkpoint Rush, Convoy Guard, Stunt Lab, Bumper Arena and Relay Heist.
+- Per-mode handling and active-ability variants.
+- Two optional gameplay extras in Settings: Slipstream Surge and Clean Landing Bonus.
+- Synthesized sound effects, a generated ambient music loop, adaptive engine tone and a copyable startup/runtime diagnostic report.
 
-- Hauptquelle: `game.js`
-- Vollständige Browser-Datei: `index.html`
-- Pages-Datei: `web_publish/index.html`
-- Build: `python build_single_file.py && node --check game.js && python build_web_publish.py`
-- Tests: `python qa/qa_v14.py`
+## Important limitations (read before testing)
 
-Die Garage nutzt projizierte Low-Poly-3D-Meshes auf Canvas 2D (Software-Renderer), noch keine WebGL-/Three.js-Engine. Automatisierte Smoke-Tests ersetzen keinen vollständigen Test auf einem echten Android-Handy.
+- **Online multiplayer is not live yet.** The Online Lobby currently demonstrates a local five-slot room preview with bot-filled slots. This static GitHub Pages build has no WebSocket game server and does not connect real remote players. The UI labels this as a local preview.
+- The story is currently an introductory narrative screen, not a fully animated branching campaign.
+- The tutorial currently provides concise instructions and starts a checkpoint-training session. It is not yet a complete step-by-step tutorial with guided triggers.
+- All ten modes have an entry point and core objective logic, but several are early prototypes and need further playtesting, balancing, level design and unique feedback. In particular Convoy Guard, Stunt Lab and Relay Heist need deeper mission scripting.
+- Vehicle and environment meshes are generated procedurally. They are genuine Babylon.js 3D objects, but they are not yet detailed production assets or imported artist-made models.
+- The build has passed source-level syntax and configuration checks. It has **not** been validated by a full human playtest on the user's Samsung phone in this session. No claim is made that the game is already polished or guaranteed fun.
+- Babylon.js is loaded from a CDN, so the first start requires an internet connection.
 
-Online-Multiplayer mit maximal fünf Fahrzeugen und der Android-Java-Port bleiben spätere Entwicklungsziele.
+## Development and QA
+
+See:
+- [CARS_ARENA_2_0_DESIGN.md](CARS_ARENA_2_0_DESIGN.md) — architecture and mode intentions.
+- [CARS_ARENA_2_0_QA.md](CARS_ARENA_2_0_QA.md) — four QA reviewer roles, actual checks, findings and limitations.
+
+The four reviewers are structured QA roles used for separate inspections, not four continuously autonomous AI processes. Do not interpret a checklist pass as a subjective playtest.
