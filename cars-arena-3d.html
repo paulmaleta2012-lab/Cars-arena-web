@@ -1230,7 +1230,7 @@ function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;
 function openShop(){renderShop();showScreen("shopScreen")}
 function runAudits(){
  const checks=[],add=(role,label,ok,info)=>checks.push({role,label,ok:!!ok,info:info||""});
- const source=document.querySelector("script")?.textContent||"";
+ const source=[...document.querySelectorAll("script")].map(s=>s.textContent||"").join("\n");
  add("CODE ARCHITECT","10 Minigames",MODE_LIST.length===10,"10 Modusprofile");
  add("CODE ARCHITECT","10 Fahrzeuge",VEHICLES.length===10,"10 Fahrzeugprofile");
  add("CODE ARCHITECT","Entwicklermodus offen",DEV_UNLOCK_ALL===true,"Alle Minigames frei testbar");
