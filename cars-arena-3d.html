@@ -270,6 +270,31 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:390px){.mode-card{min-height:118px}.mode-art{height:64px}}
 
 .garage-compare{margin:8px 0;padding:9px;border:1px solid #69b8c5;border-radius:10px;background:#08263a;font-size:10px;line-height:1.55;color:#ccecf2}
+
+.mode-shell{max-width:760px}
+.mode-category-nav{display:none;align-items:center;gap:12px;margin:2px 0 13px;padding:8px 10px;border:1px solid #47798c;border-radius:12px;background:#082235}
+.mode-category-nav.active{display:flex}
+.mode-category-nav span{font-size:11px;font-weight:1000;letter-spacing:.15em;color:#9befff}
+.mode-grid{gap:12px}
+.category-card{position:relative;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:12px;min-height:132px;padding:10px;text-align:left;border:1px solid #4f8396;border-radius:18px;overflow:hidden;background:linear-gradient(115deg,#102f45,#081b2c 65%);box-shadow:0 10px 24px #0003}
+.category-visual{display:block;width:100%;height:104px;border-radius:12px;overflow:hidden;background:#092235 center/cover no-repeat}
+.category-visual svg{display:block;width:100%;height:100%}
+.category-copy{display:grid;gap:5px}
+.category-copy small{color:#8edfea;font-size:9px;font-weight:1000;letter-spacing:.13em}
+.category-copy strong{font-size:clamp(15px,4vw,20px);line-height:1.1;letter-spacing:.06em}
+.category-copy em{font-size:9px;font-style:normal;color:#a8c8d6;line-height:1.3}
+.category-copy b{font-size:9px;color:#ffd18b;letter-spacing:.12em;margin-top:3px}
+.mode-card{min-height:148px;padding:9px;gap:5px}
+.mode-art{display:block;width:100%;height:82px;border-radius:10px;overflow:hidden;background:#092235 center/cover no-repeat}
+.mode-art svg{display:block;width:100%;height:100%}
+.mode-detail[hidden]{display:none}
+.rudi-scene{min-height:145px;gap:7px}
+.rudi-avatar{width:min(190px,48vw);height:112px;border-radius:15px;display:block;background:#0a2434 center/cover no-repeat;filter:drop-shadow(0 10px 12px #0005);animation:rudiBob 2.2s ease-in-out infinite}
+.speech-card{min-height:108px;padding:13px 15px 15px}
+#tutorialText{font-size:clamp(13px,3.5vw,16px);line-height:1.42}
+.tutorial-progress{margin:8px 0}
+#tutorialPracticeHud{max-width:620px;top:calc(env(safe-area-inset-top) + 108px)}
+@media(max-width:390px){.category-card{min-height:112px;grid-template-columns:1fr 1.08fr;padding:8px}.category-visual{height:88px}.mode-card{min-height:128px}.mode-art{height:70px}.rudi-scene{min-height:120px}.rudi-avatar{height:92px}}
 </style>
 </head>
 <body>
@@ -295,8 +320,8 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
  <section id="modeScreen" class="screen">
   <div class="shell panel mode-shell">
    <div class="modal-head"><div><div class="eyebrow">DEVELOPER BUILD · 10 SPIELMODI</div><h2>WÄHLE DEINE CHALLENGE</h2></div><button class="close" data-close="modeScreen">×</button></div>
-   <div class="mode-grid" id="modeGrid"></div>
-   <div class="mode-detail" id="modeDetail">
+   <div class="mode-category-nav" id="modeCategoryNav"><button class="btn" id="modeCategoryBack">‹ KATEGORIEN</button><span id="modeCategoryName">WÄHLE EINEN BEREICH</span></div><div class="mode-grid" id="modeGrid"></div>
+   <div class="mode-detail" id="modeDetail" hidden>
     <div class="mode-detail-head"><div><small>GEWÄHLTER MODUS</small><strong id="modeDetailName">DROP ARENA</strong></div><span id="modeUnlockInfo">DEV · FREI</span></div>
     <p id="modeDetailText">Überlebe die Hexagon-Arena.</p>
     <div class="mode-detail-foot"><span id="modeGoal">ZIEL · 40 SEKUNDEN ÜBERLEBEN</span><span>TESTBUILD</span></div>
@@ -339,24 +364,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
   <div class="shell panel tutorial-shell">
    <button class="tutorial-skip-top" id="tutorialSkip">ÜBERSPRINGEN ↗</button><div class="modal-head"><div><div class="eyebrow">DEIN ERSTER BOXENSTOPP</div><h2>RUDIS FAHRTRAINING</h2></div></div>
    <div class="rudi-scene">
-    <svg class="rudi-avatar" viewBox="0 0 180 190" role="img" aria-label="Rudi, ein freundlicher Rennmechaniker mit Cap und türkisfarbener Werkstattjacke">
-     <ellipse cx="90" cy="177" rx="49" ry="8" fill="#07131c" opacity=".35"/>
-     <path d="M43 116 Q23 128 29 166 Q90 190 151 166 Q157 128 137 116Z" fill="#268f88" stroke="#155b5d" stroke-width="5"/>
-     <path d="M61 111 L90 139 L119 111 L126 171 L54 171Z" fill="#e9f1df" stroke="#315b5e" stroke-width="4"/>
-     <path d="M48 51 Q47 19 90 17 Q133 19 132 56 L128 104 Q119 126 90 129 Q61 126 52 104Z" fill="#f0b887" stroke="#8c5947" stroke-width="5"/>
-     <path d="M48 61 Q44 22 90 17 Q135 20 132 61 Q117 43 90 46 Q63 44 48 61Z" fill="#314657" stroke="#1b2b38" stroke-width="5"/>
-     <path d="M48 54 Q88 42 129 55 L134 68 Q91 55 45 69Z" fill="#f2bc62" stroke="#8d6138" stroke-width="4"/>
-     <path d="M72 30 Q89 17 107 30" fill="none" stroke="#fff0d0" stroke-width="4" stroke-linecap="round"/>
-     <path d="M60 73 Q68 66 78 73 M102 73 Q112 66 121 73" fill="none" stroke="#744d43" stroke-width="4" stroke-linecap="round"/>
-     <ellipse cx="70" cy="84" rx="6" ry="9" fill="#253b48"/><ellipse cx="110" cy="84" rx="6" ry="9" fill="#253b48"/>
-     <circle cx="72" cy="81" r="2.5" fill="#fff"/><circle cx="112" cy="81" r="2.5" fill="#fff"/>
-     <path d="M82 91 Q90 99 98 91" fill="none" stroke="#b8775c" stroke-width="3" stroke-linecap="round"/>
-     <path d="M76 107 Q90 118 105 106" fill="none" stroke="#8e4d44" stroke-width="4" stroke-linecap="round"/>
-     <path d="M64 126 L55 144 L77 153 L90 137 L103 153 L125 144 L116 126" fill="#f0b887" stroke="#8c5947" stroke-width="4"/>
-     <path d="M48 124 Q40 132 48 145 L62 151 M132 124 Q140 132 132 145 L118 151" fill="none" stroke="#f0b887" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-     <circle cx="90" cy="151" r="9" fill="#ffd47a" stroke="#815c38" stroke-width="3"/>
-     <path d="M84 151 L90 145 L96 151 L90 157Z" fill="#fff4d8"/>
-    </svg>
+    <div class="rudi-avatar generated-art" id="rudiPortrait" data-generated-art="10" role="img" aria-label="Rudi, freundlicher menschlicher Renncoach"></div>
     <div class="rudi-name">RUDI <span>DEIN RENN-COACH</span></div>
    </div>
    <div class="tutorial-progress" id="tutorialProgress" aria-label="Tutorial-Fortschritt"></div>
@@ -915,7 +923,7 @@ function startMode(modeId){
  const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
  if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
  camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);
- camera.radius=isTutorial?19:17;camera.heightOffset=isTutorial?9.2:8.6;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=90;camera.lowerRadiusLimit=15;camera.upperRadiusLimit=25;camera.fov=.92;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
+ camera.radius=isTutorial?28:(selectedMode==="CITY"?30:(selectedMode==="DROP"||selectedMode==="BUMPER"?31:25));camera.heightOffset=isTutorial?13.5:(selectedMode==="CITY"?14:12);camera.rotationOffset=180;camera.cameraAcceleration=.055;camera.maxCameraSpeed=65;camera.lowerRadiusLimit=21;camera.upperRadiusLimit=39;camera.fov=1.0;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
  skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;
  modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-85,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0,zoneStage:0,cityHalf:78,zoneOutside:0,cityWave:0,decoyTimer:0,decoyX:0,decoyZ:0,lastSteer:0,lastFeint:-10,driftCombo:1,packageChain:0,airCombo:0};
  createScenarioCars(selectedMode);
@@ -936,6 +944,7 @@ function startMode(modeId){
 }
 const DEV_UNLOCK_ALL=true; // Nur für Entwicklungs- und Testbuilds. Für Release auf false setzen.
 function updateModeDetails(){
+ if(!activeModeCategory){$("modeDetail").hidden=true;$("playSelected").disabled=true;$("playSelected").textContent="KATEGORIE WÄHLEN";return}
  const m=MODE_BY_ID[selectedMode]||MODE_LIST[0],unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);
  $("modeDetailName").textContent=m.name;$("modeDetailText").textContent=m.short;$("modeGoal").textContent="ZIEL · "+m.goal.toUpperCase();
  $("modeUnlockInfo").textContent=DEV_UNLOCK_ALL?"DEV-MODUS · FREI":unlocked?"FREIGESCHALTET":"NOCH "+left+" SIEG"+(left===1?"":"E");
@@ -948,13 +957,13 @@ function updateCareerUI(){
 function renderTutorialStep(){
  document.body.classList.remove("tutorial-active");
  const steps=[
-  {speaker:"RUDI · WILLKOMMEN",text:"Hey, Rennfahrer! Ich bin Rudi. Willkommen in Cars Arena! Wir machen keine langweilige Theorie. Ich zeige dir alles und danach testen wir es auf einer eigenen Trainingsplattform."},
+  {speaker:"RUDI · WILLKOMMEN",text:"Ich bin Rudi, dein Renn-Coach. Wir lernen die Steuerung direkt auf einer richtigen Trainingsstrecke. Keine lange Theorie!"},
   {speaker:"RUDI · LENKEN",text:"Dein Auto gibt automatisch Gas. Du brauchst keinen Gas-Knopf. Zieh einfach mit dem Finger über die Spielfläche nach links oder rechts. Je weiter du ziehst, desto stärker lenkt dein Wagen."},
   {speaker:"RUDI · SPRINGEN",text:"Tippe irgendwo auf die freie Spielfläche, um zu springen. Es gibt keinen extra Sprungknopf. Ein gutes Timing ist wichtiger als wildes Tippen."},
-  {speaker:"RUDI · FAHRZEUG-SKILL",text:"Der SKILL-Knopf ist die Spezialfähigkeit deines Autos. Blitz hat Nitro, Vortex einen Impuls und Phantom kann Verfolger täuschen. Nach dem Einsatz lädt sich der Skill wieder auf."},
+  {speaker:"RUDI · FAHRZEUG-SKILL",text:"Der SKILL-Knopf aktiviert die Spezialfähigkeit deines Autos. Jede Karre hat eine andere Fähigkeit und einen eigenen Cooldown."},
   {speaker:"RUDI · POWER-UPS",text:"Fahr durch die leuchtenden Symbole: Schild schützt dich, Boost macht dich schneller und Reparatur hilft nach Treffern. Du musst das Symbol nicht pixelgenau treffen. Die Sammelzone ist etwas größer."},
   {speaker:"RUDI · CREDITS",text:"Für jeden beendeten Lauf gibt es 45 Credits. Für einen Sieg kommen 95 Credits dazu. Nach deiner ersten bestandenen Trainingsfahrt schenke ich dir 350 Start-Credits. Im Karriere-Menü kaufst du damit Autos und Upgrades."},
-  {speaker:"RUDI · DEINE KARRIERE",text:"Im fertigen Spiel schaltest du neue Minigames durch Siege frei. Spätere Modi brauchen mehrere Siege. Jetzt bist du im Entwickler-Modus: Alle zehn Spiele sind offen. Zum Schluss machen wir eine 30-Sekunden-Testfahrt mit kleinen Aufgaben!"}
+  {speaker:"RUDI · DEINE KARRIERE",text:"Du kannst zehn verschiedene Minigames spielen. Jetzt testen wir die wichtigsten Handgriffe: Lenken, Springen, Skill und drei Coins sammeln. Danach darfst du frei fahren."}
  ];
  const step=steps[tutorialStep]||steps[0],count=steps.length;
  $("tutorialSpeaker").textContent=step.speaker;$("tutorialText").textContent="";$("tutorialText").classList.remove("typing");
@@ -1023,10 +1032,54 @@ function modeArtwork(id){
  if(id==="RELAY")m='<path d="M40 35l25-13 25 13v28L65 77 40 63zM88 60l25-13 25 13v28l-25 14-25-14z" fill="'+p[0]+'" stroke="'+p[2]+'" stroke-width="4"/>';
  return '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="'+p[1]+'"/><circle cx="133" cy="20" r="24" fill="'+p[2]+'" opacity=".15"/> '+m+'</svg>';
 }
-function setModeSelection(){
- const host=$("modeGrid");host.innerHTML="";if(!MODE_BY_ID[selectedMode])selectedMode="DROP";
- const groups=[["ARENA & PURSUIT",["DROP","CITY","BUMPER"]],["RACING & SKILL",["DRIFT","CHECK","STUNT"]],["MISSIONS",["DOZER","MONEY","CONVOY","RELAY"]]];
- groups.forEach(([title,ids])=>{const head=document.createElement("div");head.className="mode-category";head.textContent=title;host.appendChild(head);ids.forEach(id=>{const m=MODE_BY_ID[id],i=MODE_LIST.indexOf(m),unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);const card=document.createElement("button");card.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");card.type="button";card.dataset.mode=m.id;card.innerHTML='<span class="mode-art">'+modeArtwork(m.id)+'</span><em>'+String(i+1).padStart(2,"0")+' · '+(unlocked?(DEV_UNLOCK_ALL?"DEV FREI":"FREI"):"🔒 "+left+" SIEGE")+'</em><strong>'+m.name+'</strong>';card.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();playSfx("select")});host.appendChild(card)})});updateCareerUI();updateModeDetails();
+let activeModeCategory=null,generatedArtAtlas="";
+const MODE_GROUPS=[
+ {id:"arena",title:"ARENA & PURSUIT",sub:"ÜBERLEBEN · VERFOLGEN · REMPELN",modes:["DROP","CITY","BUMPER"],hero:"CITY",art:1},
+ {id:"racing",title:"RACING & SKILL",sub:"DRIFTEN · GATES · SPRÜNGE",modes:["DRIFT","CHECK","STUNT"],hero:"DRIFT",art:2},
+ {id:"missions",title:"MISSIONS",sub:"LIEFERN · ESKORTIEREN · INFILTRIEREN",modes:["DOZER","MONEY","CONVOY","RELAY"],hero:"CONVOY",art:6}
+];
+const MODE_ART_INDEX={DROP:0,CITY:1,DRIFT:2,DOZER:3,MONEY:4,CHECK:5,CONVOY:6,STUNT:7,BUMPER:8,RELAY:9};
+function applyGeneratedArt(){
+ if(!generatedArtAtlas)return;
+ document.querySelectorAll("[data-generated-art]").forEach(el=>{
+  const idx=Number(el.dataset.generatedArt)||0,col=idx%4,row=Math.floor(idx/4);
+  el.style.backgroundImage='url("'+generatedArtAtlas+'")';
+  el.style.backgroundSize="400% 300%";
+  el.style.backgroundPosition=(col*100/3)+"% "+(row*100/2)+"%";
+  el.classList.add("art-loaded");
+ });
+}
+async function loadGeneratedArt(){
+ try{
+  const parts=await Promise.all([1,2,3].map(n=>fetch("assets/art-atlas-part-"+n+".txt",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("missing artwork");return r.text()})));
+  generatedArtAtlas="data:image/webp;base64,"+parts.join("");
+  applyGeneratedArt();
+ }catch(e){/* SVG scene illustrations remain as the offline fallback. */}
+}
+function setModeSelection(categoryId=null){
+ const host=$("modeGrid");host.innerHTML="";activeModeCategory=categoryId;
+ $("modeDetail").hidden=!categoryId;$("modeCategoryNav").classList.toggle("active",!!categoryId);
+ if(!categoryId){
+  $("modeCategoryName").textContent="WÄHLE EINEN BEREICH";
+  $("playSelected").disabled=true;$("playSelected").textContent="KATEGORIE WÄHLEN";
+  MODE_GROUPS.forEach(g=>{
+   const card=document.createElement("button");card.type="button";card.className="category-card";
+   card.innerHTML='<span class="category-visual generated-art" data-generated-art="'+g.art+'">'+modeArtwork(g.hero)+'</span><span class="category-copy"><small>'+g.modes.length+' SPIELMODI</small><strong>'+g.title+'</strong><em>'+g.sub+'</em><b>ÖFFNEN ›</b></span>';
+   card.addEventListener("click",()=>{setModeSelection(g.id);playSfx("uiOpen")});host.appendChild(card);
+  });
+  updateCareerUI();applyGeneratedArt();return;
+ }
+ const group=MODE_GROUPS.find(g=>g.id===categoryId)||MODE_GROUPS[0];
+ $("modeCategoryName").textContent=group.title;
+ if(!group.modes.includes(selectedMode))selectedMode=group.modes[0];
+ group.modes.forEach(id=>{
+  const m=MODE_BY_ID[id],i=MODE_LIST.indexOf(m),unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);
+  const card=document.createElement("button");card.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");card.type="button";card.dataset.mode=m.id;
+  card.innerHTML='<span class="mode-art generated-art" data-generated-art="'+MODE_ART_INDEX[id]+'">'+modeArtwork(m.id)+'</span><em>'+String(i+1).padStart(2,"0")+' · '+(unlocked?(DEV_UNLOCK_ALL?"DEV FREI":"FREI"):"🔒 "+left+" SIEGE")+'</em><strong>'+m.name+'</strong>';
+  card.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection(categoryId);playSfx("uiConfirm")});
+  host.appendChild(card);
+ });
+ updateCareerUI();updateModeDetails();applyGeneratedArt();
 }
 const SKILL_HELP={
  NITRO:"Aktiv: kräftiger Tempo-Boost. Passiv: kleiner Extraschub nach sauberen Gates.",
@@ -1372,6 +1425,7 @@ function frame(){
  requestAnimationFrame(frame);
 }
 function init(){
+ loadGeneratedArt();
  if(!window.BABYLON){$("engineError").style.display="grid";$("engineErrorText").textContent="Babylon.js 9.40.0 konnte nicht geladen werden. Internetverbindung prüfen und Seite neu laden.";return}
  try{
   const canvas=$("renderCanvas");engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(.7,Math.min(1,1/(window.devicePixelRatio||1))));setupScene("SHOWROOM",true);updateHomeCar();setModeSelection();renderShop();if(!sessionStorage.getItem("carsArenaTutorialShown")){sessionStorage.setItem("carsArenaTutorialShown","1");showTutorial()}else showScreen("homeScreen");requestAnimationFrame(frame);
@@ -1386,6 +1440,7 @@ function releaseDrag(){if(drag){const tapped=!drag.moved;drag=null;steer=0;if(ta
 window.addEventListener("keydown",e=>{keyboard[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();jumpPlayer()}if(e.key.toLowerCase()==="q")activateAbility();if(e.key.toLowerCase()==="p"&&gameActive)paused=!paused});
 window.addEventListener("keyup",e=>{delete keyboard[e.key.toLowerCase()]});
 $("openModes").onclick=()=>{showScreen("modeScreen");setModeSelection()};
+$("modeCategoryBack").onclick=()=>{setModeSelection();playSfx("uiBack")};
 $("playSelected").onclick=()=>beginPlay(selectedMode);
 $("openCareer").onclick=openShop;
 $("openTutorial").onclick=showTutorial;
