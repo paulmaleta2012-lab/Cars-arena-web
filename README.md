@@ -49,3 +49,9 @@ See:
 - [CARS_ARENA_2_0_QA.md](CARS_ARENA_2_0_QA.md) — four QA reviewer roles, actual checks, findings and limitations.
 
 The four reviewers are structured QA roles used for separate inspections, not four continuously autonomous AI processes. Do not interpret a checklist pass as a subjective playtest.
+
+- City Escape has a projected 3D fakeout hologram: police can commit to the false route briefly; clean jumps use a vertical-separation check.
+- Dozer Run uses a broad 3D demolition machine with a full-width blade, tracks and lights, plus a limited one-hit wall buffer for the matching vehicle ability.
+- Drift Park has a touch-friendly DRIFT/SLIDE toggle and speed-aware lateral-slip control.
+- Active abilities are adapted per vehicle and per mode; examples include Wraith's police hologram in City, smoke/combo utility in Drift, Titan's Dozer buffer and Mammoth's pickup magnet.
+- An in-menu QA runner repeats four review suites 30 times each (120 deterministic assertions per run).
