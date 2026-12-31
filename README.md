@@ -22,3 +22,7 @@ Die 3D-Alpha ist eine separate Babylon.js/WebGL-Seite. Die bisherige Underground
 - Garage-Telemetrie, Karriereübersicht, Room-Fill-Status und Ergebnis-Navigation.
 
 **Wichtig:** Cloud Save und echter Online-Multiplayer sind noch nicht aktiv. Die Lobby bleibt lokale Vorschau. Die generierte Raster-Arttafel ist noch nicht in GitHub eingebunden; derzeit sind Vektor- und Portrait-Fallbacks aktiv. Manuelle Spieltests aller zehn Modi und ein Samsung-Gerätetest stehen noch aus.
+
+
+## Entwicklungsprozess ab Alpha 0.7
+Der nächste Schwerpunkt ist Qualität statt Feature-Menge: Physik/Hitboxen, echte KI-Entscheidungen, Browser-Runtime-QA und eine saubere Abnahme aller zehn Modi. Der Nutzer muss nicht jeden Modus einzeln testen. Siehe [DEVELOPMENT_METHOD_0_7.md](DEVELOPMENT_METHOD_0_7.md).
