@@ -1,67 +1,66 @@
-# Cars Arena — 3D Alpha 0.4 Developer Roadmap
+# Cars Arena — 3D Alpha 0.5 Developer Roadmap
 
-## Phase 1 — 3D-Unterbau, Garage und übersichtliches Menü (umgesetzt)
-- Babylon.js/WebGL-3D-Unterbau mit Mesh-Fahrzeugen und prozeduralen Umgebungen.
-- Garage als separater Showroom.
-- Erhöhte FollowCamera.
-- Hauptmenü in Spielmodi, Garage, Karriere/Shop und Tutorial geteilt.
-- Zehn Minigames und zehn Fahrzeuge.
-- Credits, Shop, Upgrades und lokales Profil.
+## Phase 1 — 3D-Unterbau, Garage und Menü (Basis vorhanden)
+- Babylon.js/WebGL-3D-Unterbau.
+- Zehn Fahrzeuge und zehn Minigames.
+- Garage-Showroom und Roll-In.
+- Karriere, Credits, Shop und Upgrades.
+- Lokales Browserprofil.
 
-## Phase 2 — Rudi, Touch-Steuerung und Entwickler-Testfahrt (umgesetzt in 0.4)
-- Rudi führt durch sieben kurze, nacheinander eingeblendete Dialoge.
-- Tutorial erklärt Auto-Gas, Wischlenkung, Hop, Skills, Power-ups, Credits, Siege, Shop und Freischaltungen.
-- 30-Sekunden-Trainingsfahrt auf breiter Übungsfläche.
-- Vier Aufgaben: links/rechts wischen, HOP, SKILL und drei Trainings-Coins.
-- 350 Credits einmalig nach bestandener Trainingsfahrt.
-- Spielsteuerung nur über Wischen und die Buttons HOP, SKILL und PAUSE.
-- Drift District startet Drift über Wisch-/Lenkbewegung.
-- Entwickler-Build lässt alle zehn Modi offen; Test-Siege bleiben von Release-Siegen getrennt.
+## Phase 2 — Tutorial, Touch-Steuerung und Modusauswahl (0.5 umgesetzt)
+- Automatischer Tutorialstart bei neuer Browser-Sitzung.
+- Skip oben links.
+- Tap-to-hop ohne separaten Sprungbutton.
+- Wischsteuerung zum Lenken; Skill und Pause als sichtbare Aktionsbuttons.
+- Lange freie Trainingsplattform mit Slalom, Rampen, Lichtobjekten und vier Quests.
+- Drei Kategorien mit zehn individuellen SVG-Modusillustrationen.
+- Kürzere Modusinformationen und klare Ziele.
+- JSON-Export und -Import des lokalen Spielstands.
 
-## Phase 3 — City Escape als Stadt-Arena (umgesetzt als erster spielbarer Pass; Balancing offen)
-- Stadtfläche mit mehreren Kreuzungen und Gebäudeblöcken anstelle einer endlosen Geraden.
-- Police-KI kommt in mehreren Wellen aus unterschiedlichen Zufahrtsrichtungen.
-- Vierseitiger, beweglicher Kordon zieht sich in drei Stufen zusammen.
-- Außenzonenlogik bestraft längeres Verlassen des Suchbezirks.
-- Gassen-Abkürzungen mit Punkt- und Boostbelohnung.
-- Fake-out durch schnelle Richtungswechsel.
-- Phantom-Decoy führt die Polizei kurzzeitig zu einer falschen Position.
-- Polizei versucht, Gebäudeblöcke über freie Straßenachsen zu umgehen.
-- Dachwerbung und Suchscheinwerfer ergänzen die Stadtgrafik.
+## Phase 3 — Alle zehn Minigames (0.5 erster umfangreicher Pass umgesetzt; Balancing offen)
+- **Drop Arena:** Safe-Zone-Ring und Tile-Kollaps.
+- **City Escape:** größeres Stadtviertel, ziviler Verkehr, rollenbasierte Polizeiwellen, Decoy und Fake-outs.
+- **Drift District:** Neon-Gates, Rumble-Strips, Combo und höheres Punktziel.
+- **Dozer Run:** Warn-Trommeln, Lichtmasten, zerstörbare Hindernisse und schnellerer Verfolger.
+- **Money Job:** Paketketten und Depot-Abgabe.
+- **Checkpoint Rush:** acht verteilte Tore, Zeitboni und Strafen.
+- **Convoy Guard:** Anhänger, drei Raider und Formation-Reparatur.
+- **Stunt Lab:** sechs Landefelder, Präzisionslandungen und Air-Combo.
+- **Bumper Arena:** Gegnerrollen, Arena-Pylonen und gerichteter Rückstoß.
+- **Relay Heist:** geordnete Kerne, Zeitstrafe und entfernter Exit.
 
-## Phase 4 — Spielgefühl, Grafik und Balancing (nächste Priorität)
-- Die Trainingsfahrt und alle zehn Modi auf dem Zielgerät durchspielen.
-- Touch-Steuerung, Sprungkurven und Drifts je Modus feinjustieren.
-- City-Polizei: bessere Formationen, robustere Kreuzungsnavigation, Sichtlinien, Abfangmanöver und ausgewogene Schwierigkeit.
-- Kordon mit glaubwürdigen physischen Absperrungen und sichtbaren Warnphasen aufwerten.
-- Alle Minigames auf Abwechslung, klare Ziele, faire Fehlerbedingungen und Belohnungen abstimmen.
-- Fahrzeugwerte und Skills in einer Modus-Balance-Matrix testen.
-- Garage um weitere Fahrzeuganimationen und eigenständige Silhouetten/Assets erweitern.
-- Reifen-/Fahrwerksanimationen, Driftspuren, Rauch, Staub, Funken und Landepartikel ergänzen.
-- Professionelle Motor-, Reifen-, Crash- und Umgebungs-Sounds sowie Musik.
-- FPS-/Temperatur-Profiling und adaptive Renderqualität auf dem Zielgerät.
+Die komplette Zuordnung von zwei Grafik- und zwei Gameplay-Add-ons je Modus steht in `FEATURE_MATRIX_0_5.md`.
 
-## Phase 5 — Karriere und Multiplayer
-- Release-Modus einschalten: `DEV_UNLOCK_ALL=false`.
-- Win-basierte Freischaltleiter bis 18 Siege bleibt vorbereitet.
-- Cloud-Speicherung und Account-Fortschritt separat entwickeln.
-- Echte Online-Räume, Netzwerksynchronisation und Matchmaking benötigen einen Backend-Server.
-- Ziel: maximal fünf Fahrzeuge pro Raum, Bots füllen freie Plätze.
+## Phase 4 — Nächster Schwerpunkt: manuelles Spieltesten und Balancing
+1. Trainingsfahrt vollständig auf dem Handy testen.
+2. Jeden der zehn Modi in mehreren Fahrzeugen spielen.
+3. Schwierigkeit, Tempo, Kollisionszonen, Missionsziele und Belohnungen pro Modus protokollieren.
+4. City Escape: Polizei muss den Spieler abfangen, flankieren und antizipieren, nicht nur hinter ihm herfahren. Straßenwahl und Fake-outs auf echte Spielsituationen abstimmen.
+5. Dozer-Verfolgerdruck und Checkpoint-/Stunt-Zeitfenster feinjustieren.
+6. Fahrzeuge nach Namen und Rolle ausbalancieren: Raptor schnell/leicht, Bastion und Titan schwerer.
+7. FPS, Temperatur, Speicher und Touch-Reaktionszeit auf dem Zielgerät messen.
 
-## Genau vier neue Add-ons in 0.4
+## Phase 5 — Grafik und Audio
+- Hochwertigere GLB/PBR-Fahrzeugmodelle und eigenständige Silhouetten.
+- Bessere Fahrwerks-/Radanimationen, Reifenabrieb, Driftspuren, Rauch, Staub und Funken.
+- Pro Modus stärkere Farbpalette, eigene Kulisse, Lichtstimmung und Umgebungsdetails.
+- Professionelle Motor-, Reifen-, Crash- und Umgebungs-Sounds.
+- Adaptive Renderqualität für mobile Geräte.
 
-**Grafik**
-1. **Garage Roll-In:** Fahrzeug fährt mit einer kurzen Ease-out-Animation in die Showroom-Position.
-2. **City Night-Life Package:** animierte Dach-Billboards und Polizei-Suchscheinwerfer beleben die Stadt-Arena.
+## Phase 6 — Cloud Save und Online-Multiplayer (Architektur vorbereitet, Implementierung offen)
+- Cloud-Konto und Spielstand-Synchronisation.
+- Migration lokaler Profile.
+- WebSocket-Server mit serverautoritärer Simulation.
+- Maximal fünf Fahrzeuge pro Raum.
+- Bots füllen freie Slots und werden bei Beitritt echter Spieler ersetzt.
+- Serverseitige Validierung von Kollisionen, Credits, Siegen und Unlocks.
 
-**Gameplay**
-1. **Police Street Pursuit:** Polizeiwellen aus mehreren Zufahrtsrichtungen plus einfache Straßenwahl um Gebäudeblöcke.
-2. **Alley Boost Routes:** vier Gassen-Abkürzungen geben +125 Punkte und einen kurzen Boost.
+Details und Migrationsschritte: `ONLINE_SAVE_ARCHITECTURE.md`.
 
-## Release-Regeln
-- Vor jedem Update JavaScript-/HTML-Checks durchführen.
-- Die vier Review-Rollen getrennt dokumentieren: Code Architect, Graphics Reviewer, Gameplay Designer, Bug Hunter.
-- Statische Tests nicht als echte Spielrunden ausgeben.
-- Genau zwei neue Grafik- und zwei neue Gameplay-Add-ons pro Update, separat benennen.
-- Die bisherige Underground Edition als Rückfallstand behalten.
-- Preview-Link, vollständigen Quellcode, ZIP, Übergabe, QA und Roadmap aktualisieren.
+## Update-Regeln
+- Pro Minigame genau zwei Grafik- und zwei Gameplay-Add-ons ergänzen oder deutlich verbessern.
+- Tutorial, Garage und Menüs ebenfalls pro Update gezielt verbessern.
+- Review-Perspektiven: Code Architect, Graphics Reviewer, Gameplay Designer, Bug Hunter.
+- Statische Tests nicht als manuelle Spielabnahme ausgeben.
+- Preview-Link, Quellcode, ZIP, Übergabe, Feature-Matrix, QA und Roadmap aktualisieren.
+- Underground Edition als Rückfallversion behalten.
