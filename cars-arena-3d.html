@@ -803,7 +803,8 @@ function startMusicAudio(){
 }
 function stopMusicAudio(){
  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
- if(musicMaster&&audioCtx){try{musicMaster.gain.setTargetAtTime(.0001,audioCtx.currentTime,.06);setTimeout(()=>{try{musicMaster.disconnect()}catch(e){}musicMaster=null},260)}catch(e){musicMaster=null}}
+ const oldMaster=musicMaster;musicMaster=null;
+ if(oldMaster&&audioCtx){try{oldMaster.gain.setTargetAtTime(.0001,audioCtx.currentTime,.06);setTimeout(()=>{try{oldMaster.disconnect()}catch(e){}},260)}catch(e){}}
 }
 function updateMusicButton(){const b=$("musicToggle");if(b)b.textContent=musicOn?"♫ MUSIK: AN":"♫ MUSIK: AUS"}
 function playSfx(kind){
