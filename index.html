@@ -463,7 +463,7 @@ function runQA30(){
  }
  const report={version:"2.0",iterations:30,reviewSuites:Object.keys(byRole),checks:passed+failed,passed,failed,byRole,findings,scope:"30 unterschiedliche Car-/Mode-/Lenk-Szenarien mit vier getrennten QA-Prüfrollen. Das sind reproduzierbare Code- und 3D-Mesh-Proben, keine 30 vollständigen Fahrtests, keine unabhängigen autonomen KI-Agenten und kein Ersatz für einen menschlichen Spielspaßtest."};
  $("diagnostic").classList.add("qa");$("diagnostic").classList.remove("hidden");$("diagSummary").textContent="30 QA-RUNS · "+passed+"/"+(passed+failed)+" bestanden · "+failed+" Auffälligkeiten";
- $("diagDetails").textContent=JSON.stringify(report,null,2);return report;
+ $("diagDetails").textContent=JSON.stringify(report,null,2);try{localStorage.setItem("carsArena20LastQA",JSON.stringify(report))}catch(e){}$("diagCopy").onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(report,null,2));$("diagCopy").textContent="QA-BERICHT KOPIERT ✓"}catch(e){$("diagCopy").textContent="KOPIEREN NICHT VERFÜGBAR"}};$("diagClose").onclick=()=>$("diagnostic").classList.add("hidden");return report;
 }
 window.CarsArenaQA={run:runQA30};
 function doAction(a){if(settings.music)startMusic();sound("button");switch(a){
