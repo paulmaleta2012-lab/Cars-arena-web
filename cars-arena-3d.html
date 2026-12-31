@@ -329,7 +329,7 @@ function createHexField(neon,gold,stone){
  for(let row=0;row<22;row++)for(let col=-5;col<=5;col++){
   const x=col*2.85+((row%2)?1.425:0),z=-20+row*2.62;
   const tile=BABYLON.MeshBuilder.CreateCylinder("hex platform tile",{height:.55,diameter:3.05,tessellation:6},scene);tile.position.set(x,-.02,z);tile.material=hexMat;addShadow(tile);
-  const edge=BABYLON.MeshBuilder.CreateTorus("hex light trim",{diameter:2.85,thickness:.055,tessellation:6},scene);edge.rotation.y=Math.PI/6;edge.position.set(x,.27,z);edge.material=neon;edge.parent=tile;
+  const edge=BABYLON.MeshBuilder.CreateTorus("hex light trim",{diameter:2.85,thickness:.055,tessellation:6},scene);edge.rotation.y=Math.PI/6;edge.position.set(0,.30,0);edge.material=neon;edge.parent=tile;
   tiles.push({mesh:tile,edge,x,z,state:0,t:0});
  }
 }
@@ -370,9 +370,11 @@ function createScenarioCars(mode){
 }
 function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,.12,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0});return root}
 function startMode(modeId){
- selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];setupScene(selectedMode,false);
+ selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];
+ gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
+ setupScene(selectedMode,false);
  player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,.12,0);player.root.rotation.y=0;
- gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-27,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
+ skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-27,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
  createScenarioCars(selectedMode);
  if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-27}
  if(selectedMode==="CONVOY"&&convoy){convoy.position.z=12}
@@ -393,7 +395,7 @@ function renderShop(){
  $("shopCredits").textContent="◈ "+saveData.credits;
 }
 function buyUpgrade(id){const level=saveData.upgrades[id]||0;if(level>=3)return;const cost=180+level*140;if(saveData.credits<cost){toast("ZU WENIG CREDITS");return}saveData.credits-=cost;saveData.upgrades[id]=level+1;persist();renderShop();updateHomeCar();playSfx("pickup")}
-function completeTutorial(){if(!saveData.tutorialDone){saveData.tutorialDone=true;saveData.credits+=350;persist();toast("TUTORIAL GESCHAFFT · +350 CREDITS")}showScreen("homeScreen");updateHomeCar();renderShop()}
+function completeTutorial(){if(!saveData.tutorialDone){saveData.tutorialDone=true;saveData.credits+=350;persist();toast("TUTORIAL GESCHAFFT · +350 CREDITS")}renderShop();beginPlay(selectedMode)}
 function openLobby(){showScreen("lobbyScreen");renderLobby()}
 function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
 function buildDozerObstacles(){for(let z=25;z<350;z+=24){const lane=((z/24|0)%2?1:-1)*5;const mat=material("work hazard yellow","#a46e28","#321b08",.8);const crate=box("worksite crate",3.1,2.2,2.7,lane,1.0,z,mat);obstacles.push({x:lane,z,r:2.4,mesh:crate,kind:"barrier",hit:false});const stripe=box("crate warning stripe",3.08,.16,.06,lane,1.45,z+1.38,material("crate stripe","#ffe08a","#80500c"));}}
@@ -403,7 +405,7 @@ function createObstacles(){
   for(let z=40;z<330;z+=38){const x=(z/38|0)%2?6.7:-6.7;const o=box("road obstacle",2.8,1.8,2.8,x,.8,z,material("road block","#b16f39","#301b08"));obstacles.push({x,z,r:2.0,mesh:o,kind:"block",hit:false})}
  }
 }
-function beginPlay(mode){if(!saveData.ownedCars.includes(saveData.selectedCar)){saveData.selectedCar="BLITZ";persist()}setupScene(mode,false);startMode(mode);createObstacles()}
+function beginPlay(mode){if(!saveData.ownedCars.includes(saveData.selectedCar)){saveData.selectedCar="BLITZ";persist()}startMode(mode);createObstacles()}
 function applyModeWorld(mode){
  if(mode==="CITY")buildCity(material("city cyan","#086d89","#24ddff"),material("city amber","#94601e","#ffb443"));
 }
