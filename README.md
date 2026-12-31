@@ -17,7 +17,7 @@
 
 ## Controls
 
-**Touch:** drag on the left/main play area to steer; auto-acceleration is on. Use the separate JUMP and ABILITY buttons when available.
+**Touch:** drag on the left/main play area to steer; auto-acceleration is on. Use JUMP and ABILITY when available. Drift District also has a dedicated DRIFT/SLIDE toggle; switch it with a tap, then steer with one finger. No simultaneous two-finger gesture is required.
 
 **Keyboard:** A/D or arrow keys to steer, Space to jump in compatible modes, F to handbrake, Shift to activate the selected car ability. W/S controls movement in Bumper Arena.
 
