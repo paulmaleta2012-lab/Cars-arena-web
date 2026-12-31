@@ -58,11 +58,11 @@ Both can be disabled independently in Settings.
 
 ## Story / career
 
-Intro: the old street league has fractured into four districts controlled by rival crews. The player starts as an unknown rookie and builds reputation by completing events. Current build has a story introduction and reputation/progression save, but not branching cutscenes, dialogue choices or a full campaign.
+Intro: the old street league has fractured into four districts controlled by rival crews. The player starts as an unknown rookie and builds reputation by completing events. Four reputation gates currently unlock First Impression (Neon Vultures, City Escape), Concrete Crown (Quarry Kings, Dozer Run), Skyline Run (Skybreak, Stunt Lab), and Last Light (Afterglow, Drift District). The current build has this first career path and reputation save, but not branching cutscenes or dialogue choices.
 
 ## Tutorial
 
-Current driving academy explains steering, auto-acceleration, drift, jump and ability use, then launches a checkpoint practice session. A later pass should add explicit guided triggers and step completion.
+The driving academy runs a guided four-step exercise: steering input, active ability, jump/landing, then three checkpoint gates. Step prompts change in the HUD; ability/jump actions advance the lesson; completion is saved locally. Voice guidance and advanced lessons remain future work.
 
 ## Online
 
