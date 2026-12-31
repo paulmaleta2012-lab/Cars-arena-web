@@ -214,6 +214,45 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 #garageScreen .vehicle-info{padding:8px 10px}
 #garageScreen .arrow{height:48px}
 @media(max-width:390px){#garageScreen .garage-stage{flex-basis:40vh;min-height:34vh}#garageScreen .shell{max-height:52vh;padding:11px 12px}}
+
+/* 3D Alpha 0.4: swipe-first controls, Rudi tutorial and city cordons */
+.tutorial-shell{width:min(580px,100%);max-height:calc(100% - 8px);padding:clamp(14px,3vw,22px);background:linear-gradient(145deg,#172e38f5,#202330f7);border-color:#e4b78d77}
+.rudi-scene{display:flex;align-items:center;justify-content:center;gap:14px;min-height:180px;padding:8px 0 3px;background:radial-gradient(ellipse at 50% 80%,#e0ad6333,transparent 65%)}
+.rudi-avatar{width:clamp(112px,32vw,160px);height:auto;overflow:visible;filter:drop-shadow(0 10px 12px #0005);animation:rudiBob 2.8s ease-in-out infinite}
+@keyframes rudiBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.rudi-name{font-size:13px;font-weight:1000;letter-spacing:.16em;color:#ffe1b2}
+.rudi-name span{display:block;color:#a8d7ce;font-size:8px;margin-top:4px;letter-spacing:.13em}
+.tutorial-progress{display:flex;justify-content:center;gap:7px;margin:6px 0 12px}
+.tutorial-dot{width:9px;height:9px;border-radius:20px;background:#627b83;transition:all .2s}
+.tutorial-dot.active{width:25px;background:#f2bd78;box-shadow:0 0 12px #ffc47c88}
+.speech-card{position:relative;padding:14px 15px 15px;border-radius:18px;background:linear-gradient(135deg,#fff1d9,#e9d9c2);color:#293a3e;border:1px solid #fff9e6;box-shadow:0 7px 20px #0003;min-height:120px}
+.speech-tail{position:absolute;top:-9px;left:48%;width:18px;height:18px;background:#fff0d8;transform:rotate(45deg);border-left:1px solid #fff9e6;border-top:1px solid #fff9e6}
+.speech-speaker{font-size:9px;font-weight:1000;letter-spacing:.14em;color:#b56e42}
+#tutorialText{font-size:clamp(13px,3.7vw,15px);line-height:1.55;font-weight:650;margin:7px 0 0;min-height:80px;color:#30464a}
+#tutorialText.typing:after{content:"▍";color:#c4774c;animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.tutorial-footer{display:flex;justify-content:space-between;gap:9px;margin-top:12px}
+.tutorial-footer .btn{flex:1}
+#controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#controls .control{min-height:clamp(58px,8vh,76px)}
+#controls .control:first-child{border-color:#f5ca82;background:linear-gradient(145deg,#8b5a24ee,#503315ef)}
+#controls .control:nth-child(2){border-color:#91f0ca;background:linear-gradient(145deg,#206b5bee,#164137ef)}
+#controls .control:nth-child(3){border-color:#9bbfcd;background:linear-gradient(145deg,#274759ee,#142d3aef)}
+#controlTip{display:none!important}
+#tutorialPracticeHud{display:none;position:absolute;top:calc(env(safe-area-inset-top) + 145px);left:12px;right:12px;z-index:6;pointer-events:none;max-width:760px;margin:auto}
+#tutorialPracticeHud.active{display:block}
+.practice-rudi{display:flex;gap:9px;align-items:center;border:1px solid #f2c18a99;background:linear-gradient(120deg,#322c2bea,#25333bea);border-radius:15px;padding:8px 11px;box-shadow:0 8px 22px #0005}
+.practice-rudi-face{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f6bd72,#d77a51);color:#32444b;font-weight:1000;font-size:16px;border:2px solid #ffe4bc}
+.practice-rudi small{display:block;color:#ffd69d;font-weight:950;font-size:8px;letter-spacing:.15em}
+.practice-rudi strong{display:block;color:#f4f4e8;font-size:11px;line-height:1.3;margin-top:3px}
+.practice-progress-row{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding:5px 10px;border-radius:10px;background:#0b1c29d9;color:#f5dfb9;font-size:9px;font-weight:950;letter-spacing:.08em}
+.practice-progress-row span:first-child{font-size:18px;color:#fff3dc;font-variant-numeric:tabular-nums}
+.practice-task-line{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
+.practice-task-line span{padding:5px 4px;border-radius:8px;text-align:center;background:#152b35e8;border:1px solid #9db5b655;font-size:8px;font-weight:900;color:#a8bbc2}
+.practice-task-line span.done{background:#1b5b4be8;border-color:#95ebc5;color:#e3fff1}
+.garage-arrival{animation:garageRollIn .92s cubic-bezier(.15,.82,.22,1) both}
+@keyframes garageRollIn{0%{transform:translateX(-11px) translateY(3px) scale(.94);opacity:.2}65%{transform:translateX(4px) translateY(0) scale(1.015);opacity:1}100%{transform:translateX(0) translateY(0) scale(1);opacity:1}}
+@media(max-width:390px){.rudi-scene{min-height:154px}.rudi-avatar{width:112px}.speech-card{min-height:132px}#tutorialPracticeHud{top:calc(env(safe-area-inset-top) + 128px)}}
 </style>
 </head>
 <body>
@@ -282,22 +321,27 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
   <div class="shell panel tutorial-shell">
    <div class="modal-head"><div><div class="eyebrow">DEIN ERSTER BOXENSTOPP</div><h2>RUDIS MINI-TUTORIAL</h2></div><button class="close" data-close="tutorialScreen">×</button></div>
    <div class="rudi-scene">
-    <svg class="rudi-avatar" viewBox="0 0 140 150" role="img" aria-label="Rudi, ein freundlicher kleiner Rennroboter">
-     <ellipse cx="70" cy="139" rx="43" ry="7" fill="#07131c" opacity=".4"/>
-     <path d="M37 67 Q31 28 70 21 Q109 28 103 67 L97 111 Q70 128 43 111Z" fill="#df8355" stroke="#542f2a" stroke-width="4"/>
-     <path d="M37 56 Q70 6 103 56 L95 43 Q70 24 45 43Z" fill="#293d4b" stroke="#172632" stroke-width="4"/>
-     <path d="M43 69 Q70 52 97 69 L94 96 Q70 111 46 96Z" fill="#d9f4ed" stroke="#3b6872" stroke-width="4"/>
-     <ellipse cx="57" cy="81" rx="6" ry="9" fill="#243743"/><ellipse cx="83" cy="81" rx="6" ry="9" fill="#243743"/>
-     <circle cx="59" cy="78" r="2" fill="#fff"/><circle cx="85" cy="78" r="2" fill="#fff"/>
-     <path d="M60 94 Q70 103 80 94" fill="none" stroke="#a64d46" stroke-width="4" stroke-linecap="round"/>
-     <path d="M46 111 L37 133 Q70 147 103 133 L94 111" fill="#3ba9a4" stroke="#24545d" stroke-width="4"/>
-     <path d="M27 86 Q12 76 8 89 L18 104 L38 101 M112 86 Q128 76 132 89 L122 104 L102 101" fill="none" stroke="#df8355" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-     <path d="M49 32 L52 17 L71 7 L90 17 L93 32" fill="#f3bd59" stroke="#75472e" stroke-width="4"/>
-     <path d="M64 17 L70 12 L77 17" fill="none" stroke="#fff1ce" stroke-width="3"/>
+    <svg class="rudi-avatar" viewBox="0 0 180 190" role="img" aria-label="Rudi, ein freundlicher Rennmechaniker mit Cap und türkisfarbener Werkstattjacke">
+     <ellipse cx="90" cy="177" rx="49" ry="8" fill="#07131c" opacity=".35"/>
+     <path d="M43 116 Q23 128 29 166 Q90 190 151 166 Q157 128 137 116Z" fill="#268f88" stroke="#155b5d" stroke-width="5"/>
+     <path d="M61 111 L90 139 L119 111 L126 171 L54 171Z" fill="#e9f1df" stroke="#315b5e" stroke-width="4"/>
+     <path d="M48 51 Q47 19 90 17 Q133 19 132 56 L128 104 Q119 126 90 129 Q61 126 52 104Z" fill="#f0b887" stroke="#8c5947" stroke-width="5"/>
+     <path d="M48 61 Q44 22 90 17 Q135 20 132 61 Q117 43 90 46 Q63 44 48 61Z" fill="#314657" stroke="#1b2b38" stroke-width="5"/>
+     <path d="M48 54 Q88 42 129 55 L134 68 Q91 55 45 69Z" fill="#f2bc62" stroke="#8d6138" stroke-width="4"/>
+     <path d="M72 30 Q89 17 107 30" fill="none" stroke="#fff0d0" stroke-width="4" stroke-linecap="round"/>
+     <path d="M60 73 Q68 66 78 73 M102 73 Q112 66 121 73" fill="none" stroke="#744d43" stroke-width="4" stroke-linecap="round"/>
+     <ellipse cx="70" cy="84" rx="6" ry="9" fill="#253b48"/><ellipse cx="110" cy="84" rx="6" ry="9" fill="#253b48"/>
+     <circle cx="72" cy="81" r="2.5" fill="#fff"/><circle cx="112" cy="81" r="2.5" fill="#fff"/>
+     <path d="M82 91 Q90 99 98 91" fill="none" stroke="#b8775c" stroke-width="3" stroke-linecap="round"/>
+     <path d="M76 107 Q90 118 105 106" fill="none" stroke="#8e4d44" stroke-width="4" stroke-linecap="round"/>
+     <path d="M64 126 L55 144 L77 153 L90 137 L103 153 L125 144 L116 126" fill="#f0b887" stroke="#8c5947" stroke-width="4"/>
+     <path d="M38 81 Q27 87 30 104 L43 114 L54 102 M142 81 Q153 87 150 104 L137 114 L126 102" fill="none" stroke="#f0b887" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+     <circle cx="90" cy="151" r="9" fill="#ffd47a" stroke="#815c38" stroke-width="3"/>
+     <path d="M84 151 L90 145 L96 151 L90 157Z" fill="#fff4d8"/>
     </svg>
     <div class="rudi-name">RUDI <span>DEIN RENN-COACH</span></div>
    </div>
-   <div class="tutorial-progress"><span class="tutorial-dot active" id="tutDot0"></span><span class="tutorial-dot" id="tutDot1"></span><span class="tutorial-dot" id="tutDot2"></span></div>
+   <div class="tutorial-progress" id="tutorialProgress" aria-label="Tutorial-Fortschritt"></div>
    <div class="speech-card">
     <div class="speech-tail"></div>
     <div class="speech-speaker" id="tutorialSpeaker">RUDI SAGT · 1/3</div>
@@ -343,14 +387,16 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 </div>
 <div id="hudToast"></div>
 <div id="controls">
- <button class="control" id="leftBtn">◀ LINKS<small>HALTEN</small></button>
- <button class="control special" id="abilityBtn">✦ SKILL<small id="abilityLabel">BEREIT</small></button>
- <button class="control action" id="rightBtn">RECHTS ▶<small>HALTEN</small></button>
- <button class="control" id="slideBtn" style="display:none">〰 SLIDE<small>DRIFT</small></button>
  <button class="control action" id="jumpBtn">⬆ HOP<small>SPRINGEN</small></button>
+ <button class="control special" id="abilityBtn">✦ SKILL<small id="abilityLabel">BEREIT</small></button>
  <button class="control" id="pauseBtn">Ⅱ PAUSE<small>MENÜ</small></button>
 </div>
-<div id="controlTip">AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN</div>
+<div id="controlTip">WISCHE LINKS/RECHTS · HOP · SKILL</div>
+<div id="tutorialPracticeHud">
+ <div class="practice-rudi"><span class="practice-rudi-face">R</span><div><small>RUDI COACH</small><strong id="practicePrompt">Zieh über den Bildschirm nach links und rechts!</strong></div></div>
+ <div class="practice-progress-row"><span id="practiceClock">30</span><span id="practiceTaskLabel">AUFGABE 1/4</span></div>
+ <div class="practice-task-line"><span id="practiceTaskOne">← LINKS</span><span id="practiceTaskTwo">RECHTS →</span><span id="practiceTaskThree">HOP</span><span id="practiceTaskFour">SKILL</span></div>
+</div>
 <div id="qaPanel"><div class="row"><strong>4 GETRENNTE REVIEW-ROLLEN</strong><button class="close" id="closeQA" style="margin-left:auto">×</button></div><pre id="qaOutput"></pre></div>
 <div id="engineError"><div class="panel"><div class="eyebrow">3D ENGINE START</div><h2>WEBGL NICHT VERFÜGBAR</h2><p class="sub" id="engineErrorText">Der 3D-Renderer konnte nicht gestartet werden. Prüfe, ob dein Browser WebGL unterstützt und eine Internetverbindung zur Engine-CDN besteht.</p><button class="btn primary" onclick="location.reload()">NEU LADEN</button></div></div>
 
@@ -390,7 +436,7 @@ try{const old=JSON.parse(localStorage.getItem("carsArena3DProfile")||"null");if(
 function persist(){try{localStorage.setItem("carsArena3DProfile",JSON.stringify(saveData))}catch(e){toast("SPEICHER NICHT VERFÜGBAR")}}
 function currentCar(){return CAR_BY_ID[saveData.selectedCar]||VEHICLES[0]}
 let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],clouds=[],modeState=null;
-let selectedMode="DROP",carPreview=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,musicOn=true,musicTimer=null,musicMaster=null,musicStep=0,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0,tutorialStep=0,tutorialTimer=null;
+let selectedMode="DROP",carPreview=null,garageArrival=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,musicOn=true,musicTimer=null,musicMaster=null,musicStep=0,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0,tutorialStep=0,tutorialTimer=null,tutorialPractice=null,tutorialPracticeActive=false,cityZoneWalls=[],cityBlockers=[],cityShortcuts=[],citySpotlights=[],cityDecoyMesh=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(msg){const el=$("hudToast");el.textContent=msg;el.style.opacity="1";toastTimer=1.55}
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id))}
