@@ -355,7 +355,7 @@ function buildDozer(neon,gold,stone){
 let convoy=null,dozerRoot=null;
 function buildWorksite(neon,gold){for(let side of [-1,1])for(let z=25;z<260;z+=48){const crane=box("crane pillar",.45,13,.45,side*26,6.5,z,material("crane paint","#b27a2d"));box("crane boom",12,.42,.42,side*20,13,z,gold);for(let x=side*20;x!==side*20;x+=1){}const beacon=BABYLON.MeshBuilder.CreateSphere("crane beacon",{diameter:.55},scene);beacon.position.set(side*24,13.4,z);beacon.material=neon}}
 function buildCity(neon,gold){for(let side of [-1,1])for(let z=24;z<280;z+=52){const sign=box("city hologram sign",.28,3.4,5,side*10,3,z,neon);sign.rotation.y=side*.16;const post=box("light pole",.14,6,.14,side*13,3,z,gold);const lamp=box("street light",1.8,.13,.3,side*13,6,z,gold)}}
-function buildTraffic(neon,gold){for(let i=0;i<8;i++){const z=35+i*31,x=(i%2?7:-7);const car=makeCar("BLITZ",i%2?"#eb6560":"#a8c7d7",false);car.position.set(x,.12,z);worldObjects.push({kind:"traffic",mesh:car,z,x,speed:3.8+(i%3)*.8})}}
+function buildTraffic(neon,gold){for(let i=0;i<8;i++){const z=35+i*31,x=(i%2?7:-7);const car=makeCar("BLITZ",i%2?"#eb6560":"#a8c7d7",false);car.position.set(x,.12,z);car.rotation.y=Math.PI;worldObjects.push({kind:"traffic",mesh:car,z,x,speed:5.2+(i%3)*.8,nearScored:false})}}
 function spawnPickup(kind,z,x,gold,neon){
  const root=new BABYLON.TransformNode(kind+" pickup",scene);root.position.set(x,1.35,z);
  const orb=BABYLON.MeshBuilder.CreateSphere(kind+" core",{diameter:1.05,segments:12},scene);orb.material=gold;orb.parent=root;
@@ -375,13 +375,13 @@ function startMode(modeId){
  selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
  setupScene(selectedMode,false);
- player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,.12,0);player.root.rotation.y=0;
+ player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,.12,0);player.root.rotation.y=0;
  skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-52,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
  createScenarioCars(selectedMode);
  if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-52}
  if(selectedMode==="CONVOY"&&convoy){convoy.position.z=12}
  camera.target=player.root.position.add(new BABYLON.Vector3(0,1,11));
- gameActive=true;showScreen("");$("gameHud").classList.add("active");$("controls").classList.add("active");$("slideBtn").style.display=selectedMode==="DRIFT"?"block":"none";$("controlTip").textContent=selectedMode==="DRIFT"?"AUTO-GAS · SLIDE HALTEN · GATES MIT KONTROLLIERTEM WINKEL TREFFEN":"AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN";
+ gameActive=true;startEngineAudio();showScreen("");$("gameHud").classList.add("active");$("controls").classList.add("active");$("slideBtn").style.display=selectedMode==="DRIFT"?"block":"none";$("controlTip").textContent=selectedMode==="DRIFT"?"AUTO-GAS · SLIDE HALTEN · GATES MIT KONTROLLIERTEM WINKEL TREFFEN":"AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN";
  $("hudMode").textContent=def.tag;$("hudMission").textContent=def.goal;$("hudProgress").textContent=selectedMode==="DRIFT"?"0 / 1800":selectedMode==="CHECK"?"0 / 8":selectedMode==="STUNT"?"0 / 3":selectedMode==="RELAY"?"0 / 3":selectedMode==="MONEY"?"0 / 5":selectedMode==="BUMPER"?"4 übrig":"00:00";
  $("abilityBtn").querySelector("small").textContent=currentCar().skill+" · BEREIT";$("hudSkill").textContent="BEREIT";toast(def.name+" · LOS GEHT'S");playSfx("start");
 }
@@ -426,11 +426,27 @@ function activateAbility(){
  playSfx("ability");
 }
 function jumpPlayer(){if(!gameActive||paused||player.jumpY>.1)return;player.vy=9.8;playSfx("jump");toast("HOP!")}
+function startEngineAudio(){
+ if(!audioOn)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(!audioCtx)return;if(audioCtx.state==="suspended")audioCtx.resume();
+ if(!engineOsc){engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type="sawtooth";engineOsc.frequency.value=55;engineGain.gain.value=.0001;engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start()}
+ engineGain.gain.setTargetAtTime(.016,audioCtx.currentTime,.12);
+ }catch(e){}
+}
+function updateEngineAudio(){
+ if(!audioOn||!engineOsc||!engineGain||!audioCtx||!player)return;
+ try{engineOsc.frequency.setTargetAtTime(42+player.speed*5.2,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(.008+player.speed*.00048,audioCtx.currentTime,.12)}catch(e){}
+}
+function stopEngineAudio(){
+ if(!engineOsc||!engineGain||!audioCtx)return;
+ try{const now=audioCtx.currentTime;engineGain.gain.cancelScheduledValues(now);engineGain.gain.setTargetAtTime(.0001,now,.08);engineOsc.stop(now+.35)}catch(e){}
+ engineOsc=null;engineGain=null;
+}
 function playSfx(kind){
  if(!audioOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(!audioCtx)return;if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();const map={start:[380,620],select:[660,880],jump:[240,640],pickup:[720,1050],hit:[110,70],win:[520,780,1040],fail:[190,100],ability:[360,760],gate:[600,920],drift:[300,510]};const notes=map[kind]||map.select;osc.type=kind==="hit"?"sawtooth":"triangle";osc.frequency.setValueAtTime(notes[0],now);for(let i=1;i<notes.length;i++)osc.frequency.linearRampToValueAtTime(notes[i],now+.09*i);gain.gain.setValueAtTime(.055,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.28);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.3)}catch(e){}
 }
 function finishRun(won,reason){
- if(!gameActive)return;gameActive=false;const v=currentCar(),reward=won?140:45;saveData.credits+=reward;if(won){saveData.wins++;const unlock=["DROP","CITY","DRIFT","DOZER","MONEY","CHECK","CONVOY","STUNT","BUMPER","RELAY"];const candidate=unlock[Math.min(unlock.length-1,saveData.wins)];if(candidate&&!saveData.unlockedModes.includes(candidate))saveData.unlockedModes.push(candidate)}persist();
+ if(!gameActive)return;gameActive=false;stopEngineAudio();const v=currentCar(),reward=won?140:45;saveData.credits+=reward;if(won){saveData.wins++;const unlock=["DROP","CITY","DRIFT","DOZER","MONEY","CHECK","CONVOY","STUNT","BUMPER","RELAY"];const candidate=unlock[Math.min(unlock.length-1,saveData.wins)];if(candidate&&!saveData.unlockedModes.includes(candidate))saveData.unlockedModes.push(candidate)}persist();
  $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";$("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name;$("resultReward").textContent="+"+reward+" CREDITS";$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("resultScreen").classList.add("active");$("progressLabel").textContent="KARRIERE · "+saveData.wins+" SIEGE";$("credits").textContent="◈ "+saveData.credits+" CREDITS";playSfx(won?"win":"fail");
 }
 function collision(a,b,r){return Math.hypot(a.x-b.x,a.z-b.z)<r}
@@ -446,12 +462,21 @@ function updateBots(dt){
  }
  b.root.position.x=p.x;b.root.position.z=p.z;if(b.root.metadata&&b.root.metadata.wheels)b.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*6);
  if(b.police&&collision({x:p.x,z:p.z},{x:player.root.position.x,z:player.root.position.z},3.5)&&player.jumpY<1.3&&player.hitCD<=0){player.hitCD=1.2;if(shieldTimer>0||phaseTimer>0){b.stun=1.8;toast("KONTAKT ABGEWEHRT")}else{modeState.health++;playSfx("hit");toast("POLIZEIKONTAKT · "+modeState.health+"/4");if(modeState.health>=4){finishRun(false,"POLIZEI HAT DICH GESTOPPT");return}}}
- if(selectedMode==="BUMPER"&&!b.police&&collision({x:p.x,z:p.z},{x:player.root.position.x,z:player.root.position.z},3.1)&&player.ram>0){b.alive=false;b.root.setEnabled(false);modeState.progress++;playSfx("hit")}
+ if(selectedMode==="BUMPER"&&!b.police&&collision({x:p.x,z:p.z},{x:player.root.position.x,z:player.root.position.z},3.2)&&player.hitCD<=0){const dx=p.x-player.root.position.x,dz=p.z-player.root.position.z,len=Math.hypot(dx,dz)||1,force=(player.ram>0||shieldTimer>0)?10.5:5.4;p.x+=dx/len*force*.18;p.z+=dz/len*force*.18;b.stun=.45;player.hitCD=.38;playSfx("hit");toast(force>8?"POWER-RAMMSTOSS!":"GUTER REMPLER!");if(Math.hypot(p.x,p.z)>23){b.alive=false;b.root.setEnabled(false);modeState.progress++}}
  if((selectedMode==="BUMPER"||selectedMode==="DROP")&&Math.hypot(p.x,p.z)>23){b.alive=false;b.root.setEnabled(false);modeState.progress++}
  }
 }
+function updateTraffic(dt){
+ if(selectedMode!=="CITY"||!player)return;const p=player.root.position;
+ for(const t of worldObjects){if(t.kind!=="traffic")continue;t.z-=dt*t.speed;t.mesh.position.z=t.z;t.mesh.position.x=t.x;if(t.mesh.metadata&&t.mesh.metadata.wheels)t.mesh.metadata.wheels.forEach(w=>w.rotation.x-=dt*5);
+  const dz=t.z-p.z,dx=Math.abs(t.x-p.x);
+  if(Math.abs(dz)<2.8&&dx<2.35&&player.jumpY<1.35&&player.hitCD<=0){player.hitCD=.85;if(shieldTimer>0||phaseTimer>0){t.z=p.z+42;t.mesh.position.z=t.z;toast("KONTAKT ABGEWEHRT · GESCHÜTZT")}else{modeState.health++;player.slowTimer=1.25;t.z=p.z+42;t.mesh.position.z=t.z;playSfx("hit");toast("VERKEHR GERAMMT · "+modeState.health+"/4")}}
+  else if(dz>0&&dz<5&&dx>2.35&&dx<4.8&&!t.nearScored){t.nearScored=true;modeState.near++;modeState.score+=75;boostTimer=Math.max(boostTimer,.55);playSfx("gate");toast("BEINAHE-KOLLISION · +75")}
+  if(t.z<p.z-10){t.z=p.z+58+Math.random()*35;t.x=[-7,0,7][Math.floor(Math.random()*3)];t.mesh.position.set(t.x,.12,t.z);t.nearScored=false}
+ }
+}
 function updateObstacles(){
- for(const o of obstacles){if(o.hit)continue;if(collision({x:player.root.position.x,z:player.root.position.z},{x:o.x,z:o.z},o.r)&&player.jumpY<1.35){o.hit=true;o.mesh.setEnabled(false);if(shieldTimer>0||player.ram>0){modeState.score+=100;toast("HINDERNIS GESCHAFFT +100")}else{player.hitCD=.7;player.speed=Math.max(5,player.speed-3);modeState.health++;playSfx("hit");toast("REMPLER · TEMPO VERLOREN")}}}
+ for(const o of obstacles){if(o.hit)continue;if(collision({x:player.root.position.x,z:player.root.position.z},{x:o.x,z:o.z},o.r)&&player.jumpY<1.35){o.hit=true;o.mesh.setEnabled(false);if(shieldTimer>0||player.ram>0){modeState.score+=100;toast("HINDERNIS GESCHAFFT +100")}else{player.hitCD=.7;player.slowTimer=1.35;modeState.health++;playSfx("hit");toast("REMPLER · TEMPO VERLOREN")}}}
 }
 function updatePickups(){
  for(const p of pickups){if(!p.active)continue;p.root.rotation.y+=.035;p.root.rotation.x+=.018;const dist=collision({x:player.root.position.x,z:player.root.position.z},{x:p.x,z:p.z},player.magnet?4.5:2.0);if(dist){p.active=false;p.root.setEnabled(false);playSfx("pickup");if(p.kind==="PACKAGE"){modeState.progress++;toast("PAKET GESICHERT · "+modeState.progress+"/5")}else{const coreOrder=Number(p.kind.slice(-1));if(coreOrder===modeState.sequence+1){modeState.sequence++;toast("DATENKERN "+modeState.sequence+"/3")}else{p.active=true;p.root.setEnabled(true);toast("FALSCHE REIHENFOLGE · KERN "+(modeState.sequence+1)+" ZUERST")}}}}
@@ -473,7 +498,7 @@ function updateMode(dt){
  if(mode==="RELAY"){if(modeState.sequence>=3&&p.z>210)finishRun(true,"RELAY ABGESCHLOSSEN");if(modeState.time>=65)finishRun(false,"EXTRAKTION VERPASST")}
 }
 function update(dt){
- if(!gameActive||paused||!player)return;elapsed+=dt;modeState.time+=dt;skillCooldown=Math.max(0,skillCooldown-dt);boostTimer=Math.max(0,boostTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);phaseTimer=Math.max(0,phaseTimer-dt);gripTimer=Math.max(0,gripTimer-dt);player.hitCD=Math.max(0,player.hitCD-dt);
+ if(!gameActive||paused||!player)return;elapsed+=dt;modeState.time+=dt;updateEngineAudio();player.slowTimer=Math.max(0,(player.slowTimer||0)-dt);skillCooldown=Math.max(0,skillCooldown-dt);boostTimer=Math.max(0,boostTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);phaseTimer=Math.max(0,phaseTimer-dt);gripTimer=Math.max(0,gripTimer-dt);player.hitCD=Math.max(0,player.hitCD-dt);
  const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
  if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
  else{player.speed=7+(boostTimer>0?4:0);player.root.position.x+=steer*dt*8.6*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
@@ -482,7 +507,7 @@ function update(dt){
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
  if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
  if(selectedMode==="DRIFT"&&driftOn&&player.speed>8){modeState.score+=dt*(20+Math.abs(steer)*45);$("hudProgress").textContent=Math.floor(modeState.score)+" / 1800"}
- updateBots(dt);updateObstacles();updatePickups();updateGates();updateMode(dt);
+ updateBots(dt);updateTraffic(dt);updateObstacles();updatePickups();updateGates();updateMode(dt);
  if(modeState.health>=(saveData.upgrades.armor||0)+4&&selectedMode!=="CITY")finishRun(false,"ZU VIELE FEHLER");
  if(selectedMode==="MONEY")$("hudProgress").textContent=modeState.progress+" / 5";
  else if(selectedMode==="CHECK")$("hudProgress").textContent=modeState.progress+" / 8";
