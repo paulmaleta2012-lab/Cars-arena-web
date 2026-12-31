@@ -703,7 +703,7 @@ function setupScene(mode,menuOnly){
  }else if(mode==="TUTORIAL"){
   const pad=ground("wide training platform",100,620,0,285,material("training pad surface","#475d5b","#182622",.88));pad.position.y=-.23;
   const track=ground("tutorial practice lane",30,600,0,285,roadMatSafe());track.position.y=-.18;
-  for(let z=8;z<580;z+=16){box("training lane marker",.16,.025,4,0,-.12,z,lineMat);box("training shoulder marker",.14,.025,3,-14,-.12,z,gold);box("training shoulder marker",.14,.025,3,14,-.12,z,gold)}
+  for(let z=8;z<580;z+=16){box("training lane marker",.16,.025,4,0,-.12,z,laneMat);box("training shoulder marker",.14,.025,3,-14,-.12,z,gold);box("training shoulder marker",.14,.025,3,14,-.12,z,gold)}
   for(let i=0;i<8;i++){const side=i%2?1:-1,z=16+i*20,x=side*(7+(i%3)*2);const cone=BABYLON.MeshBuilder.CreateCylinder("training cone",{height:1.55,diameterTop:.12,diameterBottom:.95,tessellation:8},scene);cone.position.set(x,.5,z);cone.material=material("training cone orange","#ea8b51","#8c341a",.4);box("training cone stripe",.58,.12,.58,x,.72,z,material("training cone stripe","#f4ead5"),null)}
   [45,105,165].forEach((z,i)=>spawnPickup("TUT_COIN",z,[0,-6,6][i],gold,neon));
   [70,140].forEach(z=>buildRamp(z,neon,gold));
@@ -793,26 +793,43 @@ function createScenarioCars(mode){
  bots=[];
  if(mode==="CITY"){spawnCityPolice(0);return}
  if(mode==="TUTORIAL")return;
+ if(mode==="TUTORIAL")return;
  if(mode==="CONVOY"){for(let i=0;i<2;i++)spawnBot("RAPTOR",(i?4:-4),36+i*17,false);return}
  const count=mode==="DROP"||mode==="BUMPER"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"||mode==="BUMPER"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
 }
 function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,vx:0,vz:0});return root}
 function startMode(modeId){
- selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];
+ const isTutorial=modeId==="TUTORIAL";
+ selectedMode=MODE_BY_ID[modeId]?modeId:(isTutorial?"TUTORIAL":"DROP");
+ const def=MODE_BY_ID[selectedMode]||{tag:"TRAINING",goal:"30 SEKUNDEN TESTFAHRT"};
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
+ cityDecoyMesh=null;
  setupScene(selectedMode,false);
- player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.groundY=selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16;player.root.position.set(0,player.groundY,0);player.root.rotation.y=0;
+ player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:isTutorial?-5:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};
+ player.groundY=selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16;
+ player.root.position.set(0,player.groundY,isTutorial?-5:0);player.root.rotation.y=0;
  const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
  if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
- camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);camera.radius=17;camera.heightOffset=8.6;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=90;camera.lowerRadiusLimit=15;camera.upperRadiusLimit=23;camera.fov=.92;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
- skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-52,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
+ camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);
+ camera.radius=isTutorial?19:17;camera.heightOffset=isTutorial?9.2:8.6;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=90;camera.lowerRadiusLimit=15;camera.upperRadiusLimit=25;camera.fov=.92;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
+ skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;
+ modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-52,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0,zoneStage:0,cityHalf:44,zoneOutside:0,cityWave:0,decoyTimer:0,decoyX:0,decoyZ:0,lastSteer:0,lastFeint:-10};
  createScenarioCars(selectedMode);
- if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-52}
- if(selectedMode==="CONVOY"&&convoy){convoy.position.z=12}
- gameActive=true;startEngineAudio();showScreen("");$("gameHud").classList.add("active");$("controls").classList.add("active");$("slideBtn").style.display=selectedMode==="DRIFT"?"block":"none";$("controlTip").textContent=selectedMode==="DRIFT"?"AUTO-GAS · SLIDE HALTEN · GATES MIT KONTROLLIERTEM WINKEL TREFFEN":"AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN";
- $("hudMode").textContent=def.tag;$("hudMission").textContent=def.goal;$("hudProgress").textContent=selectedMode==="DRIFT"?"0 / 1800":selectedMode==="CHECK"?"0 / 8":selectedMode==="STUNT"?"0 / 3":selectedMode==="RELAY"?"0 / 3":selectedMode==="MONEY"?"0 / 5":selectedMode==="BUMPER"?"4 übrig":"00:00";
- $("abilityBtn").querySelector("small").textContent=currentCar().skill+" · BEREIT";$("hudSkill").textContent="BEREIT";toast(def.name+" · LOS GEHT'S");playSfx("start");
+ if(selectedMode==="CITY"){
+  cityDecoyMesh=makeCar("PHANTOM","#c99cff",false);cityDecoyMesh.position.set(0,player.groundY,0);cityDecoyMesh.getChildMeshes().forEach(m=>{m.visibility=.42});cityDecoyMesh.setEnabled(false);
+ }
+ if(selectedMode==="DOZER"&&dozerRoot)dozerRoot.position.z=-52;
+ if(selectedMode==="CONVOY"&&convoy)convoy.position.z=12;
+ tutorialPracticeActive=isTutorial;
+ gameActive=true;startEngineAudio();showScreen("");
+ $("gameHud").classList.add("active");$("controls").classList.add("active");
+ $("tutorialPracticeHud").classList.toggle("active",isTutorial);
+ $("controlTip").textContent=isTutorial?"WISCHE LINKS/RECHTS · HOP · SKILL":"WISCHE LINKS/RECHTS · HOP · SKILL";
+ $("hudMode").textContent=def.tag;$("hudMission").textContent=isTutorial?"RUDIS 30-SEKUNDEN-TESTFAHRT":def.goal;
+ $("hudProgress").textContent=isTutorial?"0 / 4":selectedMode==="DRIFT"?"0 / 1800":selectedMode==="CHECK"?"0 / 8":selectedMode==="STUNT"?"0 / 3":selectedMode==="RELAY"?"0 / 3":selectedMode==="MONEY"?"0 / 5":selectedMode==="BUMPER"?"4 übrig":"00:00";
+ $("abilityBtn").querySelector("small").textContent=currentCar().skill+" · BEREIT";$("hudSkill").textContent="BEREIT";
+ toast(isTutorial?"RUDI: LOS GEHT'S!":def.name+" · LOS GEHT'S");playSfx("start");
 }
 const DEV_UNLOCK_ALL=true; // Nur für Entwicklungs- und Testbuilds. Für Release auf false setzen.
 function updateModeDetails(){
@@ -951,19 +968,20 @@ function applyModeWorld(mode){
 }
 function activateAbility(){
  if(!gameActive||paused||skillCooldown>0)return;const v=currentCar();skillCooldown=10;const skill=v.skill;
+ if(selectedMode==="TUTORIAL"&&tutorialPractice){tutorialPractice.skill=true;updatePracticeHUD()}
  if(skill==="NITRO"){boostTimer=3.8;if(selectedMode==="DRIFT")modeState.score+=160;toast(selectedMode==="DRIFT"?"NITRO-DRIFT · +160 PUNKTE":"NITRO · BOOST AKTIV")}
  else if(skill==="PULSE"){bots.forEach(b=>{const dx=b.root.position.x-player.root.position.x,dz=b.root.position.z-player.root.position.z,dist=Math.hypot(dx,dz)||1;if(dist<18){b.stun=1.25;b.vx=(b.vx||0)+(dx/dist)*12;b.vz=(b.vz||0)+(dz/dist)*12}});toast("PULSE-WELLE · RIVALEN WERDEN WEGGEDRÜCKT")}
  else if(skill==="SHIELD"){shieldTimer=5.2;toast(selectedMode==="CITY"?"POLIZEI-SCHUTZ · 5 SEK.":"BASTION-SCHILD · 5 SEK.")}
  else if(skill==="GRIP"){gripTimer=6;if(selectedMode==="DRIFT")modeState.score+=220;toast(selectedMode==="DRIFT"?"GRIP-BOOST · +220 DRIFT-PUNKTE":"GRIP-KONTROLLE · 6 SEK.")}
  else if(skill==="PHASE"){phaseTimer=2.8;player.phaseVisual=true;player.root.getChildMeshes().forEach(m=>m.visibility=.55);toast("PHASE-FENSTER · KONTAKT SCHALTET DURCH")}
- else if(skill==="DECOY"){bots.forEach(b=>{if(selectedMode!=="CITY"||b.police)b.stun=2.8});toast(selectedMode==="CITY"?"HOLO-DECOY · POLIZEI VERLIERT DEINE SPUR":"HOLO-DECOY · RIVALEN VERWIRRT")}
+ else if(skill==="DECOY"){if(selectedMode==="CITY"&&modeState){modeState.decoyTimer=3.4;modeState.decoyX=player.root.position.x-Math.sin(player.yaw)*7;modeState.decoyZ=player.root.position.z-Math.cos(player.yaw)*7;if(cityDecoyMesh)cityDecoyMesh.setEnabled(true);toast("HOLO-DECOY · POLIZEI JAGT DEINEN FALSCHEN STANDORT")}else{bots.forEach(b=>{if(b.police)b.stun=2.8});toast("HOLO-DECOY · RIVALEN VERWIRRT")}}
  else if(skill==="HOP"){jumpPlayer()}
  else if(skill==="SLIDE"){driftOn=true;boostTimer=1.5;if(selectedMode==="DRIFT")modeState.score+=180;toast(selectedMode==="DRIFT"?"SLIDE-IMPULS · +180 PUNKTE":"SLIDE-IMPULS AKTIV")}
  else if(skill==="MAGNET"){player.magnet=6;toast("MAGNET-FELD · 6 SEK.")}
  else if(skill==="RAM"){player.ram=3.2;shieldTimer=1.6;toast(selectedMode==="BUMPER"?"TITAN-RAMMSTOSS · 3 SEK.":"RAMM-SCHUB · 3 SEK.")}
  playSfx("ability");
 }
-function jumpPlayer(){if(!gameActive||paused||player.jumpY>.1)return;player.vy=selectedMode==="DROP"?16.4:14.2;playSfx("jump");toast(selectedMode==="DROP"?"MEGA-HOP!":"HOP!")}
+function jumpPlayer(){if(!gameActive||paused||player.jumpY>.1)return;player.vy=selectedMode==="DROP"?16.4:selectedMode==="TUTORIAL"?15.4:14.2;if(selectedMode==="TUTORIAL"&&tutorialPractice){tutorialPractice.hop=true;updatePracticeHUD()}playSfx("jump");toast(selectedMode==="DROP"?"MEGA-HOP!":"HOP!")}
 function ensureAudioContext(){
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx}catch(e){return null}
 }
@@ -1019,6 +1037,7 @@ function playSfx(kind){
  }catch(e){}
 }
 function finishRun(won,reason){
+ if(selectedMode==="TUTORIAL"){finishTutorialPractice(false);return}
  if(!gameActive)return;gameActive=false;stopEngineAudio();
  const previousWins=saveData.wins,baseReward=45,winBonus=won?95:0,reward=baseReward+winBonus;
  saveData.credits+=reward;
@@ -1030,7 +1049,7 @@ function finishRun(won,reason){
  $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";
  $("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name+(newlyUnlocked?" · NEU FREI: "+newlyUnlocked.name:"");
  $("resultReward").textContent="+"+reward+" CREDITS"+(won?" (45 + 95 SIEGBONUS)":" (TEILNAHME)");
- $("gameHud").classList.remove("active");$("controls").classList.remove("active");$("resultScreen").classList.add("active");
+ $("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");$("resultScreen").classList.add("active");
  updateCareerUI();setModeSelection();playSfx(won?"win":"fail");
 }
 function collision(a,b,r){return Math.hypot(a.x-b.x,a.z-b.z)<r}
@@ -1101,7 +1120,8 @@ function updatePickups(){
   p.warning=Math.max(0,(p.warning||0)-1/60);
   const reach=(p.radius||3.3)+(player.magnet?1.8:0);
   if(!collision({x:player.root.position.x,z:player.root.position.z},{x:p.x,z:p.z},reach))continue;
-  if(p.kind==="CORE_1"||p.kind==="CORE_2"||p.kind==="CORE_3"){
+  if(p.kind==="TUT_COIN"){if(tutorialPractice){tutorialPractice.coins++;updatePracticeHUD();toast("TRAININGS-COIN "+tutorialPractice.coins+"/3")}}
+  else if(p.kind==="CORE_1"||p.kind==="CORE_2"||p.kind==="CORE_3"){
    const order=Number(p.kind.slice(-1));
    if(order!==modeState.sequence+1){if(p.warning<=0){toast("ERST DATENKERN "+(modeState.sequence+1)+" HOLEN");p.warning=.8}continue}
    modeState.sequence++;toast("DATENKERN "+modeState.sequence+"/3 GESICHERT");
@@ -1117,6 +1137,7 @@ function updateGates(){
 }
 function updateMode(dt){
  const p=player.root.position,mode=selectedMode;
+ if(mode==="TUTORIAL"&&modeState.time>=30){const t=tutorialPractice,passed=!!(t&&t.left&&t.right&&t.hop&&t.skill&&t.coins>=3);finishTutorialPractice(passed);return}
  if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>17||p.z>35||p.z<-24)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
  if(mode==="CITY"){updateCityArena(dt);modeState.heat=Math.min(4,modeState.time/15);if(modeState.time>=14&&modeState.cityWave<1){modeState.cityWave=1;spawnCityPolice(1)}if(modeState.time>=30&&modeState.cityWave<2){modeState.cityWave=2;spawnCityPolice(2)}if(modeState.time>=46&&modeState.cityWave<3){modeState.cityWave=3;spawnCityPolice(3)}if(modeState.zoneOutside>5.5)finishRun(false,"AUSSERHALB DES POLIZEI-KORDONS");if(modeState.time>=65)finishRun(true,"65 SEKUNDEN IN DER INNENSTADT ÜBERLEBT")}
  if(mode==="DRIFT"){const amount=Math.abs(steer)*(driftOn?2.1:1)*p.z; if(driftOn&&player.speed>8){modeState.score+=dt*(34+Math.abs(steer)*62);if(Math.random()<dt*.8)playSfx("drift")}if(modeState.time>=55&&modeState.score>=1800)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<1800)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
@@ -1131,8 +1152,14 @@ function updateMode(dt){
 function update(dt){
  if(!gameActive||paused||!player)return;elapsed+=dt;modeState.time+=dt;updateEngineAudio();player.slowTimer=Math.max(0,(player.slowTimer||0)-dt);skillCooldown=Math.max(0,skillCooldown-dt);boostTimer=Math.max(0,boostTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);phaseTimer=Math.max(0,phaseTimer-dt);gripTimer=Math.max(0,gripTimer-dt);player.hitCD=Math.max(0,player.hitCD-dt);
  player.phaseVisual=player.phaseVisual||false;
- const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
- if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
+ const v=currentCar(),mode=selectedMode,road=selectedMode==="TUTORIAL"||MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
+ if(mode==="CITY"){
+  const oldX=player.root.position.x,oldZ=player.root.position.z;player.yaw+=steer*dt*2.7*turnPower;player.speed=(16.2+v.speed*1.4+(boostTimer>0?7:0))*(player.slowTimer>0?.7:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt;
+  const hitX=cityBlockers.some(b=>player.root.position.x>b.minX&&player.root.position.x<b.maxX&&oldZ>b.minZ&&oldZ<b.maxZ),hitZ=cityBlockers.some(b=>oldX>b.minX&&oldX<b.maxX&&player.root.position.z>b.minZ&&player.root.position.z<b.maxZ);
+  if(hitX)player.root.position.x=oldX;if(hitZ)player.root.position.z=oldZ;
+  if(modeState.lastSteer*steer<-.38&&Math.abs(steer)>.45&&modeState.time-modeState.lastFeint>2.3){const nearby=bots.filter(b=>b.police&&collision({x:b.root.position.x,z:b.root.position.z},{x:oldX,z:oldZ},24));if(nearby.length){nearby.forEach(b=>{b.stun=Math.max(b.stun,.75);b.vx+=(b.root.position.x-oldX)*.12;b.vz+=(b.root.position.z-oldZ)*.12});modeState.lastFeint=modeState.time;modeState.score+=60;toast("FAKE-OUT! POLIZEI AUSGETRICKST · +60")}}
+  modeState.lastSteer=steer;
+ }else if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
  else if(mode==="DROP"){player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=Math.sin(modeState.time*2.2)*dt*3.2;player.yaw=steer*.58}
  else{player.speed=10+(boostTimer>0?5:0);player.root.position.x+=steer*dt*9.5*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
@@ -1140,9 +1167,10 @@ function update(dt){
  player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
  if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
- if(selectedMode==="DRIFT"&&driftOn&&player.speed>8){modeState.score+=dt*(20+Math.abs(steer)*45);$("hudProgress").textContent=Math.floor(modeState.score)+" / 1800"}
+ if(selectedMode==="DRIFT"){driftOn=Math.abs(steer)>.28;if(driftOn&&player.speed>8){modeState.score+=dt*(22+Math.abs(steer)*62);$("hudProgress").textContent=Math.floor(modeState.score)+" / 1800"}}
  updateBots(dt);updateTraffic(dt);updateObstacles();updatePickups();updateGates();updateMode(dt);
- if(modeState.health>=(saveData.upgrades.armor||0)+4&&selectedMode!=="CITY")finishRun(false,"ZU VIELE FEHLER");
+ if(selectedMode==="TUTORIAL"&&tutorialPractice){tutorialPractice.seconds=Math.max(0,30-modeState.time);updatePracticeHUD()}
+ if(modeState.health>=(saveData.upgrades.armor||0)+4&&selectedMode!=="CITY"&&selectedMode!=="TUTORIAL")finishRun(false,"ZU VIELE FEHLER");
  if(selectedMode==="MONEY")$("hudProgress").textContent=modeState.progress+" / 5";
  else if(selectedMode==="CHECK")$("hudProgress").textContent=modeState.progress+" / 8";
  else if(selectedMode==="RELAY")$("hudProgress").textContent=modeState.sequence+" / 3";
@@ -1189,14 +1217,11 @@ function init(){
   window.addEventListener("resize",()=>{engine.resize();engine.setHardwareScalingLevel(Math.max(.7,Math.min(1,1/(window.devicePixelRatio||1))))});
  }catch(e){$("engineError").style.display="grid";$("engineErrorText").textContent="Engine-Start fehlgeschlagen: "+e.message}
 }
-function bindHold(id,value){const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();steer=value;el.setPointerCapture(e.pointerId)});["pointerup","pointercancel","lostpointercapture"].forEach(type=>el.addEventListener(type,()=>{if(steer===value)steer=0}))}
-bindHold("leftBtn",-1);bindHold("rightBtn",1);
 $("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jumpPlayer()});
 $("abilityBtn").addEventListener("pointerdown",e=>{e.preventDefault();activateAbility()});
-$("slideBtn").addEventListener("pointerdown",e=>{e.preventDefault();driftOn=!driftOn;$("slideBtn").classList.toggle("special",driftOn);toast(driftOn?"SLIDE AKTIV":"SLIDE AUS")});
 $("pauseBtn").addEventListener("click",()=>{if(!gameActive)return;paused=!paused;if(paused)stopEngineAudio();else startEngineAudio();$("pauseBtn").innerHTML=paused?"▶ WEITER<small>FAHRT</small>":"Ⅱ PAUSE<small>MENÜ</small>";if(paused)toast("PAUSE · ERNEUT TIPPEN ZUM WEITERSPIELEN")});
 $("renderCanvas").addEventListener("pointerdown",e=>{if(!gameActive||e.target.closest("button"))return;drag={x:e.clientX,base:steer};$("renderCanvas").setPointerCapture(e.pointerId)});
-$("renderCanvas").addEventListener("pointermove",e=>{if(!drag||!gameActive)return;const dx=e.clientX-drag.x;steer=clamp(dx/(innerWidth*.22),-1,1)});
+$("renderCanvas").addEventListener("pointermove",e=>{if(!drag||!gameActive)return;const dx=e.clientX-drag.x;steer=clamp(dx/(innerWidth*.28),-1,1);if(selectedMode==="TUTORIAL"&&tutorialPractice){if(dx<-innerWidth*.045)markTutorialSteer(-1);if(dx>innerWidth*.045)markTutorialSteer(1)}});
 function releaseDrag(){if(drag){drag=null;steer=0}}$("renderCanvas").addEventListener("pointerup",releaseDrag);$("renderCanvas").addEventListener("pointercancel",releaseDrag);
 window.addEventListener("keydown",e=>{keyboard[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();jumpPlayer()}if(e.key.toLowerCase()==="q")activateAbility();if(e.key.toLowerCase()==="p"&&gameActive)paused=!paused});
 window.addEventListener("keyup",e=>{delete keyboard[e.key.toLowerCase()]});
@@ -1217,7 +1242,7 @@ $("shopUpgrades").addEventListener("click",e=>{const b=e.target.closest("[data-u
 $("refreshLobby").onclick=renderLobby;
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{showScreen("homeScreen");if(scene&&camera){camera.radius=24;camera.target=new BABYLON.Vector3(0,1,3)}updateHomeCar()}));
 $("backHome").onclick=()=>{gameActive=false;$("gameHud").classList.remove("active");$("controls").classList.remove("active");showScreen("homeScreen");carPreview=null;setupScene("SHOWROOM",true);updateHomeCar()};
-$("playAgain").onclick=()=>{const m=selectedMode;$("resultScreen").classList.remove("active");startMode(m);createObstacles()};
+$("playAgain").onclick=()=>{const m=selectedMode;$("resultScreen").classList.remove("active");if(m==="TUTORIAL")startTutorialPractice();else{startMode(m);createObstacles()}};
 
 init();
 })();
