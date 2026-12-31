@@ -487,25 +487,78 @@ function createScenarioCars(mode){
  const count=mode==="DROP"||mode==="BUMPER"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"||mode==="BUMPER"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
 }
-function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,.12,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0});return root}
+function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,-.23,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,vx:0,vz:0});return root}
 function startMode(modeId){
  selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
  setupScene(selectedMode,false);
- player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,.12,0);player.root.rotation.y=0;
+ player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,-.23,0);player.root.rotation.y=0;
+ const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
+ if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
+ camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);camera.radius=17;camera.heightOffset=8.6;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=90;camera.lowerRadiusLimit=15;camera.upperRadiusLimit=23;camera.fov=.92;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
  skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-52,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
  createScenarioCars(selectedMode);
  if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-52}
  if(selectedMode==="CONVOY"&&convoy){convoy.position.z=12}
- camera.target=player.root.position.add(new BABYLON.Vector3(0,1,11));
  gameActive=true;startEngineAudio();showScreen("");$("gameHud").classList.add("active");$("controls").classList.add("active");$("slideBtn").style.display=selectedMode==="DRIFT"?"block":"none";$("controlTip").textContent=selectedMode==="DRIFT"?"AUTO-GAS · SLIDE HALTEN · GATES MIT KONTROLLIERTEM WINKEL TREFFEN":"AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN";
  $("hudMode").textContent=def.tag;$("hudMission").textContent=def.goal;$("hudProgress").textContent=selectedMode==="DRIFT"?"0 / 1800":selectedMode==="CHECK"?"0 / 8":selectedMode==="STUNT"?"0 / 3":selectedMode==="RELAY"?"0 / 3":selectedMode==="MONEY"?"0 / 5":selectedMode==="BUMPER"?"4 übrig":"00:00";
  $("abilityBtn").querySelector("small").textContent=currentCar().skill+" · BEREIT";$("hudSkill").textContent="BEREIT";toast(def.name+" · LOS GEHT'S");playSfx("start");
 }
-function setModeSelection(){const host=$("modeGrid");host.innerHTML="";MODE_LIST.forEach((m,i)=>{const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"");b.type="button";b.dataset.mode=m.id;b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+"</em><strong>"+m.name+"</strong><span>"+m.desc+"</span>";b.addEventListener("click",()=>{selectedMode=m.id;setModeSelection();updateHomeCar();playSfx("select")});host.appendChild(b)});$("progressLabel").textContent="KARRIERE · "+saveData.wins+" SIEGE";}
-function updateHomeCar(){const v=currentCar();$("carName").textContent=v.name;$("carSkill").textContent=v.skill+" · "+v.className;$("carStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);$("garageName").textContent=v.name;$("garageSkill").textContent="AKTIV · "+v.skill;$("garageStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);$("garageDescription").textContent=v.passive+" Die aktive Fähigkeit ist "+v.skill+". In jedem Modus wird sie in eine passende Arcade-Wirkung übersetzt.";$("credits").textContent="◈ "+saveData.credits+" CREDITS";$("shopCredits").textContent="◈ "+saveData.credits;if(carPreview)carPreview.dispose();carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.12,3);if(scene&&camera){camera.target=new BABYLON.Vector3(0,1.1,3)}}
+function updateModeDetails(){
+ const m=MODE_BY_ID[selectedMode]||MODE_LIST[0],left=Math.max(0,m.unlockAt-saveData.wins),unlocked=left===0;
+ $("modeDetailName").textContent=m.name;$("modeDetailText").textContent=m.desc;$("modeGoal").textContent="ZIEL · "+m.goal.toUpperCase();
+ $("modeUnlockInfo").textContent=unlocked?"FREIGESCHALTET":"NOCH "+left+" SIEG"+(left===1?"":"E");
+ $("playSelected").disabled=!unlocked;$("playSelected").textContent=unlocked?"SPIEL STARTEN":"NOCH "+left+" SIEG"+(left===1?"":"E");
+}
+function updateCareerUI(){
+ const next=MODE_LIST.find(m=>m.unlockAt>saveData.wins);
+ $("credits").textContent="◈ "+saveData.credits+" CREDITS";$("shopCredits").textContent="◈ "+saveData.credits;
+ $("creditsLarge").textContent=saveData.credits+" CR";$("winsLarge").textContent=saveData.wins;
+ $("nextUnlock").textContent=next?(next.unlockAt-saveData.wins)+" SIEG"+(next.unlockAt-saveData.wins===1?"":"E"): "ALLE OFFEN";
+ $("progressLabel").textContent="KARRIERE · "+saveData.wins+" SIEGE";
+}
+function setModeSelection(){
+ const host=$("modeGrid");host.innerHTML="";
+ if(!MODE_BY_ID[selectedMode]||(MODE_BY_ID[selectedMode].unlockAt>saveData.wins))selectedMode="DROP";
+ MODE_LIST.forEach((m,i)=>{
+  const left=Math.max(0,m.unlockAt-saveData.wins),unlocked=left===0;
+  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");b.type="button";b.dataset.mode=m.id;
+  b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+" · "+(unlocked?"FREI":"🔒 "+m.unlockAt+" SIEGE")+"</em><strong>"+m.name+"</strong><span>"+m.short+"</span>";
+  b.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();updateHomeCar();playSfx("select")});
+  host.appendChild(b);
+ });
+ updateCareerUI();updateModeDetails();
+}
+const SKILL_HELP={
+ NITRO:"Aktiv: kräftiger Tempo-Boost. Passiv: kleiner Extraschub nach sauberen Gates.",
+ PULSE:"Aktiv: stößt nahe Rivalen zurück. Passiv: größere Impuls-Reichweite.",
+ SHIELD:"Aktiv: blockt Treffer für kurze Zeit. Passiv: mehr Fehlertoleranz.",
+ GRIP:"Aktiv: stärkerer Kurvengrip. Passiv: bessere Kontrolle auf rutschigem Untergrund.",
+ PHASE:"Aktiv: kurze Phase schützt vor Kontakten. Passiv: längeres Schutzfenster.",
+ DECOY:"Aktiv: verwirrt Verfolger. Passiv: Täuschungen halten länger.",
+ HOP:"Aktiv: sofortiger Zusatzsprung. Passiv: kürzere Sprung-Abklingzeit.",
+ SLIDE:"Aktiv: startet einen Drift-Impuls. Passiv: mehr Punkte für kontrollierte Slides.",
+ MAGNET:"Aktiv: zieht Pakete und Power-ups an. Passiv: größere Sammelreichweite.",
+ RAM:"Aktiv: kräftiger Rempler mit Schutzfenster. Passiv: weniger Rückstoß."
+};
+function updateHomeCar(){
+ const v=currentCar();$("carName").textContent=v.name;$("carSkill").textContent=v.skill+" · "+v.className;
+ $("carStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);
+ $("garageName").textContent=v.name;$("garageSkill").textContent="AKTIV · "+v.skill;
+ $("garageStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);
+ $("garageDescription").textContent=SKILL_HELP[v.skill]+" "+v.passive;
+ $("garageModelCaption").textContent=v.name+" · "+v.className+" · "+(saveData.ownedCars.includes(v.id)?"BESITZT":v.price+" CREDITS");
+ $("selectCar").disabled=!saveData.ownedCars.includes(v.id);$("selectCar").textContent=saveData.selectedCar===v.id&&saveData.ownedCars.includes(v.id)?"AUSGEWÄHLT":"FAHRZEUG AUSWÄHLEN";
+ $("buyCar").style.display=saveData.ownedCars.includes(v.id)?"none":"block";$("buyCar").textContent="KAUFEN · "+v.price+" CR";
+ updateCareerUI();
+ if(carPreview){try{carPreview.dispose()}catch(e){}carPreview=null}
+ if(scene&&camera){carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.30,0);camera.target=new BABYLON.Vector3(0,1.35,0);camera.radius=13}
+}
 function cycleCar(dir){let idx=VEHICLES.findIndex(v=>v.id===saveData.selectedCar);idx=(idx+dir+VEHICLES.length)%VEHICLES.length;saveData.selectedCar=VEHICLES[idx].id;persist();updateHomeCar();playSfx("select")}
-function openGarage(){showScreen("garageScreen");updateHomeCar();if(carPreview){carPreview.dispose();carPreview=null}carPreview=makeCar(currentCar().id,currentCar().color,false);carPreview.position.set(0,.12,3);camera.target=new BABYLON.Vector3(0,1,3);camera.radius=14}
+function openGarage(){
+ carPreview=null;setupScene("SHOWROOM",true);showScreen("garageScreen");updateHomeCar();
+ if(camera){camera.target=new BABYLON.Vector3(0,1.35,0);camera.radius=12;camera.beta=1.02}
+}
 function buyVehicle(id){const v=CAR_BY_ID[id];if(!v||saveData.ownedCars.includes(id))return; if(saveData.credits<v.price){toast("ZU WENIG CREDITS");return}saveData.credits-=v.price;saveData.ownedCars.push(id);saveData.selectedCar=id;persist();renderShop();updateHomeCar();toast(v.name+" FREIGESCHALTET!");playSfx("pickup")}
 function renderShop(){
  const host=$("shopVehicles");host.innerHTML="";VEHICLES.forEach(v=>{const owned=saveData.ownedCars.includes(v.id),card=document.createElement("div");card.className="shop-item";card.innerHTML="<strong>"+v.name+" · "+v.className+"</strong><p>"+v.passive+"</p><small>"+(owned?"BESITZT":v.price+" CREDITS")+"</small><button class='btn "+(owned?"":"gold")+"' style='width:100%' "+(owned?"disabled":"")+" data-buy='"+v.id+"'>"+(owned?"FREIGESCHALTET":"KAUFEN")+"</button>";host.appendChild(card)});
@@ -514,7 +567,7 @@ function renderShop(){
  $("shopCredits").textContent="◈ "+saveData.credits;
 }
 function buyUpgrade(id){const level=saveData.upgrades[id]||0;if(level>=3)return;const cost=180+level*140;if(saveData.credits<cost){toast("ZU WENIG CREDITS");return}saveData.credits-=cost;saveData.upgrades[id]=level+1;persist();renderShop();updateHomeCar();playSfx("pickup")}
-function completeTutorial(){if(!saveData.tutorialDone){saveData.tutorialDone=true;saveData.credits+=350;persist();toast("TUTORIAL GESCHAFFT · +350 CREDITS")}renderShop();beginPlay(selectedMode)}
+function completeTutorial(){if(!saveData.tutorialDone){saveData.tutorialDone=true;saveData.credits+=350;persist();toast("TUTORIAL GESCHAFFT · +350 CREDITS")}renderShop();updateCareerUI();beginPlay(selectedMode)}
 function openLobby(){showScreen("lobbyScreen");renderLobby()}
 function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
 function buildDozerObstacles(){for(let z=25;z<350;z+=24){const lane=((z/24|0)%2?1:-1)*5;const mat=material("work hazard yellow","#a46e28","#321b08",.8);const crate=box("worksite crate",3.1,2.2,2.7,lane,1.0,z,mat);obstacles.push({x:lane,z,r:2.4,mesh:crate,kind:"barrier",hit:false});const stripe=box("crate warning stripe",3.08,.16,.06,lane,1.45,z+1.38,material("crate stripe","#ffe08a","#80500c"));}}
@@ -524,7 +577,7 @@ function createObstacles(){
   for(let z=40;z<330;z+=38){const x=(z/38|0)%2?6.7:-6.7;const o=box("road obstacle",2.8,1.8,2.8,x,.8,z,material("road block","#b16f39","#301b08"));obstacles.push({x,z,r:2.0,mesh:o,kind:"block",hit:false})}
  }
 }
-function beginPlay(mode){if(!saveData.ownedCars.includes(saveData.selectedCar)){saveData.selectedCar="BLITZ";persist()}startMode(mode);createObstacles()}
+function beginPlay(mode){const def=MODE_BY_ID[mode]||MODE_LIST[0];if(def.unlockAt>saveData.wins){toast("MODUS GESPERRT · NOCH "+(def.unlockAt-saveData.wins)+" SIEGE");return}if(!saveData.ownedCars.includes(saveData.selectedCar)){saveData.selectedCar="BLITZ";persist()}startMode(mode);createObstacles()}
 function applyModeWorld(mode){
  if(mode==="CITY")buildCity(material("city cyan","#086d89","#24ddff"),material("city amber","#94601e","#ffb443"));
 }
@@ -636,7 +689,7 @@ function update(dt){
  else if(selectedMode==="CITY")$("hudProgress").textContent=modeState.health+" / 4";
  else $("hudProgress").textContent=Math.max(0,40-Math.floor(modeState.time))+" s";
  $("hudSpeed").textContent=Math.round(player.speed*7.2)+" km/h";$("hudTime").textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(Math.floor(elapsed)%60).padStart(2,"0");$("hudSkill").textContent=skillCooldown>0?skillCooldown.toFixed(1)+" s":"BEREIT";$("abilityBtn").querySelector("small").textContent=skillCooldown>0?skillCooldown.toFixed(1)+" s":currentCar().skill+" · READY";
- camera.target=new BABYLON.Vector3(player.root.position.x*.48,player.root.position.y+1.2,player.root.position.z+10);
+ 
  if(dozerRoot)dozerRoot.rotation.y=Math.sin(modeState.time*1.8)*.015;
 }
 function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
@@ -661,14 +714,14 @@ function frame(){
  if(!engine)return;const now=performance.now(),dt=Math.min(.04,(now-lastFrame)/1000||.016);lastFrame=now;
  if(gameActive&&!paused)update(dt);
  if(carPreview&&scene&&!gameActive){carPreview.rotation.y+=dt*.32;carPreview.getChildMeshes().forEach(m=>{if(m.name.includes("tyre"))m.rotation.x+=dt*.2})}
- if(scene){try{scene.render()}catch(e){console.error(e);$("engineError").style.display="grid";$("engineErrorText").textContent="3D-Renderfehler: "+e.message}}
+ if(scene){updateSkyClouds(dt);try{scene.render()}catch(e){console.error(e);$("engineError").style.display="grid";$("engineErrorText").textContent="3D-Renderfehler: "+e.message}}
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){$("hudToast").style.opacity="0"}}
  requestAnimationFrame(frame);
 }
 function init(){
  if(!window.BABYLON){$("engineError").style.display="grid";$("engineErrorText").textContent="Babylon.js 9.40.0 konnte nicht geladen werden. Internetverbindung prüfen und Seite neu laden.";return}
  try{
-  const canvas=$("renderCanvas");engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(1,(window.devicePixelRatio||1)/1.35));setupScene("DROP",true);updateHomeCar();setModeSelection();renderShop();requestAnimationFrame(frame);
+  const canvas=$("renderCanvas");engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(1,(window.devicePixelRatio||1)/1.35));setupScene("SHOWROOM",true);updateHomeCar();setModeSelection();renderShop();requestAnimationFrame(frame);
   window.addEventListener("resize",()=>{engine.resize();engine.setHardwareScalingLevel(Math.max(1,(window.devicePixelRatio||1)/1.35))});
  }catch(e){$("engineError").style.display="grid";$("engineErrorText").textContent="Engine-Start fehlgeschlagen: "+e.message}
 }
@@ -693,7 +746,7 @@ $("shopVehicles").addEventListener("click",e=>{const b=e.target.closest("[data-b
 $("shopUpgrades").addEventListener("click",e=>{const b=e.target.closest("[data-up]");if(b)buyUpgrade(b.dataset.up)});
 $("refreshLobby").onclick=renderLobby;$("finishTutorial").onclick=completeTutorial;
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{showScreen("homeScreen");if(scene&&camera){camera.radius=24;camera.target=new BABYLON.Vector3(0,1,3)}updateHomeCar()}));
-$("backHome").onclick=()=>{gameActive=false;$("gameHud").classList.remove("active");$("controls").classList.remove("active");showScreen("homeScreen");setupScene("DROP",true);updateHomeCar()};
+$("backHome").onclick=()=>{gameActive=false;$("gameHud").classList.remove("active");$("controls").classList.remove("active");showScreen("homeScreen");carPreview=null;setupScene("SHOWROOM",true);updateHomeCar()};
 $("playAgain").onclick=()=>{const m=selectedMode;$("resultScreen").classList.remove("active");startMode(m);createObstacles()};
 $("finishTutorial").onclick=completeTutorial;
 init();
