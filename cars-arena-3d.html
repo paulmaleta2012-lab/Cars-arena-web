@@ -765,8 +765,8 @@ function buildModeShowpieces(mode,neon,gold,stone,asphalt,laneMat){
   for(let i=0;i<6;i++){const x=0,z=85+i*150;const pad=ground("stunt landing pad",12,15,x,z,material("stunt landing pad "+i,i%2?"#7551a4":"#3f8e93","#8cecff",.35));pad.position.y=-.12;ring("stunt landing halo "+i,x,.2,z,9,neon)}
   for(let i=0;i<6;i++){const z=60+i*150,arrow=box("stunt jump direction arrow",7,.15,1,0,.1,z,gold);arrow.rotation.y=.05}
  }else if(mode==="BUMPER"){
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*21,z=Math.sin(a)*21;const bumper=BABYLON.MeshBuilder.CreateCylinder("bumper arena spring post",{height:2.5,diameter:2.1,tessellation:16},scene);bumper.position.set(x,1.1,z);bumper.material=material("bumper post "+i,i%2?"#e96e69":"#e7b65f",null,.3);spin(bumper,.45)}
-  ring("bumper arena inner ring",0,.15,0,31,neon);ring("bumper arena outer ring",0,.15,0,47,gold);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*31,z=Math.sin(a)*31;const bumper=BABYLON.MeshBuilder.CreateCylinder("bumper arena spring post",{height:2.5,diameter:2.1,tessellation:16},scene);bumper.position.set(x,1.1,z);bumper.material=material("bumper post "+i,i%2?"#e96e69":"#e7b65f",null,.3);spin(bumper,.45)}
+  ring("bumper arena inner ring",0,.15,0,43,neon);ring("bumper arena outer ring",0,.15,0,66,gold);
  }else if(mode==="RELAY"){
   for(let i=0;i<3;i++){const x=[-7,7,0][i],z=[140,430,720][i];const beam=box("relay data beam",.22,7,.22,x,3.5,z,i%2?neon:gold);spin(beam,.8);ring("relay core halo "+i,x,1.5,z,4.2,i%2?gold:neon)}
   const exit=box("relay extraction beacon",10,8,1,0,4,1110,neon);box("relay exit roof",13,.35,2,0,8.2,1110,gold);
@@ -798,26 +798,63 @@ function setupScene(mode,menuOnly){
   showroomSweepLight=new BABYLON.SpotLight("showroom moving softbox",new BABYLON.Vector3(8,15,-5),new BABYLON.Vector3(-.4,-1,.2),Math.PI/3,2,scene);showroomSweepLight.intensity=.85;showroomSweepLight.diffuse=new BABYLON.Color3(.38,.86,1);showroomSweepLight.range=48;
   for(const x of [-14,14]){const strip=box("showroom floor light strip",.18,.08,34,x,-.16,0,material("showroom light strip "+x,x<0?"#62d9e7":"#f2a0a0",x<0?"#62d9e7":"#f2a0a0",.2));strip.isPickable=false}
  }else if(mode==="DROP"){
-  const substrate=ground("arena substrate",52,88,0,17,asphalt);substrate.position.y=-.22;createHexField(neon,gold,stone);
+  const substrate=ground("arena substrate",74,112,0,4,asphalt);substrate.position.y=-.22;createHexField(neon,gold,stone);
   for(let i=0;i<5;i++)addArenaLight(i,neon,gold);
   spawnPickup("SHIELD",17,-7,gold,neon);spawnPickup("BOOST",5,7,gold,neon);spawnPickup("REPAIR",-9,0,gold,neon);
  }else if(mode==="BUMPER"){
-  const disc=BABYLON.MeshBuilder.CreateCylinder("bumper bowl",{height:.9,diameter:48,tessellation:64},scene);disc.position.y=-.12;disc.material=asphalt;addShadow(disc);
-  const rim=BABYLON.MeshBuilder.CreateTorus("arena rim",{diameter:49,thickness:.48,tessellation:64},scene);rim.position.y=.42;rim.material=neon;addShadow(rim);
+  const disc=BABYLON.MeshBuilder.CreateCylinder("bumper bowl",{height:1.05,diameter:70,tessellation:64},scene);disc.position.y=-.12;disc.material=asphalt;addShadow(disc);
+  const rim=BABYLON.MeshBuilder.CreateTorus("arena rim",{diameter:71,thickness:.62,tessellation:64},scene);rim.position.y=.42;rim.material=neon;addShadow(rim);
   for(let i=0;i<5;i++)addArenaLight(i,neon,gold);
   spawnPickup("SHIELD",8,-8,gold,neon);spawnPickup("BOOST",-7,7,gold,neon);
  }else if(mode==="CITY"){
   buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat);buildTraffic(neon,gold);
   spawnPickup("SHIELD",18,-18,gold,neon);spawnPickup("BOOST",-18,18,gold,neon);
  }else if(mode==="TUTORIAL"){
-  const pad=ground("endless free practice district",180,6000,0,2950,material("training pad surface","#465d59","#182622",.9));pad.position.y=-.24;
-  for(let x=-78;x<=78;x+=26)box("practice district floor stripe",.12,.025,5980,x,-.15,2950,material("practice stripe "+x,x===0?"#d4c99b":"#738d7e"));
-  for(let z=18;z<5900;z+=42)box("practice floor marker",24,.035,1.1,0,-.14,z,material("practice zone marker "+z,z%84===18?"#c18a52":"#4d8e86"));
-  for(let i=0;i<72;i++){const side=i%2?1:-1,z=35+i*78,x=side*(35+(i%3)*8),h=4+(i%4)*1.8;box("practice light pillar",1.3,h,1.3,x,h/2,z,material("practice pillar "+i,i%3===0?"#4c8f89":i%3===1?"#ba8754":"#687b99"));box("practice pillar cap",2,.2,2,x,h+.1,z,material("practice cap "+i,"#e8c477","#e8c477",.2))}
-  for(let i=0;i<36;i++){const z=26+i*48,x=(i%2?1:-1)*(8+(i%4)*7),cone=BABYLON.MeshBuilder.CreateCylinder("training slalom cone",{height:1.35,diameterTop:.1,diameterBottom:.78,tessellation:8},scene);cone.position.set(x,.5,z);cone.material=material("training cone orange "+i,"#e78a4e","#8c341a",.4)}
-  [45,105,165].forEach((z,i)=>spawnPickup("TUT_COIN",z,[0,-8,8][i],gold,neon));
-  [70,140,220,310,420].forEach(z=>buildRamp(z,neon,gold));
-  for(let z=80;z<5900;z+=180){const hoop=BABYLON.MeshBuilder.CreateTorus("practice stunt hoop",{diameter:6,thickness:.22,tessellation:32},scene);hoop.position.set((z%360===80?-16:16),3.2,z);hoop.rotation.y=.18;hoop.material=neon}
+  const park=ground("training academy grounds",220,6000,0,2950,material("academy grass","#527b61","#244337",.92));park.position.y=-.28;
+  const boulevardBase=ground("academy boulevard shoulders",48,6000,0,2950,material("academy concrete shoulders","#697a72","#334b45",.88));boulevardBase.position.y=-.22;
+  const boulevard=ground("academy asphalt boulevard",25,6000,0,2950,asphalt);boulevard.position.y=-.17;
+  for(let z=8;z<5980;z+=13){box("academy lane dash",.18,.025,5.2,0,-.115,z,laneMat);box("academy road edge",.24,.04,5.8,-11.8,-.105,z,neon);box("academy road edge",.24,.04,5.8,11.8,-.105,z,neon)}
+  for(let z=170;z<5850;z+=300){
+   const sideRoad=ground("academy cross street",78,13,0,z,asphalt);sideRoad.position.y=-.16;
+   for(let x=-32;x<=32;x+=4.5)box("academy crosswalk stripe",2.5,.045,.55,x,-.105,z+7.5,laneMat);
+   for(const side of [-1,1]){box("academy curb",.9,.35,22,side*13.4,.02,z,stone);box("academy street sign",.16,4,.16,side*16,2,z+5,metalSafe());box("academy street sign plate",1.3,.55,.12,side*16,3.8,z+5,gold)}
+  }
+  for(let i=0;i<24;i++){
+   const side=i%2?1:-1,z=70+i*238,x=side*(39+(i%3)*10),w=12+(i%3)*3,d=13+(i%2)*4,h=8+(i%4)*3;
+   const facade=material("academy building facade "+i,["#3f5b62","#65534d","#466a61","#4c536e"][i%4],null,.88);
+   box("academy workshop building",w,h,d,x,h/2-.16,z,facade);
+   box("academy roof fascia",w+.3,.45,d+.3,x,h,z,material("academy roof trim "+i,i%2?"#dfaa66":"#61d5db"));
+   box("academy storefront glass",w*.62,2.1,.12,x,1.35,z+d/2+.1,glass);
+   for(let col=-1;col<=1;col++)box("academy upstairs window",1.45,1.2,.1,x+col*3,h*.64,z+d/2+.12,windowMat);
+   const sign=box("academy workshop sign",w*.72,.7,.14,x,h*.53,z+d/2+.18,i%2?gold:neon);
+   if(i%4===0)box("academy loading bay",w*.56,2.6,.18,x,.9,z+d/2+.3,dark);
+  }
+  for(let z=54;z<5900;z+=142){
+   for(const side of [-1,1]){
+    const x=side*17.4;
+    box("academy lamp pole",.16,5.8,.16,x,2.9,z,metalSafe());
+    box("academy lamp head",1.35,.2,.4,x-side*.55,5.8,z,gold);
+    const trunk=BABYLON.MeshBuilder.CreateCylinder("academy tree trunk",{height:2.3,diameter:.48,tessellation:8},scene);trunk.position.set(side*25,1.1,z+18);trunk.material=material("academy bark","#76563d");
+    const crown=BABYLON.MeshBuilder.CreateSphere("academy tree crown",{diameter:3.6,segments:8},scene);crown.position.set(side*25,3.1,z+18);crown.scaling.y=1.15;crown.material=material("academy leaves "+z,"#2f805c","#1e5b47",.95);
+    box("academy fence rail",.22,1.2,26,side*30,.65,z+25,metalSafe());
+   }
+  }
+  for(let i=0;i<24;i++){
+   const z=34+i*42,x=(i%2?1:-1)*(5.5+(i%4)*2.1);
+   const cone=BABYLON.MeshBuilder.CreateCylinder("academy slalom cone",{height:1.4,diameterTop:.1,diameterBottom:.82,tessellation:8},scene);cone.position.set(x,.55,z);cone.material=material("academy cone "+i,i%2?"#f19a51":"#f2dfb6","#c86a3b",.45);
+   box("academy cone reflector",.58,.12,.58,x,.72,z,laneMat);
+  }
+  for(let z=85;z<5800;z+=230){
+   const arch=new BABYLON.TransformNode("academy timing arch",scene);arch.position.set(0,0,z);
+   for(const side of [-1,1])box("academy gate support",.4,5.8,.4,side*12,2.9,0,side<0?neon:gold,arch);
+   box("academy gate crossbeam",24,.35,.55,0,5.8,0,neon,arch);
+   box("academy gate countdown display",4,1.25,.25,0,6.8,0,stone,arch);
+  }
+  for(let i=0;i<8;i++){const z=240+i*620,x=i%2?8:-8;buildRamp(z,neon,gold);box("academy stunt grandstand",24,2.3,7,x,1.15,z+42,stone);for(let n=0;n<6;n++)box("academy grandstand seat row",24,.16,.3,x,2.1+n*.18,z+39+n*.75,material("academy seats "+n,n%2?"#da9a61":"#4d8292"))}
+  const timingPad=ground("academy skid pad",62,62,54,500,asphalt);timingPad.position.y=-.15;
+  for(let i=0;i<3;i++){const ring=BABYLON.MeshBuilder.CreateTorus("academy skid pad ring",{diameter:20+i*14,thickness:.22,tessellation:48},scene);ring.position.set(54,.02,500);ring.rotation.x=Math.PI/2;ring.material=i%2?gold:neon}
+  [45,105,165].forEach((z,i)=>spawnPickup("TUT_COIN",z,[0,-7,7][i],gold,neon));
+  for(let z=80;z<5900;z+=180){const hoop=BABYLON.MeshBuilder.CreateTorus("academy stunt hoop",{diameter:6,thickness:.22,tessellation:32},scene);hoop.position.set((z%360===80?-16:16),3.2,z);hoop.material=neon}
  }else{
   const roadBase=ground("road base",70,1900,0,930,floorMat);roadBase.position.y=-.23;
   const raceRoad=ground("race road",22,1800,0,900,asphalt);raceRoad.position.y=-.18;
@@ -862,14 +899,14 @@ function roadMatSafe(){return material("training road","#4d5b5c","#101a1b",.9)}
 function metalSafe(){return material("street metal","#7c9aa8",null,.4)}
 function createHexField(neon,gold,stone){
  tiles=[];const hexMat=material("hex ceramic","#25485a","#061a28",.74),warnMat=material("warning amber","#aa6920","#ff8a28",.42);
- for(let row=0;row<22;row++)for(let col=-5;col<=5;col++){
-  const x=col*2.85+((row%2)?1.425:0),z=-20+row*2.62;
-  const tile=BABYLON.MeshBuilder.CreateCylinder("hex platform tile",{height:.55,diameter:3.05,tessellation:6},scene);tile.position.set(x,-.02,z);tile.material=hexMat;addShadow(tile);
-  const edge=BABYLON.MeshBuilder.CreateTorus("hex light trim",{diameter:2.85,thickness:.055,tessellation:6},scene);edge.rotation.y=Math.PI/6;edge.position.set(0,.30,0);edge.material=neon;edge.parent=tile;
+ for(let row=0;row<26;row++)for(let col=-6;col<=6;col++){
+  const x=col*3.15+((row%2)?1.575:0),z=-30+row*2.72;
+  const tile=BABYLON.MeshBuilder.CreateCylinder("hex platform tile",{height:.62,diameter:3.25,tessellation:6},scene);tile.position.set(x,-.02,z);tile.material=hexMat;addShadow(tile);
+  const edge=BABYLON.MeshBuilder.CreateTorus("hex light trim",{diameter:3.02,thickness:.075,tessellation:6},scene);edge.rotation.y=Math.PI/6;edge.position.set(0,.30,0);edge.material=neon;edge.parent=tile;
   tiles.push({mesh:tile,edge,x,z,state:0,t:0});
  }
 }
-function addArenaLight(i,neon,gold){const a=i*Math.PI*2/5,x=Math.cos(a)*26,z=Math.sin(a)*31+8;const pole=box("arena tower",.35,8,.35,x,4,z,material("tower steel","#304e60"));const orb=BABYLON.MeshBuilder.CreateSphere("arena lamp",{diameter:1.2,segments:12},scene);orb.position.set(x,8.4,z);orb.material=i%2?neon:gold}
+function addArenaLight(i,neon,gold){const a=i*Math.PI*2/5,x=Math.cos(a)*36,z=Math.sin(a)*42+7;const pole=box("arena tower",.35,8,.35,x,4,z,material("tower steel","#304e60"));const orb=BABYLON.MeshBuilder.CreateSphere("arena lamp",{diameter:1.2,segments:12},scene);orb.position.set(x,8.4,z);orb.material=i%2?neon:gold}
 function createGate(z,neon,gold){
  const xOffset=Math.sin(z*.03)*2.8,gate={z,x:xOffset,done:false,missed:false};
  for(let side of [-1,1]){const p=box("gate pillar",.34,4.6,.38,xOffset+side*3,2.3,z,neon);p.metadata={gate:gate};const cap=box("gate beacon",.65,.24,.55,xOffset+side*3,4.7,z,gold)}
@@ -1311,7 +1348,7 @@ function updateGates(){
 function updateMode(dt){
  const p=player.root.position,mode=selectedMode;
  if(mode==="TUTORIAL"&&modeState.time>=0){/* practice is free-roam; quests complete independently */}
- if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>17||p.z>35||p.z<-24)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
+ if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>29||p.z>43||p.z<-34)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
  if(mode==="CITY"){updateCityArena(dt);modeState.heat=Math.min(4,modeState.time/15);if(modeState.time>=14&&modeState.cityWave<1){modeState.cityWave=1;spawnCityPolice(1)}if(modeState.time>=30&&modeState.cityWave<2){modeState.cityWave=2;spawnCityPolice(2)}if(modeState.time>=46&&modeState.cityWave<3){modeState.cityWave=3;spawnCityPolice(3)}if(modeState.zoneOutside>5.5)finishRun(false,"AUSSERHALB DES POLIZEI-KORDONS");if(modeState.time>=65)finishRun(true,"65 SEKUNDEN IN DER INNENSTADT ÜBERLEBT")}
  if(mode==="DRIFT"){if(driftOn&&player.speed>8&&Math.random()<dt*.45)playSfx("drift");if(modeState.time>=55&&modeState.score>=3200)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<3200)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
  if(mode==="DOZER"){if(dozerRoot){const pressure=20.8+Math.min(4,modeState.time*.08);modeState.wallZ+=dt*(boostTimer>0?pressure-2:pressure);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
@@ -1319,7 +1356,7 @@ function updateMode(dt){
  if(mode==="CHECK"){if(modeState.progress>=8)finishRun(true,"8/8 CHECKPOINTS");if(modeState.time>=48)finishRun(false,"ZEIT ABGELAUFEN")}
  if(mode==="CONVOY"){if(convoy){convoy.position.z+=dt*15.5;const distance=Math.hypot(p.x-convoy.position.x,p.z-convoy.position.z);if(distance<15)modeState.convoyHealth=Math.min(100,modeState.convoyHealth+dt*(distance<9?2.8:1.5));else modeState.convoyHealth-=dt*2.7;if(distance>24){modeState.health+=dt;if(modeState.health>4)modeState.convoyHealth-=dt*5}if(modeState.convoyHealth<=0)finishRun(false,"KONVOI VERLOREN")}if(modeState.time>=50)finishRun(true,"KONVOI SICHER ANGEKOMMEN")}
  if(mode==="STUNT"){for(const o of worldObjects){if(o.kind==="ramp"&&!o.used&&Math.abs(p.z-o.z)<3&&Math.abs(p.x-o.x)<4&&player.jumpY>1.2){o.used=true;modeState.landingReady=true;modeState.targetLandingX=o.x;modeState.airCombo=(modeState.airCombo||0)+1;modeState.score+=170;boostTimer=1.0;playSfx("gate");toast("RAMPE GENOMMEN · LANDE AUF DEM LEUCHTFELD")}}if(modeState.progress>=3)finishRun(true,"3 SAUBERE LANDUNGEN");if(modeState.time>=55)finishRun(false,"ZU WENIGE LANDUNGEN")}
- if(mode==="BUMPER"){const alive=bots.filter(b=>b.alive).length;if(alive===0)finishRun(true,"ARENA GEWONNEN");if(Math.hypot(p.x,p.z)>23)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=60)finishRun(alive<=1,"BUMPER-RUN BEENDET")}
+ if(mode==="BUMPER"){const alive=bots.filter(b=>b.alive).length;if(alive===0)finishRun(true,"ARENA GEWONNEN");if(Math.hypot(p.x,p.z)>33)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=60)finishRun(alive<=1,"BUMPER-RUN BEENDET")}
  if(mode==="RELAY"){if(modeState.sequence>=3&&p.z>1080)finishRun(true,"RELAY ABGESCHLOSSEN");if(modeState.time>=65)finishRun(false,"EXTRAKTION VERPASST")}
 }
 function update(dt){
@@ -1339,7 +1376,7 @@ function update(dt){
  if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
  player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
- if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
+ if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-31,31)}
  updateModeVisuals(dt);
  if(selectedMode==="DRIFT"){modeState.driftSkillTimer=Math.max(0,(modeState.driftSkillTimer||0)-dt);driftOn=Math.abs(steer)>.22||modeState.driftSkillTimer>0;if(driftOn&&player.speed>8){const clean=Math.abs(steer)>.38&&Math.abs(steer)<.82;modeState.driftCombo=clean?Math.min(5,(modeState.driftCombo||1)+dt*.22):Math.max(1,(modeState.driftCombo||1)-dt*.8);modeState.score+=dt*(28+Math.abs(steer)*58)*modeState.driftCombo;$("hudProgress").textContent=Math.floor(modeState.score)+" · x"+modeState.driftCombo.toFixed(1)}}
  updateBots(dt);updateTraffic(dt);updateObstacles();updatePickups();updateGates();updateMode(dt);
