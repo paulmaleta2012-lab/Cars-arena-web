@@ -27,6 +27,8 @@ Source review:
 - Vehicle models are assembled from 3D meshes. Special silhouettes exist for the tank, buggy, formula car, van, hover car, muscle car and drift/GT forms.
 - PBR materials, fog, hemispheric and directional lights, shadow generation, a follow-style chase camera, procedural buildings, street lights, construction assets, gates, pads and rings are present.
 - The minimap is a 2D HUD overlay; the actual driving world is 3D.
+- The garage is a constructed 3D showroom with a turntable, floor rings, wall/ceiling light bars, side displays and point lights.
+- City dressing includes multi-face building windows, street signage and side avenues; Dozer includes a detailed industrial crane, scaffolds, stacked tires, flashing sirens/beacons and dust.
 
 Status: **architecture present; visual polish is not signed off**. A real rendered screenshot review on desktop and Samsung mobile was not available in this session. Procedural geometry is still prototype-grade.
 
@@ -77,50 +79,31 @@ The following are real implementation/review passes performed in this session. T
 9. Pinned Babylon.js 9.40.0 and revalidated DOM references, action routes, car and mode counts, and JavaScript syntax.
 10. Added original procedural ambient synth loop and a music setting.
 11. Added showroom rotation, jump-gated stunt rings and convoy-attacker bot behavior.
+12. Reworked the in-game QA runner to 30 distinct car/mode/steering scenarios, each checked by all four review roles (120 assertions total).
+13. Added a 3D garage showroom, richer city/industrial props, cranes, animated police light bars, Dozer beacons/dust and a missing dash clamp helper.
+11. Added showroom rotation, jump-gated stunt rings and convoy-attacker bot behavior.
 
-## 30-point static QA matrix
+## In-game 30-scenario QA runner
 
-The matrix is a set of concrete assertions, not 30 gameplay sessions:
+The main menu has a `4× QA-PRÜFUNG` action. It runs **30 distinct scenarios** by cycling through all 10 cars, 10 modes and nine steering inputs with alternating brake conditions. For every scenario, four separate QA roles check the relevant state:
 
-1. Babylon.js bundle is version-pinned.
-2. Babylon Engine is constructed.
-3. Main game canvas exists.
-4. Garage model builder exists.
-5. Ten car definitions exist.
-6. Ten unique car names exist.
-7. Ten mode definitions exist.
-8. Ten unique mode IDs exist.
-9. Each mode has a title.
-10. Each mode has a written objective.
-11. Each car has a role.
-12. Each car has a description.
-13. Each car has an active ability.
-14. Each car has a passive trait.
-15. Touch steering listeners exist.
-16. Keyboard steering listeners exist.
-17. Jump button has a handler.
-18. Ability button has a handler.
-19. Bumper Arena has separate movement logic.
-20. Drift District has a drift scoring condition.
-21. City Escape has police spawning logic.
-22. Dozer Run has a constant-speed wall.
-23. Dozer hazards include multiple surface/action types.
-24. Drop Arena has falling tile timing.
-25. Drop Arena checks for missing floor.
-26. Money Job has a delivery point.
-27. Relay Heist has a delivery point.
-28. Local room preview shows five slots and clearly says local preview.
-29. Startup/runtime/WebGL error diagnostics exist.
-30. All inline JavaScript passes syntax parsing; all referenced UI IDs and action routes resolve.
+- **Code Architect:** engine/scene availability, ten unique car definitions, complete active/passive abilities, valid 10-entry mode skill map and known ability kinds.
+- **Art Director:** constructs and disposes a real Babylon.js model for the selected vehicle, then checks mesh count, material setup and shadow generation.
+- **Gameplay Designer:** checks mode-specific skill mapping and tests that the drift lateral direction agrees with the steering direction for the generated input sample.
+- **Bug Hunter:** checks update function presence, finite simulated coordinates, valid cooldown range and current player/police coordinates when a race is active.
+
+One run therefore produces up to **120 deterministic assertions (30 scenarios × 4 roles)**. The result is displayed in the diagnostic panel, can be copied, and is saved to local browser storage.
+
+This is not 30 complete play sessions, not 30 iterations of code modification, and not four independent autonomous LLM agents. The art test verifies that meshes can be generated; it does not judge the beauty of the rendered scene. The gameplay test checks deterministic rules; it cannot judge subjective fun.
 
 ## Final source-level verification
 
-After the eleventh implementation pass, a separate 36-assertion static QA run passed **36/36**. This covered engine loading configuration, 10 car and 10 mode definitions, mode objectives, ability variants, delivery conditions, jump controls, local-save wiring, diagnostics, and DOM/action-handler references. This does not substitute for visual browser or hands-on device tests.
+The original 36-assertion source-level QA run passed **36/36** before the latest garage/industrial changes. The JavaScript parser was rerun after every subsequent code commit, including the final clamp fix. The 30-scenario in-game QA runner is included for a full runtime pass on the target browser, but its results have not been executed in this session. This covered engine loading configuration, 10 car and 10 mode definitions, mode objectives, ability variants, delivery conditions, jump controls, local-save wiring, diagnostics, and DOM/action-handler references. This does not substitute for visual browser or hands-on device tests.
 
 ## Not verified
 
 - Actual browser/WebGL visual output was not screenshot-tested in this session.
-- The game was not personally played on the user's Android phone.
+- The game was not personally played on the user's Android phone, and the 120 in-game scenario assertions were not executed here because this session did not have a live Babylon.js browser runtime.
 - Real remote multiplayer is not implemented.
 - Human fun, control comfort, fair difficulty and mode replay value need user playtesting.
 - CDN availability and mobile GPU performance may vary by device/network.
