@@ -754,7 +754,7 @@ function buildModeShowpieces(mode,neon,gold,stone,asphalt,laneMat){
   for(let z=20;z<320;z+=50){box("convoy route marker",1.2,4,.3,-14,2,z,neon);box("convoy route marker",1.2,4,.3,14,2,z,neon);box("convoy route banner",28,.35,.4,0,4,z,gold)}
   const trailer=box("convoy trailer cargo module",3.6,2.6,6.8,0,1.35,4,material("convoy trailer paint","#bd9c60"));worldObjects.push({kind:"convoyTrailer",mesh:trailer});
  }else if(mode==="STUNT"){
-  for(let i=0;i<4;i++){const x=0,z=53+i*55;const pad=ground("stunt landing pad",12,15,x,z,material("stunt landing pad "+i,i%2?"#7551a4":"#3f8e93","#8cecff",.35));pad.position.y=-.12;ring("stunt landing halo "+i,x,.2,z,9,neon)}
+  for(let i=0;i<6;i++){const x=0,z=85+i*150;const pad=ground("stunt landing pad",12,15,x,z,material("stunt landing pad "+i,i%2?"#7551a4":"#3f8e93","#8cecff",.35));pad.position.y=-.12;ring("stunt landing halo "+i,x,.2,z,9,neon)}
   for(let z=25;z<240;z+=54){const arrow=box("stunt jump direction arrow",7,.15,1,0,.1,z,gold);arrow.rotation.y=.05}
  }else if(mode==="BUMPER"){
   for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*21,z=Math.sin(a)*21;const bumper=BABYLON.MeshBuilder.CreateCylinder("bumper arena spring post",{height:2.5,diameter:2.1,tessellation:16},scene);bumper.position.set(x,1.1,z);bumper.material=material("bumper post "+i,i%2?"#e96e69":"#e7b65f",null,.3);spin(bumper,.45)}
@@ -1335,7 +1335,7 @@ function runAudits(){
  add("GAMEPLAY DESIGNER","Drop Arena Safe-Zone",source.includes("dropSafeRing")&&source.includes("safeZone"),"Bewegliche sichere Insel unterbricht Tile-Kollaps");
  add("GAMEPLAY DESIGNER","City Pursuit Rollen-KI",source.includes("policeRole=wave")&&source.includes("role===\"FLANK\"")&&source.includes("role===\"INTERCEPT\""),"Chase, Flank und Intercept statt bloß hinterherfahren");
  add("GAMEPLAY DESIGNER","City Täuschung",source.includes("HOLO-DECOY")&&source.includes("FAKE-OUT! POLIZEI AUSGETRICKST"),"Phantom-Decoy und Richtungswechsel");
- add("GAMEPLAY DESIGNER","Drift Combo",source.includes("driftCombo")&&source.includes("x"+'"'+""), "Kettenmultiplikator für saubere Slides");
+ add("GAMEPLAY DESIGNER","Drift Combo",source.includes("driftCombo"),"Kettenmultiplikator für saubere Slides");
  add("GAMEPLAY DESIGNER","Dozer Druck und Hindernisse",source.includes("const pressure=20.8")&&source.includes("buildDozerObstacles"),"Verfolgerdruck plus zerstörbare Baustellenblöcke");
  add("GAMEPLAY DESIGNER","Money Job Paketkette und Depot",source.includes("packageChain")&&source.includes("DEPOT-ZONE"),"Schnelle Lieferkette und echtes Abgabeziel");
  add("GAMEPLAY DESIGNER","Checkpoint Zeitwertung",source.includes("PERFEKTES TOR")&&source.includes("2,2 SEK. STRAFE"),"Saubere Tore geben Zeit, Fehler kosten Zeit");
