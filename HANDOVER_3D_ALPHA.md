@@ -1,143 +1,127 @@
-# Cars Arena — 3D Alpha 0.3 Developer Build · Projektübergabe
+# Cars Arena — 3D Alpha 0.4 Developer Build · Projektübergabe
 
 **Stand:** 31. Dezember 2026  
 **Aktive Arbeitsbasis:** separate Babylon.js/WebGL-3D-Alpha  
 **Quellcode:** `cars-arena-3d.html` auf `main`  
-**Live-Test:** https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?v=0.3-dev  
+**Live-Test:** https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?v=0.4-dev  
 **Repository:** https://github.com/paulmaleta2012-lab/Cars-arena-web  
 **Vollständiges Projektarchiv (ZIP):** https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/main.zip  
 **Underground Edition als Rückfallebene:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=underground
 
-## Aktueller Stand
-Version 0.3 ist ein Entwickler-Build: zehn Minigames sind sofort testbar, das Menü ist in eigene Bereiche aufgeteilt, Rudi führt durch drei Sprechblasen, Button-/Spiel-Sounds bleiben an und Hintergrundmusik lässt sich separat ausschalten.
+## Kurzüberblick
+0.4 baut auf dem 3D-Entwicklerstand 0.3 auf. Die Garage und die Aufteilung des Hauptmenüs bleiben erhalten. Die Steuerung wurde auf Wischgesten plus drei Aktionsbuttons reduziert. Rudi führt jetzt durch sieben kurze Sprechblasen und danach durch eine 30-Sekunden-Übungsfahrt. City Escape ist keine endlose Gerade mehr, sondern eine geschlossene Stadt-Arena mit mehreren Polizeiwellen, einem sich verkleinernden Straßensperren-Kordon, Gassen und Täuschmanövern.
 
-## 1. Menü und Navigation
-Die frühere überladene Startseite wurde zerlegt:
-- **Startseite:** Spielmodi, Garage, Karriere/Shop, Tutorial.
-- **Modus-Auswahl:** eigene Seite mit zehn kompakten Karten, Detailbeschreibung und Ziel.
-- **Garage:** eigener Showroom und Fahrzeugauswahl.
-- **Karriere/Shop:** Fahrzeuge und Upgrades.
-- **Tutorial:** geführter Einstieg.
+Der Entwickler-Build lässt alle zehn Minigames offen. Sieg-Freischaltungen bleiben für den späteren normalen Release-Modus vorgesehen.
 
-Die vollständige Modusbeschreibung erscheint erst bei Auswahl und liegt nicht mehr als Textwand auf dem Hauptmenü.
+## 1. Steuerung
+- **Auto-Gas:** Das Auto fährt automatisch vorwärts.
+- **Lenken:** Finger auf der Spielfläche halten und nach links/rechts ziehen. Die Stärke des Ziehens bestimmt den Lenkeinschlag.
+- **HOP:** Ein Touch-Button zum Springen.
+- **SKILL:** Ein Touch-Button für die individuelle Fahrzeugfähigkeit. Der Cooldown wird angezeigt.
+- **PAUSE:** Ein Touch-Button zum Pausieren/Fortsetzen.
 
-## 2. Tutorial mit Rudi
-Das Tutorial ist jetzt ein Charakter-Dialog statt einer langen Textseite:
-1. Rudi erklärt Links/Rechts, Auto-Gas und Hop.
-2. Er erklärt Credits: 45 Credits für jeden beendeten Lauf, zusätzlich 95 Credits für einen Sieg und einmalig 350 Credits für den Tutorialabschluss.
-3. Er erklärt Fahrzeug-Skills, Cooldowns und die spätere Release-Freischaltung.
+Es gibt keine separaten Links-/Rechts- oder Slide-Buttons mehr. In Drift District wird der Drift durch eine deutliche Lenkbewegung ausgelöst. Fahrzeuge mit SLIDE-Fähigkeit können zusätzlich einen Drift-Impuls starten.
 
-Der Text wird schrittweise in einer Sprechblase eingeblendet. Das Tutorial kann auch später über die Startseite erneut geöffnet werden. Der einmalige Bonus wird nicht mehrfach vergeben.
+## 2. Rudi-Tutorial und Trainingsfahrt
+Rudi führt durch sieben nacheinander eingeblendete Sprechblasen:
+1. Willkommen und Überblick.
+2. Automatisches Gas und Wischlenkung.
+3. HOP und Hindernisse.
+4. Fahrzeug-Skills und Cooldowns.
+5. Power-ups.
+6. Credits, Teilnahmebelohnung, Siegbonus und Tutorialbonus.
+7. Karriere und Modusfreischaltung.
 
-## 3. Entwickler-Modus und Release-Fortschritt
-**Jetzt:** `DEV_UNLOCK_ALL=true`. Alle zehn Minigames sind frei anwählbar.
+Danach startet eine **30-Sekunden-Trainingsfahrt** auf einer breiten, freien Übungsplattform. Vier Aufgaben müssen abgeschlossen werden:
+- nach links und rechts wischen,
+- HOP benutzen,
+- den Fahrzeug-Skill benutzen,
+- drei Trainings-Coins einsammeln.
 
-**Wichtig für später:** Test-Siege werden in `testWins` gespeichert und zählen nicht als Release-Karrieresiege. Echte Release-Siege stehen separat in `wins`. Für den normalen Release wird `DEV_UNLOCK_ALL=false` gesetzt. Die geplante Freischaltleiter bleibt erhalten:
+Die einmaligen 350 Start-Credits gibt es erst nach bestandener Trainingsfahrt. Überspringen der Gesprächsschritte führt direkt in die Trainingsfahrt; es vergibt nicht automatisch den Bonus.
 
-| Echte Karrieresiege | Modus |
-|---:|---|
-| 0 | Drop Arena |
-| 1 | City Escape |
-| 2 | Drift District |
-| 4 | Dozer Run |
-| 6 | Money Job |
-| 8 | Checkpoint Rush |
-| 10 | Convoy Guard |
-| 12 | Stunt Lab |
-| 15 | Bumper Arena |
-| 18 | Relay Heist |
+## 3. Credits, Shop und Entwickler-Freischaltung
+- Beendeter regulärer Lauf: **45 Credits**.
+- Siegbonus: **zusätzliche 95 Credits**.
+- Erste bestandene Tutorial-Trainingsfahrt: **einmalig 350 Credits**.
+- Shop: Fahrzeuge und Upgrades.
+- Upgrades: Turbo-Kern, Grip-Kit und Panzerplatte, jeweils bis Stufe 3.
+- Das Profil wird lokal per `localStorage` gespeichert.
 
-So kann jeder Modus ohne Grind getestet werden, während die spätere Release-Progression erhalten bleibt.
+`DEV_UNLOCK_ALL=true` lässt alle zehn Minigames während der Entwicklung offen. Siege werden in `testWins` getrennt vom späteren Release-Fortschritt `wins` gezählt. Für die spätere Release-Version ist die Win-basierte Freischaltleiter bis 18 Siege hinterlegt; zum normalen Release muss der Entwickler-Schalter auf `false` gesetzt werden.
 
-## 4. Credits und Käufe
-- Jeder beendete Lauf: +45 Credits.
-- Siegbonus: zusätzliche +95 Credits.
-- Einmaliger Tutorialbonus: +350 Credits.
-- Credits werden für Fahrzeuge und Upgrades verwendet.
-- Vorhandene lokale Credits und gekaufte Fahrzeuge bleiben beim Update im Browserprofil erhalten.
-- Der Fortschritt wird über `localStorage` gespeichert und nicht automatisch mit anderen Geräten synchronisiert.
+## 4. City Escape — neue Stadt-Arena
+City Escape ist jetzt eine Stadtfläche mit Kreuzungen und Gebäudeblöcken statt einer langen geraden Straße.
+- Vier Zufahrtsrichtungen und mehrere Polizeiwellen.
+- Die Wellen kommen gestaffelt im Verlauf des 65-Sekunden-Laufs.
+- Ein beweglicher Polizei-Kordon aus vier Seiten zieht sich in drei Phasen zusammen. Der Ziel-Halbradius reduziert sich von 44 über 35 und 26 auf 18 Einheiten.
+- Wer zu lange außerhalb des Bezirks bleibt, wird bestraft und kann die Runde verlieren.
+- Gassen-Abkürzungen geben Punkte und einen kurzen Boost.
+- Schnelle Richtungswechsel können nahe Polizeiautos in eine Fake-out-Reaktion locken.
+- Der Phantom-Decoy platziert eine falsche Fahrzeugposition. Die Polizei verfolgt während der Wirkungszeit diesen Köder.
+- Polizeiautos verwenden eine einfache, gebäudebewusste Straßenwahl: Sie versuchen, Gebäudeblöcke über freie Quer- oder Längswege zu umgehen.
 
-## 5. Sounds und Musik
-- Button-Sounds und Spiel-Soundeffekte sind immer aktiv.
-- Motor- und Ereignis-Sounds bleiben unabhängig von der Musik aktiv.
-- Hintergrundmusik hat einen eigenen Schalter `MUSIK: AN/AUS`.
-- Audio startet nach der ersten Benutzerinteraktion, weil mobile Browser Audio vor einem Tap häufig blockieren.
-- Musik und Motor-/Effektsounds sind prozedural erzeugt; professionelle Aufnahmen und ein vollständiger Soundtrack fehlen.
+**Grenze des aktuellen Prototyps:** Die Polizei besitzt noch kein vollwertiges Navigationsnetz oder taktisches GTA-ähnliches Teamverhalten. Die Straßensperren bewegen sich sichtbar und werden über die Kordon-/Außenzonenlogik abgebildet; sie sind noch keine vollständig physikalischen, einzeln kollidierbaren Barrieren.
 
-## 6. Garage und Fahrzeuge
-Die Garage hat einen größeren Showroom-Sichtbereich und eine weiter herausgezoomte Kamera, damit das Modell nicht vom Infopanel verdeckt werden soll.
+## 5. Fahrzeuge, Garage und Grafik
+- Zehn Fahrzeuge: Blitz, Vortex, Bastion, Frost, Nova, Phantom, Raptor, Comet, Echo und Titan.
+- Jedes Auto hat eigene Fahrzeugwerte und einen eigenen Skill mit Cooldown.
+- Die Garage behält den separaten Showroom. Beim Fahrzeugwechsel fährt das Modell nun seitlich in die Präsentationsposition ein.
+- City Escape besitzt Suchscheinwerfer, beleuchtete Dächer, warme Schaufenster und animierte Dach-Billboards.
+- Die bestehende 3D-Basis nutzt Babylon.js 9.40.0/WebGL, prozedurale Meshes, Materialien, Schatten, Fog und Glow.
 
-Die zehn Fahrzeuge besitzen jetzt eigene Modellzweige statt einer gemeinsamen Grundkarosserie:
-- **Blitz:** niedriger Sportwagen.
-- **Vortex:** Pulse-Hypercar mit seitlichen Turbinen.
-- **Bastion:** breiter Heavy-SUV mit Rammschutz.
-- **Frost:** höherer Rally-SUV mit Dachträger und Ersatzrad.
-- **Nova:** flacher Hypercar mit Canopy und Aero-Finnen.
-- **Phantom:** kantiger Stealth-Wedge mit seitlichen Klingen.
-- **Raptor:** offener Offroad-Buggy mit Überrollkäfig und großen Reifen.
-- **Comet:** breites Drift-Coupé mit Flares und Heckflügel.
-- **Echo:** rundes EV-/Holo-Modell mit Sensor-Halo.
-- **Titan:** schweres Ketten-/Tankfahrzeug mit Turm und Kanone.
+Die Modelle sind echte 3D-Meshes, aber weiterhin prozedurale Prototypen und keine finalen, handmodellierten GLB-/PBR-Assets.
 
-Alle Fahrzeuge haben weiter eigene Tempo-/Grip-/Gewichtswerte, eine aktive Fähigkeit und einen passiven Vorteil.
+## 6. Sound
+- Button- und Spiel-SFX sind aktiv und haben keinen separaten Ausschalter.
+- Die Hintergrundmusik besitzt einen eigenen MUSIK AN/AUS-Schalter.
+- Motor-Loop und Ereignis-Sounds werden prozedural erzeugt. Professionell aufgenommene Motor-, Reifen-, Crash- und Umgebungs-Sounds sowie ein vollständiger Soundtrack fehlen noch.
+- Mobile Browser geben Audio erst nach einer echten Benutzerinteraktion frei.
 
-## 7. Drop Arena: mehr Tempo und Sprung
-Die langsame Arena-Steuerung wurde gezielt verändert, ohne das gute Fahrgefühl der Straßenmodi pauschal umzuschreiben:
-- Drop-Arena-Bewegung: seitliche Lenkgeschwindigkeit etwa 19,5 Einheiten/s zuzüglich Fahrzeug-Handling.
-- Angezeigtes Grundtempo wird entsprechend erhöht.
-- Seitliche Bewegung bleibt im Hex-Feld; Vor-/Zurückbewegung schwingt, damit der Spieler nicht einfach aus der Arena herausfährt.
-- Hop-Startgeschwindigkeit in Drop Arena: 16,4; in anderen Modi: 14,2.
-- Warn-/Einsturzfenster der Hex-Felder: rund 1,05 Sekunden.
-- Bumper Arena hat eine eigene, niedrigere Bewegungsabstimmung.
-
-Diese Werte sind ein erster Entwickler-Tuningpass und müssen auf dem Handy im echten Spielgefühl geprüft werden.
-
-## 8. Vier Add-ons dieses Updates
-Genau zwei Grafik- und zwei Gameplay-Erweiterungen:
+## 7. Genau vier neue Add-ons in 0.4
 
 **Grafik**
-1. **Distinct Vehicle Silhouettes:** zehn unterschiedliche Karosseriearchitekturen, Proportionen und Fahrzeugtypen.
-2. **Rudi Coach Interface:** sympathischer Charakter und gestaffelte Sprechblasen als Tutorial-Oberfläche.
+1. **Garage Roll-In:** Das ausgewählte Fahrzeug fährt mit einer kurzen Ease-out-Animation in die Showroom-Präsentationsposition.
+2. **City Night-Life Package:** animierte Dach-Billboards und bewegliche Polizei-Suchscheinwerfer beleben die Stadt-Arena.
 
 **Gameplay**
-1. **Developer Open Garage:** alle zehn Modi sind im Test-Build frei; Test-Siege laufen getrennt von Release-Karrieresiegen.
-2. **Drop Arena Turbo Movement:** deutlich stärkere seitliche Bewegung, höherer Hop und kürzeres Tile-Warnfenster.
+1. **Police Street Pursuit:** Polizeiwellen greifen aus mehreren Zufahrtsrichtungen an; die Streifenwagen wählen einfache freie Quer-/Längswege um Gebäude herum.
+2. **Alley Boost Routes:** vier Gassen-Abkürzungen in der Stadt geben +125 Punkte und einen kurzen Boost.
 
-## 9. QA-Prüfung
-Der aktuelle Quellstand besteht **19/19 statische Prüfungen**:
-- JavaScript-Syntax ist gültig.
-- Keine doppelten HTML-IDs und keine fehlenden statischen DOM-Referenzen.
-- Alle zehn Modi und alle zehn Fahrzeugprofile sind vorhanden.
-- Entwickler-Freischaltung und getrennte Test-/Release-Siege sind im Quellcode vorhanden.
-- Drei Tutorialschritte, schrittweise Texteinblendung und Credit-Erklärung sind vorhanden.
-- Button-/Effektsounds und separat schaltbare Hintergrundmusik sind vorhanden.
-- Fahrzeugvarianten, Garage-Sichtbereich und Drop-Arena-Tuning sind vorhanden.
+Die größere Stadt-Arena, das siebenstufige Tutorial und die Touch-Steuerung sind die ausdrücklich gewünschten Kernänderungen dieses Updates, nicht zusätzliche Add-ons.
 
-Das ist ein Code-/Strukturcheck, kein manueller Test jeder Runde.
+## 8. Technische Prüfungen
+Vier getrennte Review-Rollen wurden als nachvollziehbare Quell-/Strukturprüfungen eingesetzt:
+- Code Architect
+- Graphics Reviewer
+- Gameplay Designer
+- Bug Hunter
 
-## 10. Offene Probleme
-1. Die Garage muss nach diesem Umbau auf dem Samsung-Gerät geprüft werden, insbesondere ob wirklich jedes Modell vollständig sichtbar ist.
-2. Die Silhouetten sind stärker unterschieden, aber Materialqualität, Texturen, Details und Animationen müssen weiter verbessert werden.
-3. Drop Arena braucht reale Tests: Seitwärtsreaktion, Sprunghöhe, Tile-Timer und Fairness müssen mit mehreren Runden feinjustiert werden.
-4. Alle zehn Minigames müssen einzeln auf Spielspaß, Schwierigkeit, Fehlerbedingungen und Belohnungen getestet werden.
-5. Polizei- und Rivalen-KI benötigen bessere Taktiken, Formationen und lesbare Verhaltensweisen.
-6. Professionelle Motor-, Reifen-, Aufprall- und Umgebungsaufnahmen sowie ein richtiger Soundtrack fehlen.
-7. Echter Online-Multiplayer ist noch nicht vorhanden. Die Lobby bleibt eine lokale Vorschau; ein Backend-Server und Synchronisierung fehlen.
-8. Es gibt noch keine bestätigten FPS-, GPU- oder Temperaturmessungen auf dem Samsung-Handy.
+Der aktuelle statische Check umfasst **24 Prüfungen**. JavaScript-Syntax, doppelte HTML-IDs und fehlende statische UI-Referenzen wurden ebenfalls kontrolliert. Das ist keine manuelle Spielabnahme und ersetzt keinen Test auf dem Zielgerät.
 
-## 11. Nächste Schritte
-1. Version 0.3 auf dem Handy öffnen: Startseite, Rudi-Tutorial, Musikschalter und Modus-Auswahl prüfen.
-2. Garage testen: jedes Auto durchblättern und bestätigen, dass die gesamte Karosserie sichtbar und jedes Modell klar erkennbar ist.
-3. Drop Arena testen: schnelle Links-/Rechts-Bewegung, Mega-Hop und Tile-Warnzeit überprüfen.
-4. Straßenmodi gegen Drop Arena vergleichen, damit nur die Arena deutlich schneller wird und das bisher gute Straßen-Fahrgefühl erhalten bleibt.
-5. Gegner-KI, Power-up-Trefferzonen und Modus-Balance verbessern.
-6. Hochwertige Modelle, Reifen-/Fahrwerksanimationen, Driftspuren, Rauch, Staub, Funken und bessere Soundassets ergänzen.
-7. Erst danach echte Online-Räume mit maximal fünf Fahrzeugen und Bot-Fill über einen Backend-Server entwickeln.
+## 9. Bekannte Probleme und Grenzen
+1. Kein bestätigter vollständiger Samsung-Handytest für 0.4. Steuergefühl, FPS, Temperatur, Audio und Bildschirmaufteilung müssen in echten Spielrunden geprüft werden.
+2. Die Stadt-Polizei nutzt noch einfache lokale Straßenwahl, keine vollständige Pfadfindung, keine Sichtlinien-/Deckungslogik und keine komplexen Polizeitaktiken.
+3. Die Kordon-Begrenzung ist ein visueller Sperren-Ring mit Außenzonenlogik, noch kein durchgehend physikalisches Barrikaden-System.
+4. Die 30-Sekunden-Trainingsfahrt und die vier Quests sind im Code vorhanden, müssen aber manuell auf dem Handy getestet werden.
+5. Die zehn Minigames müssen einzeln auf Schwierigkeit, Missionen, Fahrzeug-Balance und Spielspaß geprüft werden.
+6. Die Grafik nutzt prozedurale 3D-Meshes; hochwertige Modell- und Textur-Assets fehlen noch.
+7. Die Online-Lobby ist weiterhin nur eine lokale Vorschau. Es gibt keinen Multiplayer-Server und keine echte Synchronisierung.
+8. Sounds sind synthetisiert; professionelle Aufnahmen und Musik fehlen.
+9. Fortschritt wird lokal im Browser gespeichert, nicht in der Cloud.
+
+## 10. Nächste Schritte
+1. Auf dem Handy die sieben Rudi-Dialoge und die gesamte Trainingsfahrt testen.
+2. Wischsteuerung mit nur HOP/SKILL/PAUSE in allen zehn Modi prüfen.
+3. City Escape mit allen Polizeiwellen, Kordon-Stufen, Gassen, Fake-outs und Phantom-Decoy spielen; Suchzeiten und KI-Geschwindigkeit balancieren.
+4. Drop Arena und die anderen Modi separat auf Tempo, Sprünge, Trefferzonen und Aufgaben prüfen.
+5. Fahrzeug-Silhouetten, Animationen, Materialien, Reifen-/Driftspuren und Partikeleffekte weiter aufwerten.
+6. FPS und Temperatur auf dem Zielgerät messen und die Renderqualität abstimmen.
+7. Erst nach den Spieltests echten Multiplayer mit maximal fünf Fahrzeugen und Bot-Fill über einen Backend-Server entwickeln.
 
 ## Entwicklungsregeln
-- Bei jedem Update vollständigen Quellcode, Live-Link, ZIP-Link, Übergabe, QA-Bericht und Roadmap aktualisieren.
-- Genau zwei neue Grafik- und zwei neue Gameplay-Add-ons pro Update ergänzen und separat benennen.
-- Im Entwicklungs-Build alle Modi testbar halten.
-- Release-Freischaltungen erst für den normalen Spiel-Build aktivieren; Test-Siege nie auf die Release-Karriere anrechnen.
-- Keine nicht implementierten Funktionen als fertig darstellen.
-- Die bisherige Underground Edition als Rückfallebene behalten.
+- Die Underground Edition bleibt als Rückfallebene erhalten.
+- Bei jedem Update werden Code, Live-Link, ZIP, Übergabe, QA-Bericht und Roadmap aktualisiert.
+- Zusätzlich zu den ausdrücklich gewünschten Änderungen genau zwei neue Grafik- und zwei neue Gameplay-Add-ons ergänzen und separat benennen.
+- Alle Minigames bleiben im Entwickler-Build offen; Release-Freischaltungen werden erst für den normalen Spieler aktiviert.
+- Keine noch nicht gebauten Funktionen als fertig darstellen.
