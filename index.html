@@ -303,7 +303,7 @@ function loadProfile(){
  ['nitro','grip','shield'].forEach(k=>base.upgrades[k]=Math.max(0,Math.min(3,Math.floor(Number(base.upgrades[k])||0))));
  base.tutorialComplete=!!base.tutorialComplete;base.tutorialRewardGiven=!!base.tutorialRewardGiven;return base;
 }
-let profile=loadProfile(),garagePreviewIndex=selectedVehicleIndex,tutorialActive=false,tutorialStep=0,tutorialHold=0,tutorialAge=0,tutorialFlags={jump:false,ability:false,pickup:false},prismOverdriveUsed=false;
+let profile=loadProfile(),garagePreviewIndex=selectedVehicleIndex,tutorialActive=false,tutorialStep=0,tutorialHold=0,tutorialAge=0,tutorialFlags={jump:false,ability:false,pickup:false},tutorialPickupSpawned=false,prismOverdriveUsed=false;
 try{const savedCar=Number(localStorage.getItem('ca_vehicle'));if(Number.isInteger(savedCar)&&savedCar>=0&&savedCar<vehicleCatalog.length)selectedVehicleIndex=savedCar}catch(_e){}
 if(!profile.unlockedCars.includes((vehicleCatalog[selectedVehicleIndex]||vehicleCatalog[0]).id))selectedVehicleIndex=0;
 function saveProfile(){try{localStorage.setItem('ca_profile_underground',JSON.stringify(profile))}catch(_e){}}
@@ -343,20 +343,20 @@ function showCareer(){hideProgressScreens();$('homePanel').style.display='none';
 function showTutorialIntro(){hideProgressScreens();$('homePanel').style.display='none';$('menu').style.display='none';$('garagePanel').style.display='none';$('top').style.display='none';$('result').style.display='none';uiScreen='tutorial';wrap.dataset.screen='tutorial';$('tutorialPanel').style.display='flex'}
 function showTutorialPrompt(){
  const titles=['1/5 · LENKEN','2/5 · SPRINGEN','3/5 · FÄHIGKEIT','4/5 · POWER-UP','5/5 · KONTROLLE'];
- const texts=['Ziehe auf dem Spielfeld deutlich nach links oder rechts und halte die Richtung kurz.','Tippe kurz auf das Spielfeld oder drücke Leertaste, um zu springen.','Tippe jetzt auf SCHOCK. Deine Fahrzeugfähigkeit hilft dir in brenzligen Situationen.','Fahre durch das leuchtende Power-up vor dir.','Bleib noch vier Sekunden auf der Arena und halte dein Auto unter Kontrolle.'];
+ const texts=['Ziehe auf dem Spielfeld deutlich nach links oder rechts und halte die Richtung kurz.','Tippe kurz auf das Spielfeld oder drücke Leertaste, um zu springen.','Tippe jetzt auf SCHOCK. Deine Fahrzeugfähigkeit hilft dir in brenzligen Situationen.','Fahre in das leuchtende Power-up direkt vor dir.','Bleib noch vier Sekunden auf der Arena und halte dein Auto unter Kontrolle.'];
  $('tutorialCoachTitle').textContent='TUTORIAL · '+titles[tutorialStep];$('tutorialCoachText').textContent=texts[tutorialStep];$('tutorialProgressFill').style.width=(tutorialStep/5*100)+'%';
 }
 function launchTutorial(){
- hideProgressScreens();activeMode='SURVIVAL';ai='EASY';extrasEnabled=false;tutorialActive=true;tutorialStep=0;tutorialHold=0;tutorialAge=0;tutorialFlags={jump:false,ability:false,pickup:false};
+ hideProgressScreens();activeMode='SURVIVAL';ai='EASY';extrasEnabled=false;tutorialActive=true;tutorialStep=0;tutorialHold=0;tutorialAge=0;tutorialFlags={jump:false,ability:false,pickup:false};tutorialPickupSpawned=false;
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='SURVIVAL'));if(audioEnabled)ensureAudio();reset();
- if(player){bots=[];const q={x:player.x+Math.sin(player.yaw)*1.5,z:player.z+Math.cos(player.yaw)*22};pickups.push({kind:'FLAME',x:q.x,z:q.z,t:0,life:80})}
+ if(player){bots=[]}
  $('tutorialCoach').style.display='block';showTutorialPrompt();toast('TUTORIAL GESTARTET · LOS GEHT’S');
 }
 function updateTutorialCoach(dt){
  if(!tutorialActive||state!=='game'||!player)return;tutorialAge+=dt;
  if(tutorialStep===0){if(Math.abs(player.steer)>.24)tutorialHold+=dt;else tutorialHold=Math.max(0,tutorialHold-dt*.5);if(tutorialHold>=.55){tutorialStep=1;tutorialHold=0;playSfx('gate');showTutorialPrompt()}}
  else if(tutorialStep===1&&tutorialFlags.jump){tutorialStep=2;playSfx('gate');showTutorialPrompt()}
- else if(tutorialStep===2&&tutorialFlags.ability){tutorialStep=3;playSfx('gate');showTutorialPrompt()}
+ else if(tutorialStep===2&&tutorialFlags.ability){tutorialStep=3;if(!tutorialPickupSpawned){const q={x:player.x+Math.sin(player.yaw)*1.5,z:player.z+Math.cos(player.yaw)*8};pickups.push({kind:'FLAME',x:q.x,z:q.z,t:0,life:80});tutorialPickupSpawned=true}playSfx('gate');showTutorialPrompt()}
  else if(tutorialStep===3&&tutorialFlags.pickup){tutorialStep=4;tutorialAge=0;playSfx('gate');showTutorialPrompt()}
  else if(tutorialStep===4&&tutorialAge>=4){
   tutorialActive=false;$('tutorialCoach').style.display='none';profile.tutorialComplete=true;
