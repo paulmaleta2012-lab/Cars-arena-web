@@ -156,48 +156,85 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
  #garageScreen .shell{max-height:60vh}
 }
 @media(min-width:700px){#garageScreen{justify-content:center}.garage-stage{flex:0 0 34vh;min-height:220px}#garageScreen .shell{max-height:50vh}}
+
+/* Alpha 0.3: focused navigation, character tutorial and dev testing */
+.home-shell{max-width:560px}
+.home-wallet{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:17px 0;border-radius:14px;background:linear-gradient(110deg,#1d3740,#242a34);border:1px solid #85c9bb66}
+.home-wallet div{display:flex;flex-direction:column;gap:3px}
+.home-wallet small{font-size:9px;letter-spacing:.13em;color:#a8c4c6;font-weight:900}
+.home-wallet strong{font-size:20px;color:#ffdda0;font-variant-numeric:tabular-nums}
+.dev-pill{margin-left:auto;padding:7px 9px;border-radius:10px;background:#1f5147;color:#a5f4ce;font-size:8px;font-weight:950;letter-spacing:.08em;text-align:center}
+.home-nav{display:grid;gap:10px;margin:16px 0}
+.home-nav-btn{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) 18px;gap:10px;align-items:center;text-align:left;padding:13px;border-radius:15px;border:1px solid #71949b88;background:linear-gradient(110deg,#1c3741,#202a35);min-height:70px}
+.home-nav-btn.play-nav{background:linear-gradient(110deg,#0d7181,#205d72);border-color:#a4f1e8}
+.home-nav-btn .nav-icon{font-size:25px;text-align:center}
+.home-nav-btn b{display:block;font-size:13px;letter-spacing:.07em}
+.home-nav-btn small{display:block;margin-top:3px;font-size:10px;color:#b9d1d1;line-height:1.3}
+.home-nav-btn i{font-style:normal;font-size:25px;color:#c9e6dd}
+.home-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.music-btn{background:linear-gradient(130deg,#46405a,#2c3044);border-color:#a69acc}
+.dev-note{margin:12px 0 0;color:#9eb8b9;font-size:9px;line-height:1.4}
+.mode-shell{max-width:700px}
+.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mode-card{min-height:67px}
+.mode-card em{font-size:8px}
+.mode-card strong{font-size:12px}
+.mode-card span{font-size:9px}
+.mode-card.locked{opacity:1;border-style:solid;background:linear-gradient(145deg,#172e3b,#151d2b)}
+.mode-card.locked em{color:#9fe9df}
+.mode-detail{margin-top:11px}
+.mode-actions{margin-top:12px}
+.mode-actions .btn{flex:1}
+.tutorial-shell{max-width:560px;padding:clamp(16px,4vw,25px)}
+.rudi-scene{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0 0}
+.rudi-avatar{width:clamp(100px,28vw,142px);height:auto;filter:drop-shadow(0 10px 12px #0005);animation:rudiBob 2.2s ease-in-out infinite}
+@keyframes rudiBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.rudi-name{margin-top:-4px;color:#ffca91;font-size:12px;font-weight:1000;letter-spacing:.2em}
+.rudi-name span{display:block;text-align:center;margin-top:3px;font-size:8px;color:#a7cbcc;letter-spacing:.14em}
+.tutorial-progress{display:flex;justify-content:center;gap:8px;margin:14px 0 11px}
+.tutorial-dot{width:9px;height:9px;border-radius:20px;background:#536d76;transition:all .2s}
+.tutorial-dot.active{width:25px;background:#ffd18d;box-shadow:0 0 12px #ffcf8b99}
+.speech-card{position:relative;min-height:146px;padding:17px 17px 19px;border-radius:18px;background:linear-gradient(135deg,#fff1d9,#f2d9bf);color:#29323a;box-shadow:0 9px 24px #0003;border:2px solid #fff9eb}
+.speech-tail{position:absolute;top:-11px;left:calc(50% - 11px);width:20px;height:20px;background:#fff1d9;transform:rotate(45deg);border-left:2px solid #fff9eb;border-top:2px solid #fff9eb}
+.speech-speaker{font-size:9px;font-weight:1000;color:#a75d43;letter-spacing:.16em}
+#tutorialText{font-size:clamp(14px,3.8vw,17px);line-height:1.55;font-weight:700;margin:11px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#tutorialText.typing{animation:bubbleReveal .18s ease-out}
+@keyframes bubbleReveal{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.tutorial-footer{display:flex;gap:9px;margin-top:14px}
+.tutorial-footer .btn{flex:1;min-height:48px}
+@media(max-width:390px){.home-wallet{padding:10px;gap:8px}.home-wallet strong{font-size:17px}.dev-pill{font-size:7px;max-width:105px}.home-nav-btn{min-height:64px;padding:10px}.mode-card{min-height:63px}.speech-card{min-height:156px}}
 </style>
 </head>
 <body>
 <canvas id="renderCanvas" aria-label="Cars Arena echte 3D-Spielwelt"></canvas>
 <div id="ui">
  <section id="homeScreen" class="screen active">
-  <div class="shell panel">
-   <div class="eyebrow">ARCADE MOTORSPORT · 3D ALPHA 0.2</div>
+  <div class="shell panel home-shell">
+   <div class="eyebrow">ARCADE MOTORSPORT · DEVELOPER BUILD 0.3</div>
    <h1>CARS <span>ARENA</span></h1>
-   <p class="sub">Dein Auto. Deine Arena. Zehn Challenges, die du dir Sieg für Sieg freischaltest.</p>
-   <div class="career-strip">
-    <div><small>CREDITS</small><strong id="creditsLarge">350 CR</strong></div>
-    <div><small>SIEGE</small><strong id="winsLarge">0</strong></div>
-    <div><small>NÄCHSTER MODUS</small><strong id="nextUnlock">1 SIEG</strong></div>
+   <p class="sub">Wähle deine Challenge, tune dein Auto und leg los.</p>
+   <div class="home-wallet"><div><small>DEINE CREDITS</small><strong id="creditsLarge">350 CR</strong></div><div><small>TESTSIEGE</small><strong id="winsLarge">0</strong></div><span class="dev-pill">DEV · ALLE MODI OFFEN</span></div>
+   <div class="home-nav">
+    <button class="home-nav-btn play-nav" id="openModes"><span class="nav-icon">🏁</span><span><b>SPIELMODI</b><small>Alle 10 Challenges testen</small></span><i>›</i></button>
+    <button class="home-nav-btn" id="openGarage"><span class="nav-icon">🚘</span><span><b>GARAGE</b><small>Fahrzeuge ansehen und kaufen</small></span><i>›</i></button>
+    <button class="home-nav-btn" id="openCareer"><span class="nav-icon">🛠️</span><span><b>KARRIERE & SHOP</b><small>Credits ausgeben und Upgrades holen</small></span><i>›</i></button>
+    <button class="home-nav-btn" id="openTutorial"><span class="nav-icon">💬</span><span><b>TUTORIAL MIT RUDI</b><small>Steuerung, Skills und Credits erklärt</small></span><i>›</i></button>
    </div>
-   <p class="earning-note">Credits verdienen: <b>+45</b> für jeden beendeten Lauf · <b>+95</b> für einen Sieg · <b>+350</b> einmalig fürs Tutorial.</p>
-   <div class="hero-actions">
-    <button class="btn primary" id="playSelected">SPIEL STARTEN</button>
-    <button class="btn" id="openGarage">GARAGE</button>
-    <button class="btn gold" id="openShop">SHOP</button>
-   </div>
-   <div class="section-head"><h2>MINIGAMES</h2><small id="progressLabel">KARRIERE · 0 SIEGE</small></div>
+   <div class="home-bottom"><span class="credit-pill" id="credits">◈ 350 CREDITS</span><button class="btn music-btn" id="musicToggle">♫ MUSIK: AN</button></div>
+   <p class="dev-note">Entwicklermodus: Alle Minigames sind zum Testen freigeschaltet. Die Sieg-Freischaltungen kommen erst in die Release-Version.</p>
+  </div>
+ </section>
+
+ <section id="modeScreen" class="screen">
+  <div class="shell panel mode-shell">
+   <div class="modal-head"><div><div class="eyebrow">DEVELOPER BUILD · 10 SPIELMODI</div><h2>WÄHLE DEINE CHALLENGE</h2></div><button class="close" data-close="modeScreen">×</button></div>
    <div class="mode-grid" id="modeGrid"></div>
    <div class="mode-detail" id="modeDetail">
-    <div class="mode-detail-head"><div><small>GEWÄHLTER MODUS</small><strong id="modeDetailName">DROP ARENA</strong></div><span id="modeUnlockInfo">FREI</span></div>
+    <div class="mode-detail-head"><div><small>GEWÄHLTER MODUS</small><strong id="modeDetailName">DROP ARENA</strong></div><span id="modeUnlockInfo">DEV · FREI</span></div>
     <p id="modeDetailText">Überlebe die Hexagon-Arena.</p>
-    <div class="mode-detail-foot"><span id="modeGoal">ZIEL · 40 SEKUNDEN ÜBERLEBEN</span><span>3D CHALLENGE</span></div>
+    <div class="mode-detail-foot"><span id="modeGoal">ZIEL · 40 SEKUNDEN ÜBERLEBEN</span><span>TESTBUILD</span></div>
    </div>
-   <div class="section-head"><h2>FAHRZEUG</h2><small>10 MODELLE · EIGENE SKILLS</small></div>
-   <div class="vehicle-strip">
-    <button class="arrow" id="carPrev" aria-label="Vorheriges Fahrzeug">‹</button>
-    <div class="vehicle-info"><strong id="carName">BLITZ</strong><span id="carSkill">NITRO · SPORT</span><small id="carStats">TEMPO 80 · GRIP 80 · GEWICHT 1.0</small></div>
-    <button class="arrow" id="carNext" aria-label="Nächstes Fahrzeug">›</button>
-   </div>
-   <div class="menu-footer">
-    <span class="credit-pill" id="credits">◈ 350 CREDITS</span>
-    <span id="saveNote">PROFIL LOKAL GESPEICHERT</span>
-    <button class="btn" id="audioToggle">TON: AN</button>
-    <button class="btn" id="openLobby">ROOM LOBBY</button>
-    <button class="btn" id="openTutorial">TUTORIAL</button>
-    <button class="btn" id="runQA">4 QA-REVIEWS</button>
-   </div>
+   <div class="row mode-actions"><button class="btn" data-close="modeScreen">ZURÜCK</button><button class="btn primary" id="playSelected">CHALLENGE STARTEN</button></div>
   </div>
  </section>
 
@@ -231,19 +268,34 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
  </section>
 
  <section id="tutorialScreen" class="screen">
-  <div class="shell panel">
-   <div class="modal-head"><div><div class="eyebrow">GEFÜHRTER EINSTIEG</div><h2>TUTORIAL</h2></div><button class="close" data-close="tutorialScreen">×</button></div>
-   <p class="sub">Willkommen im Fahrerlager! Hier erfährst du einmalig, wie Rennen, Credits und Freischaltungen funktionieren. Danach kannst du alle offenen Modi ohne Extra-Tutorial spielen.</p>
-   <div class="steps">
-    <div class="step"><b>1</b><div><strong>LENKEN</strong><span>Halte LINKS oder RECHTS. Auf dem Spielfeld kannst du alternativ horizontal ziehen.</span></div></div>
-    <div class="step"><b>2</b><div><strong>SPRINGEN</strong><span>Tippe HOP, um Rampen, niedrige Hindernisse und Kollisionen zu überwinden.</span></div></div>
-    <div class="step"><b>3</b><div><strong>FAHRZEUG-SKILL</strong><span>Die Spezialfähigkeit hat einen Cooldown. Jede Karre hat einen eigenen Effekt.</span></div></div>
-    <div class="step"><b>4</b><div><strong>CREDITS VERDIENEN</strong><span>Jeder beendete Lauf bringt 45 Credits. Ein Sieg gibt weitere 95 Credits. Das Tutorial schenkt dir einmalig 350 Credits.</span></div></div>
-    <div class="step"><b>5</b><div><strong>NEUE MODI FREISCHALTEN</strong><span>Der nächste Modus wird durch Siege geöffnet. Später brauchst du für weitere Modi zwei oder drei zusätzliche Siege. Die Sperre steht direkt auf jeder Moduskarte.</span></div></div>
-    <div class="step"><b>6</b><div><strong>GARAGE & SHOP</strong><span>Credits reichen für neue Autos und Upgrades. Jedes Auto hat einen eigenen Skill. Tippe im Rennen auf SKILL, um ihn einzusetzen.</span></div></div>
+  <div class="shell panel tutorial-shell">
+   <div class="modal-head"><div><div class="eyebrow">DEIN ERSTER BOXENSTOPP</div><h2>RUDIS MINI-TUTORIAL</h2></div><button class="close" data-close="tutorialScreen">×</button></div>
+   <div class="rudi-scene">
+    <svg class="rudi-avatar" viewBox="0 0 140 150" role="img" aria-label="Rudi, ein freundlicher kleiner Rennroboter">
+     <ellipse cx="70" cy="139" rx="43" ry="7" fill="#07131c" opacity=".4"/>
+     <path d="M37 67 Q31 28 70 21 Q109 28 103 67 L97 111 Q70 128 43 111Z" fill="#df8355" stroke="#542f2a" stroke-width="4"/>
+     <path d="M37 56 Q70 6 103 56 L95 43 Q70 24 45 43Z" fill="#293d4b" stroke="#172632" stroke-width="4"/>
+     <path d="M43 69 Q70 52 97 69 L94 96 Q70 111 46 96Z" fill="#d9f4ed" stroke="#3b6872" stroke-width="4"/>
+     <ellipse cx="57" cy="81" rx="6" ry="9" fill="#243743"/><ellipse cx="83" cy="81" rx="6" ry="9" fill="#243743"/>
+     <circle cx="59" cy="78" r="2" fill="#fff"/><circle cx="85" cy="78" r="2" fill="#fff"/>
+     <path d="M60 94 Q70 103 80 94" fill="none" stroke="#a64d46" stroke-width="4" stroke-linecap="round"/>
+     <path d="M46 111 L37 133 Q70 147 103 133 L94 111" fill="#3ba9a4" stroke="#24545d" stroke-width="4"/>
+     <path d="M27 86 Q12 76 8 89 L18 104 L38 101 M112 86 Q128 76 132 89 L122 104 L102 101" fill="none" stroke="#df8355" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M49 32 L52 17 L71 7 L90 17 L93 32" fill="#f3bd59" stroke="#75472e" stroke-width="4"/>
+     <path d="M64 17 L70 12 L77 17" fill="none" stroke="#fff1ce" stroke-width="3"/>
+    </svg>
+    <div class="rudi-name">RUDI <span>DEIN RENN-COACH</span></div>
    </div>
-   <div class="notice">STARTBONUS: Du bekommst 350 Credits nur beim ersten Tutorial-Abschluss. Credits bleiben in diesem Browser gespeichert.</div>
-   <div class="row"><button class="btn" data-close="tutorialScreen">ÜBERSPRINGEN</button><button class="btn primary" id="finishTutorial">VERSTANDEN · +350 CR</button></div>
+   <div class="tutorial-progress"><span class="tutorial-dot active" id="tutDot0"></span><span class="tutorial-dot" id="tutDot1"></span><span class="tutorial-dot" id="tutDot2"></span></div>
+   <div class="speech-card">
+    <div class="speech-tail"></div>
+    <div class="speech-speaker" id="tutorialSpeaker">RUDI SAGT · 1/3</div>
+    <p id="tutorialText" aria-live="polite">Hey! Schön, dass du da bist. Ich zeige dir kurz, wie Cars Arena funktioniert.</p>
+   </div>
+   <div class="tutorial-footer">
+    <button class="btn" id="tutorialSkip">SPÄTER</button>
+    <button class="btn primary" id="tutorialNext">WEITER ›</button>
+   </div>
   </div>
  </section>
 
