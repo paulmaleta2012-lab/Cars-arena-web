@@ -32,3 +32,7 @@
 
 ## Fazit
 Alpha 0.6 erweitert die Spielwelten, Aufgabenlogik, Kamera, Fahrzeugidentität und Sounds umfassend. Die Freigabe zur Release-Version hängt weiterhin von echten manuellen Tests aller zehn Modi und einem Gerätetest ab.
+
+
+## Prozesskorrektur ab Alpha 0.7
+Der bisherige Bericht enthält statische Codeprüfungen. Diese sind ausdrücklich kein Nachweis für Runtime, tatsächliche Kollisionen, Spielspaß oder Gerätetauglichkeit. Es gibt bislang keine automatisierten vollständigen Browser-Spieltests aller zehn Modi und keinen bestätigten Samsung-Gerätetest. Ab 0.7 werden diese Kategorien getrennt ausgewiesen. Verbindlicher Plan: [DEVELOPMENT_METHOD_0_7.md](DEVELOPMENT_METHOD_0_7.md).
