@@ -258,6 +258,15 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 body.tutorial-active .hud-mission{display:none}
 body.tutorial-active .metric:nth-child(3){display:none}
 body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.mode-category{grid-column:1/-1;margin:7px 0 0;padding:7px 10px;border-left:3px solid var(--cyan);background:linear-gradient(90deg,#174056aa,transparent);color:#9fe9f0;font-size:10px;font-weight:1000;letter-spacing:.18em;text-transform:uppercase}
+.mode-card{min-height:132px;padding:8px;gap:4px}
+.mode-art{height:76px;width:100%;border-radius:10px;overflow:hidden;background:#071b2b;display:block}
+.mode-art svg{display:block;width:100%;height:100%}
+.mode-card span:not(.mode-art){display:none}
+.mode-card strong{font-size:12px;letter-spacing:.06em}
+.mode-card em{font-size:8px}
+@media(max-width:390px){.mode-card{min-height:118px}.mode-art{height:64px}}
 </style>
 </head>
 <body>
@@ -932,12 +941,13 @@ function finishTutorialPractice(passed){
 function updatePracticeHUD(){
  if(!tutorialPractice)return;
  const t=tutorialPractice,done=(t.left&&t.right?1:0)+(t.hop?1:0)+(t.skill?1:0)+(t.coins>=3?1:0);
- $("practiceClock").textContent=Math.max(0,Math.ceil(t.seconds));$("practiceTaskLabel").textContent="AUFGABE "+Math.min(4,done+1)+"/4";
- $("practiceTaskOne").classList.toggle("done",t.left&&t.right);$("practiceTaskOne").textContent=t.left&&t.right?"✓ LENKEN":"← WISCHEN";
- $("practiceTaskTwo").classList.toggle("done",t.hop);$("practiceTaskTwo").textContent=t.hop?"✓ HOP":"HOP";
+ $("practiceClock").textContent=String(Math.floor(t.seconds/60)).padStart(2,"0")+":"+String(Math.floor(t.seconds)%60).padStart(2,"0");
+ $("practiceTaskLabel").textContent="TRAINING · "+done+"/4";
+ $("practiceTaskOne").classList.toggle("done",t.left&&t.right);$("practiceTaskOne").textContent=t.left&&t.right?"✓ LENKEN":"← LENKEN";
+ $("practiceTaskTwo").classList.toggle("done",t.hop);$("practiceTaskTwo").textContent=t.hop?"✓ HOP":"TIPPEN = HOP";
  $("practiceTaskThree").classList.toggle("done",t.skill);$("practiceTaskThree").textContent=t.skill?"✓ SKILL":"SKILL";
  $("practiceTaskFour").classList.toggle("done",t.coins>=3);$("practiceTaskFour").textContent=t.coins+"/3 COINS";
- const prompt=!t.left||!t.right?"Zieh über die Spielfläche erst nach links, dann nach rechts.":!t.hop?"Gut! Tippe einmal auf die freie Spielfläche und springe.":!t.skill?"Jetzt deinen SKILL antippen. Jede Karre hat eine andere Spezialfähigkeit.":t.coins<3?"Sammle die drei goldenen Trainings-Coins auf der Strecke.":"Stark! Alle Aufgaben geschafft. Bleib bis zum Ende der 30 Sekunden in Bewegung!";
+ const prompt=t.completed?"Alle Aufgaben erledigt! Fahre frei weiter und teste Rampen, Kurven und Slalom.":!t.left||!t.right?"Zieh über die Spielfläche erst nach links, dann nach rechts.":!t.hop?"Tippe einmal auf die freie Spielfläche und springe.":!t.skill?"Jetzt den SKILL-Knopf antippen.":t.coins<3?"Sammle drei goldene Trainings-Coins.":"Sehr gut! Alle Aufgaben sind geschafft. Du kannst frei weiterfahren.";
  $("practicePrompt").textContent=prompt;
 }
 function markTutorialSteer(direction){
@@ -947,17 +957,25 @@ function markTutorialSteer(direction){
 function finishTutorialFlow(grantBonus){startTutorialPractice()}
 function advanceTutorial(){if(tutorialStep<6){tutorialStep++;renderTutorialStep();return}startTutorialPractice()}
 function skipTutorial(){if(tutorialTimer){clearInterval(tutorialTimer);tutorialTimer=null}showScreen("homeScreen");toast("TUTORIAL ÜBERSPRUNGEN · DU KANNST ES JEDERZEIT NACHHOLEN")}
+function modeArtwork(id){
+ const colors={DROP:["#ff765f","#3e253e","#ffc06a"],CITY:["#48c8e8","#18364b","#ffb16b"],DRIFT:["#f05ca9","#2d2257","#65e8ff"],DOZER:["#e2a04b","#44372d","#e9d8a2"],MONEY:["#71d8a0","#173d39","#f4d36e"],CHECK:["#68caff","#193a60","#e8f4ff"],CONVOY:["#d2ad69","#293c43","#f3dfaa"],STUNT:["#bf91ff","#332a59","#ffb96d"],BUMPER:["#ff776e","#48283c","#ffd66d"],RELAY:["#62e7d4","#183d50","#b3a0ff"]};
+ const p=colors[id]||colors.DROP;let m="";
+ if(id==="DROP")m='<path d="M20 70l20-36 22 36 22-36 22 36 22-36 22 36" fill="none" stroke="'+p[2]+'" stroke-width="7"/>';
+ if(id==="CITY")m='<path d="M22 86V43h20v43M48 86V25h25v61M78 86V48h22v38M105 86V32h26v54" fill="'+p[0]+'" opacity=".8"/><path d="M15 90h130" stroke="'+p[2]+'" stroke-width="4"/>';
+ if(id==="DRIFT")m='<path d="M18 82Q58 8 98 50T145 18" fill="none" stroke="'+p[2]+'" stroke-width="8" stroke-linecap="round"/><path d="M20 82Q58 8 98 50T145 18" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 7"/>';
+ if(id==="DOZER")m='<path d="M38 65h65l16 16H29z" fill="'+p[0]+'"/><path d="M55 39h35l14 26H45z" fill="'+p[2]+'"/><path d="M23 82h110" stroke="#fff" stroke-width="7"/>';
+ if(id==="MONEY")m='<rect x="34" y="34" width="70" height="48" rx="8" fill="'+p[0]+'"/><path d="M45 45h48v26H45z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="69" cy="58" r="8" fill="'+p[2]+'"/>';
+ if(id==="CHECK")m='<path d="M35 88V27h20v61M82 88V27h20v61M35 43h67" fill="none" stroke="'+p[2]+'" stroke-width="8"/><path d="M68 48l18 18-18 18-18-18z" fill="'+p[0]+'"/>';
+ if(id==="CONVOY")m='<rect x="22" y="42" width="67" height="40" rx="7" fill="'+p[0]+'"/><rect x="92" y="52" width="35" height="30" rx="5" fill="'+p[2]+'"/><circle cx="43" cy="85" r="9" fill="#15232b"/><circle cx="105" cy="85" r="9" fill="#15232b"/>';
+ if(id==="STUNT")m='<path d="M18 88l42-46 17 20 24-39 42 65" fill="none" stroke="'+p[2]+'" stroke-width="7"/><path d="M55 26q18-20 36 0" fill="none" stroke="'+p[0]+'" stroke-width="5"/>';
+ if(id==="BUMPER")m='<circle cx="78" cy="58" r="34" fill="none" stroke="'+p[2]+'" stroke-width="7"/><circle cx="78" cy="58" r="18" fill="'+p[0]+'"/><path d="M78 11v17M78 88v17M31 58h17M108 58h17" stroke="#fff" stroke-width="6"/>';
+ if(id==="RELAY")m='<path d="M40 35l25-13 25 13v28L65 77 40 63zM88 60l25-13 25 13v28l-25 14-25-14z" fill="'+p[0]+'" stroke="'+p[2]+'" stroke-width="4"/>';
+ return '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="'+p[1]+'"/><circle cx="133" cy="20" r="24" fill="'+p[2]+'" opacity=".15"/> '+m+'</svg>';
+}
 function setModeSelection(){
- const host=$("modeGrid");host.innerHTML="";
- if(!MODE_BY_ID[selectedMode])selectedMode="DROP";
- MODE_LIST.forEach((m,i)=>{
-  const unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);
-  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");b.type="button";b.dataset.mode=m.id;
-  b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+" · "+(DEV_UNLOCK_ALL?"DEV · FREI":unlocked?"FREI":"🔒 NOCH "+left+" SIEGE")+"</em><strong>"+m.name+"</strong><span>"+m.short+"</span>";
-  b.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();playSfx("select")});
-  host.appendChild(b);
- });
- updateCareerUI();updateModeDetails();
+ const host=$("modeGrid");host.innerHTML="";if(!MODE_BY_ID[selectedMode])selectedMode="DROP";
+ const groups=[["ARENA & PURSUIT",["DROP","CITY","BUMPER"]],["RACING & SKILL",["DRIFT","CHECK","STUNT"]],["MISSIONS",["DOZER","MONEY","CONVOY","RELAY"]]];
+ groups.forEach(([title,ids])=>{const head=document.createElement("div");head.className="mode-category";head.textContent=title;host.appendChild(head);ids.forEach(id=>{const m=MODE_BY_ID[id],i=MODE_LIST.indexOf(m),unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);const card=document.createElement("button");card.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");card.type="button";card.dataset.mode=m.id;card.innerHTML='<span class="mode-art">'+modeArtwork(m.id)+'</span><em>'+String(i+1).padStart(2,"0")+' · '+(unlocked?(DEV_UNLOCK_ALL?"DEV FREI":"FREI"):"🔒 "+left+" SIEGE")+'</em><strong>'+m.name+'</strong>';card.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();playSfx("select")});host.appendChild(card)})});updateCareerUI();updateModeDetails();
 }
 const SKILL_HELP={
  NITRO:"Aktiv: kräftiger Tempo-Boost. Passiv: kleiner Extraschub nach sauberen Gates.",
