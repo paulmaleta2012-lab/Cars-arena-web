@@ -586,16 +586,16 @@ function applyModeWorld(mode){
 }
 function activateAbility(){
  if(!gameActive||paused||skillCooldown>0)return;const v=currentCar();skillCooldown=10;const skill=v.skill;
- if(skill==="NITRO"){boostTimer=3.3;toast("NITRO · BOOST AKTIV")}
- else if(skill==="PULSE"){bots.forEach(b=>{if(BABYLON.Vector3.Distance(b.root.position,player.root.position)<15){b.stun=1.7;b.root.position.x+=Math.sign(b.root.position.x-player.x)*5}});toast("PULSE-WELLE!")}
- else if(skill==="SHIELD"){shieldTimer=4.2;toast("BASTION-SCHILD AKTIV")}
- else if(skill==="GRIP"){gripTimer=5;toast("GRIP-KONTROLLE AKTIV")}
- else if(skill==="PHASE"){phaseTimer=2.1;player.root.getChildMeshes().forEach(m=>m.visibility=.48);toast("PHASE-FENSTER")}
- else if(skill==="DECOY"){bots.forEach(b=>{if(b.police)b.stun=2.4});toast("HOLO-DECOY · VERFOLGER GETÄUSCHT")}
+ if(skill==="NITRO"){boostTimer=3.8;if(selectedMode==="DRIFT")modeState.score+=160;toast(selectedMode==="DRIFT"?"NITRO-DRIFT · +160 PUNKTE":"NITRO · BOOST AKTIV")}
+ else if(skill==="PULSE"){bots.forEach(b=>{const dx=b.root.position.x-player.root.position.x,dz=b.root.position.z-player.root.position.z,dist=Math.hypot(dx,dz)||1;if(dist<18){b.stun=1.25;b.vx=(b.vx||0)+(dx/dist)*12;b.vz=(b.vz||0)+(dz/dist)*12}});toast("PULSE-WELLE · RIVALEN WERDEN WEGGEDRÜCKT")}
+ else if(skill==="SHIELD"){shieldTimer=5.2;toast(selectedMode==="CITY"?"POLIZEI-SCHUTZ · 5 SEK.":"BASTION-SCHILD · 5 SEK.")}
+ else if(skill==="GRIP"){gripTimer=6;if(selectedMode==="DRIFT")modeState.score+=220;toast(selectedMode==="DRIFT"?"GRIP-BOOST · +220 DRIFT-PUNKTE":"GRIP-KONTROLLE · 6 SEK.")}
+ else if(skill==="PHASE"){phaseTimer=2.8;player.phaseVisual=true;player.root.getChildMeshes().forEach(m=>m.visibility=.55);toast("PHASE-FENSTER · KONTAKT SCHALTET DURCH")}
+ else if(skill==="DECOY"){bots.forEach(b=>{if(selectedMode!=="CITY"||b.police)b.stun=2.8});toast(selectedMode==="CITY"?"HOLO-DECOY · POLIZEI VERLIERT DEINE SPUR":"HOLO-DECOY · RIVALEN VERWIRRT")}
  else if(skill==="HOP"){jumpPlayer()}
- else if(skill==="SLIDE"){driftOn=true;boostTimer=1.2;toast("SLIDE-IMPULS")}
+ else if(skill==="SLIDE"){driftOn=true;boostTimer=1.5;if(selectedMode==="DRIFT")modeState.score+=180;toast(selectedMode==="DRIFT"?"SLIDE-IMPULS · +180 PUNKTE":"SLIDE-IMPULS AKTIV")}
  else if(skill==="MAGNET"){player.magnet=6;toast("MAGNET-FELD · 6 SEK.")}
- else if(skill==="RAM"){player.ram=2.4;shieldTimer=1.4;toast("RAMM-SCHUB")}
+ else if(skill==="RAM"){player.ram=3.2;shieldTimer=1.6;toast(selectedMode==="BUMPER"?"TITAN-RAMMSTOSS · 3 SEK.":"RAMM-SCHUB · 3 SEK.")}
  playSfx("ability");
 }
 function jumpPlayer(){if(!gameActive||paused||player.jumpY>.1)return;player.vy=9.8;playSfx("jump");toast("HOP!")}
@@ -603,12 +603,12 @@ function startEngineAudio(){
  if(!audioOn)return;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(!audioCtx)return;if(audioCtx.state==="suspended")audioCtx.resume();
  if(!engineOsc){engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type="sawtooth";engineOsc.frequency.value=55;engineGain.gain.value=.0001;engineOsc.connect(engineGain);engineGain.connect(audioCtx.destination);engineOsc.start()}
- engineGain.gain.setTargetAtTime(.016,audioCtx.currentTime,.12);
+ engineGain.gain.setTargetAtTime(.032,audioCtx.currentTime,.12);
  }catch(e){}
 }
 function updateEngineAudio(){
  if(!audioOn||!engineOsc||!engineGain||!audioCtx||!player)return;
- try{engineOsc.frequency.setTargetAtTime(42+player.speed*5.2,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(.008+player.speed*.00048,audioCtx.currentTime,.12)}catch(e){}
+ try{engineOsc.frequency.setTargetAtTime(42+player.speed*5.2,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(.018+player.speed*.0007,audioCtx.currentTime,.12)}catch(e){}
 }
 function stopEngineAudio(){
  if(!engineOsc||!engineGain||!audioCtx)return;
@@ -616,11 +616,20 @@ function stopEngineAudio(){
  engineOsc=null;engineGain=null;
 }
 function playSfx(kind){
- if(!audioOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(!audioCtx)return;if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();const map={start:[380,620],select:[660,880],jump:[240,640],pickup:[720,1050],hit:[110,70],win:[520,780,1040],fail:[190,100],ability:[360,760],gate:[600,920],drift:[300,510]};const notes=map[kind]||map.select;osc.type=kind==="hit"?"sawtooth":"triangle";osc.frequency.setValueAtTime(notes[0],now);for(let i=1;i<notes.length;i++)osc.frequency.linearRampToValueAtTime(notes[i],now+.09*i);gain.gain.setValueAtTime(.055,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.28);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.3)}catch(e){}
+ if(!audioOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx&&AC)audioCtx=new AC();if(!audioCtx)return;if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();const map={start:[320,500,680],select:[660,880],jump:[240,640],pickup:[720,1050,1280],hit:[110,70],win:[520,780,1040,1320],fail:[190,100],ability:[360,760,980],gate:[600,920],drift:[300,510],siren:[680,510,760,520]};const notes=map[kind]||map.select;osc.type=kind==="hit"?"sawtooth":"triangle";osc.frequency.setValueAtTime(notes[0],now);for(let i=1;i<notes.length;i++)osc.frequency.linearRampToValueAtTime(notes[i],now+.09*i);gain.gain.setValueAtTime(.082,now);gain.gain.exponentialRampToValueAtTime(.0001,now+.28);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.3)}catch(e){}
 }
 function finishRun(won,reason){
- if(!gameActive)return;gameActive=false;stopEngineAudio();const v=currentCar(),reward=won?140:45;saveData.credits+=reward;if(won){saveData.wins++;const unlock=["DROP","CITY","DRIFT","DOZER","MONEY","CHECK","CONVOY","STUNT","BUMPER","RELAY"];const candidate=unlock[Math.min(unlock.length-1,saveData.wins)];if(candidate&&!saveData.unlockedModes.includes(candidate))saveData.unlockedModes.push(candidate)}persist();
- $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";$("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name;$("resultReward").textContent="+"+reward+" CREDITS";$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("resultScreen").classList.add("active");$("progressLabel").textContent="KARRIERE · "+saveData.wins+" SIEGE";$("credits").textContent="◈ "+saveData.credits+" CREDITS";playSfx(won?"win":"fail");
+ if(!gameActive)return;gameActive=false;stopEngineAudio();
+ const previousWins=saveData.wins,baseReward=45,winBonus=won?95:0,reward=baseReward+winBonus;
+ saveData.credits+=reward;if(won)saveData.wins++;
+ saveData.unlockedModes=MODE_LIST.filter(m=>m.unlockAt<=saveData.wins).map(m=>m.id);
+ const newlyUnlocked=won?MODE_LIST.find(m=>m.unlockAt>previousWins&&m.unlockAt<=saveData.wins):null;
+ persist();
+ $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";
+ $("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name+(newlyUnlocked?" · NEU FREI: "+newlyUnlocked.name:"");
+ $("resultReward").textContent="+"+reward+" CREDITS"+(won?" (45 + 95 SIEGBONUS)":" (TEILNAHME)");
+ $("gameHud").classList.remove("active");$("controls").classList.remove("active");$("resultScreen").classList.add("active");
+ updateCareerUI();setModeSelection();playSfx(won?"win":"fail");
 }
 function collision(a,b,r){return Math.hypot(a.x-b.x,a.z-b.z)<r}
 function updateTiles(dt){
@@ -707,10 +716,12 @@ function updateMode(dt){
 }
 function update(dt){
  if(!gameActive||paused||!player)return;elapsed+=dt;modeState.time+=dt;updateEngineAudio();player.slowTimer=Math.max(0,(player.slowTimer||0)-dt);skillCooldown=Math.max(0,skillCooldown-dt);boostTimer=Math.max(0,boostTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);phaseTimer=Math.max(0,phaseTimer-dt);gripTimer=Math.max(0,gripTimer-dt);player.hitCD=Math.max(0,player.hitCD-dt);
+ player.phaseVisual=player.phaseVisual||false;
  const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
  if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
  else{player.speed=7+(boostTimer>0?4:0);player.root.position.x+=steer*dt*8.6*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
+ if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
  player.root.position.y=.12+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
  if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
