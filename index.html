@@ -327,7 +327,7 @@ function buyUpgrade(id){
 function renderShop(){
  $('shopWallet').textContent=profile.credits+' CREDITS';const rows=[];
  vehicleCatalog.forEach(v=>{const own=isCarUnlocked(v.id),price=CAR_PRICES[v.id]||900;rows.push('<div class="shop-card"><strong>'+v.name+' · '+v.className+'</strong><p>'+v.description+'</p><div class="price">'+(own?'BEREITS IM BESITZ':price+' CREDITS')+'</div><button data-buy-car="'+v.id+'" '+(own?'disabled':'')+'>'+(own?'FREIGESCHALTET':'AUTO KAUFEN')+'</button></div>')});
- const upgrades=[['nitro','TURBO-KERN','+3,5% Grundtempo pro Stufe.'],['grip','GRIP-KIT','+5% Lenkreaktion pro Stufe.'],['shield','PANZERPLATTE','Ein zusätzlicher Start-Schildtreffer pro Run und Stufe.']];
+ const upgrades=[['nitro','TURBO-KERN','+3,5% Grundtempo pro Stufe.'],['grip','GRIP-KIT','+5% Lenkreaktion pro Stufe.'],['shield','PANZERPLATTE','+1 Sekunde Startschutz pro Stufe.']];
  upgrades.forEach(([id,title,desc])=>{const level=profile.upgrades[id]||0,price=({nitro:240,grip:220,shield:280}[id])*(level+1);rows.push('<div class="shop-card"><strong>'+title+' · STUFE '+level+'/3</strong><p>'+desc+'</p><div class="price">'+(level>=3?'MAXIMUM':price+' CREDITS')+'</div><button data-buy-upgrade="'+id+'" '+(level>=3?'disabled':'')+'>'+(level>=3?'MAXIMAL':'UPGRADE KAUFEN')+'</button></div>')});
  $('shopItems').innerHTML=rows.join('');
 }
@@ -349,7 +349,7 @@ function showTutorialPrompt(){
 function launchTutorial(){
  hideProgressScreens();activeMode='SURVIVAL';ai='EASY';extrasEnabled=false;tutorialActive=true;tutorialStep=0;tutorialHold=0;tutorialAge=0;tutorialFlags={jump:false,ability:false,pickup:false};
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='SURVIVAL'));if(audioEnabled)ensureAudio();reset();
- if(player){const q=spawnSafe();pickups.push({kind:'FLAME',x:q.x,z:q.z,t:0,life:36})}
+ if(player){bots=[];const q={x:player.x+Math.sin(player.yaw)*1.5,z:player.z+Math.cos(player.yaw)*22};pickups.push({kind:'FLAME',x:q.x,z:q.z,t:0,life:80})}
  $('tutorialCoach').style.display='block';showTutorialPrompt();toast('TUTORIAL GESTARTET · LOS GEHT’S');
 }
 function updateTutorialCoach(dt){
@@ -513,7 +513,7 @@ function key(x,z){return Math.round(z/STEPZ)+':'+Math.round((x-((Math.round(z/ST
 function tileCenter(r,c){return {x:c*STEPX+((r&1)?STEPX*.5:0),z:r*STEPZ}}
 function tileAt(x,z){let rg=Math.round(z/STEPZ),best=null,bd=Infinity;for(let r=rg-1;r<=rg+1;r++){let off=(r&1)?STEPX*.5:0, cg=Math.round((x-off)/STEPX);for(let c=cg-1;c<=cg+1;c++){let p=tileCenter(r,c),d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;best=r+':'+c}}}return best}
 function inside(x,z,m=0){return x>-AW+m&&x<AW-m&&z>-AL+m&&z<AL-m}
-function markTile(k){if(!tiles[k])tiles[k]={phase:'warn',t:0}}
+function markTile(k){if(tutorialActive)return;if(!tiles[k])tiles[k]={phase:'warn',t:0}}
 function phase(k){return tiles[k]?.phase||'ok'}
 function resetSurvival(){
 elapsed=0;prisms=0;elims=0;shockCD=0;camShake=0;particles=[];tiles={};pickups=[];powerupsSpawned=0;skidMarks=[];lastSkidL=null;lastSkidR=null;driftBoostTime=0;flameBoostTime=0;driftCombo=0;driftComboWindow=0;driftScore=0;driftTime=0;perfectDriftTime=0;perfectDriftFlash=0;nearMissCooldown=0;pickupChain=0;pickupChainTimer=0;collisionEffects=[];shockRings=[];landingFlash=0;steerInput=0;driftTimer=0;draftCharge=0;draftCooldown=0;edgeGuardAvailable=true;edgeGuardFlash=0;
@@ -614,7 +614,7 @@ function updateChallenge(dt){
  let cruise=v.topSpeed*(v.accel||1)*(v.skill==='NITRO'?1.08:1); if(activeMode==='POLICE')cruise=v.topSpeed*1.12;if(activeMode==='BULLDOZER')cruise=v.topSpeed*1.16;if(activeMode==='DRIFT')cruise=v.topSpeed*1.24;
  // Mobile controls use automatic forward acceleration. Steering and jumping stay one-finger friendly.
  const throttle=Math.max(0,Math.min(1,player.throttleInput||0));
- let targetSpeed=cruise*(.90+.10*throttle)-Math.abs(turning)*(activeMode==='DRIFT'?.22:.42)-(drifting?.08:0)-(airborne?.42:0);targetSpeed*=1+(profile.upgrades.nitro||0)*.035;if(driftBoostTime>0||flameBoostTime>0)targetSpeed+=activeMode==='DRIFT'?2.0:1.55;if(activeMode==='BULLDOZER'){if(challenge.terrainSlow>0)targetSpeed*=.64;if(challenge.terrainBoost>0)targetSpeed+=3.45;if(player.terrainArmor>0)targetSpeed+=.55;}
+ let targetSpeed=cruise*(.90+.10*throttle)-Math.abs(turning)*(activeMode==='DRIFT'?.22:.42)-(drifting?.08:0)-(airborne?.42:0);if(driftBoostTime>0||flameBoostTime>0)targetSpeed+=activeMode==='DRIFT'?2.0:1.55;if(activeMode==='BULLDOZER'){if(challenge.terrainSlow>0)targetSpeed*=.64;if(challenge.terrainBoost>0)targetSpeed+=3.45;if(player.terrainArmor>0)targetSpeed+=.55;}
  player.speed+=(targetSpeed-player.speed)*Math.min(1,3.8*dt);
  player.speed=Math.max(0,Math.min(player.speed,activeMode==='DRIFT'?(flameBoostTime>0?22.0:20.8):(flameBoostTime>0?19.5:18.9)));
  const yawBase=activeMode==='POLICE'?2.05:activeMode==='BULLDOZER'?2.15:activeMode==='DRIFT'?1.12:3.25;const speedTurn=activeMode==='DRIFT'?Math.min(.36,player.speed*.016):Math.min(.62,player.speed*.029);player.yaw=(player.yaw+turning*(yawBase+speedTurn)*v.turning*(airborne?3.3:1)*dt+TAU)%TAU;
@@ -779,8 +779,8 @@ function update(dt){
  if(drifting&&!airborne){driftTime+=dt;driftScore+=(perfectDrift?31:19)*dt;player.driftCharge=Math.min(1,player.driftCharge+dt*(perfectDrift?1.12:.78));driftTimer+=dt;if(perfectDrift)perfectDriftTime+=dt;else perfectDriftTime=Math.max(0,perfectDriftTime-dt*.6)}else{if(driftTime>.52&&player.driftCharge>=.28){const completed=player.driftCharge,chain=1+Math.min(4,driftCombo)*.22,perfectBonus=extrasEnabled&&perfectDriftTime>.55,award=Math.round((48+driftTime*55+(perfectBonus?42:0))*chain);driftScore+=award;driftCombo=Math.min(6,driftCombo+1);driftComboWindow=4.6;driftBoostTime=1.25+Math.min(.85,driftTime*.20)+(perfectBonus?.55:0);player.speed=Math.min(15.5,player.speed+1.45+completed*2.0+(perfectBonus?1.35:0));perfectDriftFlash=perfectBonus?.8:.35;toast((perfectBonus?'PERFEKT-DRIFT! ':'DRIFT-BOOST! ')+ '+'+award);playSfx('drift')}driftTime=0;driftTimer=0;perfectDriftTime=0;player.driftCharge=Math.max(0,player.driftCharge-dt*2.25)}
  if(driftBoostTime>0)player.speed=Math.min(15.1,player.speed+3.1*dt);
  if(flameBoostTime>0)player.speed=Math.min(16.1,player.speed+4.4*dt);
- player.speed=Math.max(0,Math.min(player.speed,flameBoostTime>0?16.1:driftBoostTime>0?15.1:13.0));
- if(airborne){player.jv-=26*dt;player.jump+=player.jv*dt;if(player.jump<=0){player.jump=0;player.jv=0;player.jumpSpeed=0;landingFlash=.34;playSfx('land');for(let i=0;i<12;i++)particles.push({x:player.x+(Math.random()-.5)*1.4,z:player.z+(Math.random()-.5)*1.4,a:Math.random()*TAU,v:1+Math.random()*2.4,t:.32,color:'#d7f5ff'});player.current=tileAt(player.x,player.z);}}
+ player.speed=Math.max(0,Math.min(player.speed,tutorialActive?6.5:(flameBoostTime>0?16.1:driftBoostTime>0?15.1:13.0)));
+ if(airborne){player.jv-=26*dt;player.jump+=player.jv*dt;if(player.jump<=0){player.jump=0;player.jv=0;player.jumpSpeed=0;landingFlash=.34;playSfx('land');if(extrasEnabled&&player.speed>8.5){flameBoostTime=Math.max(flameBoostTime,.85);player.abilityCD=Math.max(0,(player.abilityCD||0)-2.0);toast('PRECISION LANDING · BOOST + ABILITY');playSfx('boost');}for(let i=0;i<12;i++)particles.push({x:player.x+(Math.random()-.5)*1.4,z:player.z+(Math.random()-.5)*1.4,a:Math.random()*TAU,v:1+Math.random()*2.4,t:.32,color:'#d7f5ff'});player.current=tileAt(player.x,player.z);}}
  let turnRate=(2.85+Math.min(.72,player.speed*.038))*currentVehicle().turning;if(airborne)turnRate*=4.15;if(player.grip>0)turnRate*=1.28;player.yaw=(player.yaw+steering*turnRate*dt+TAU)%TAU;
  player.slip=Math.max(-10,Math.min(10,player.slip));
  const forwardSpeed=airborne&&player.jumpSpeed>0?player.jumpSpeed*.70:player.speed*.70;player.vx=Math.sin(player.yaw)*forwardSpeed+Math.cos(player.yaw)*player.slip;player.vz=Math.cos(player.yaw)*forwardSpeed-Math.sin(player.yaw)*player.slip;
@@ -876,7 +876,7 @@ function update(dt){
  let alive=1+bots.filter(b=>b.alive).length;$('speed').textContent=Math.round(player.speed*8)+' km/h';$('alive').textContent=alive+' / 5';$('time').textContent=timeText(elapsed);$('prisms').textContent=prisms+'/3';$('shock').innerHTML=currentVehicle().skill+'<br><small>'+((player.abilityCD||shockCD)<=0?'BEREIT':(player.abilityCD||shockCD).toFixed(1)+'s')+'</small>';$('driftHud').textContent=(drifting?'DRIFT '+Math.round(driftAngle)+'° · ':'DRIFT · 23–34° ')+Math.floor(driftScore)+' P · KOMBO x'+Math.max(1,driftCombo);
  if(alive===1&&!player.fall&&!tutorialActive)finish(true,'Du bist der letzte Fahrer in der Arena!');
 }
-function beginPlayerFall(reason){if(player.fall)return;player.fall=true;player.fallT=0;player.fallReason=reason;player.steer=0;toast('ACHTUNG: ABSTURZ!')}
+function beginPlayerFall(reason){if(player.fall)return;if(tutorialActive){player.x=0;player.z=-4;player.yaw=0;player.speed=0;player.slip=0;player.jump=0;player.jv=0;player.fall=false;player.fallT=0;player.current=tileAt(player.x,player.z);cameraX=player.x;cameraZ=player.z;toast('TUTORIAL · ZURÜCK IN DIE ARENA');return}player.fall=true;player.fallT=0;player.fallReason=reason;player.steer=0;toast('ACHTUNG: ABSTURZ!')}
 function insideRounded(x,z,m=0){const hw=AW-m,hl=AL-m,cr=Math.max(0,Math.min(8-m,hw,hl));if(cr<=0)return Math.abs(x)<=hw&&Math.abs(z)<=hl;const qx=Math.max(0,Math.abs(x)-(hw-cr)),qz=Math.max(0,Math.abs(z)-(hl-cr));return qx*qx+qz*qz<=cr*cr}
 const FOOTPRINT=[[0,0],[-.67,-.62],[.67,-.62],[-.67,.67],[.67,.67],[0,-1.05],[0,1.05],[-.68,0],[.68,0],[-.48,-.88],[.48,-.88],[-.48,.88],[.48,.88]];
 function localWorld(x,z,lx,lz,yaw){const c=Math.cos(yaw),s=Math.sin(yaw);return{x:x+lx*c+lz*s,z:z-lx*s+lz*c}}
