@@ -998,3 +998,86 @@ function drawRainOverlay(){
  ctx.globalAlpha=.22;ctx.strokeStyle=wet;ctx.lineWidth=1;
  for(let i=0;i<34;i++){const x=((i*83+simTime*115*(i%3+1))%(W+40))-20,y=((i*47+simTime*205)%(H*.78))+H*.1,len=8+(i%5)*3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+len);ctx.stroke()}
  ctx.globalAlpha=.18;ctx.strokeStyle='#e2ffff';for(let i=0;i<5;i++){const y=H*(.58+i*.075),x=W*(.18+i*.16);ctx.beginPath();ctx.ellipse(x,y,24+i*6,2+i*.4,-.08,0,TAU);ctx.stroke()}
+ ctx.restore();
+}
+function drawMiniGameWorld(){
+ if(activeMode==='POLICE')drawCityWorld();else if(activeMode==='BULLDOZER')drawIndustrialWorld();else drawDriftWorld();
+ if(activeMode==='BULLDOZER'){
+  if(challenge.gate<challenge.gateCount){let g=courseGate(challenge.gate);drawGateAt(g.x,g.z,'#ffb34e','CHECK '+(challenge.gate+1));}
+  if(challenge?.bulldozer){const d=challenge.bulldozer;drawBulldozerModel(d.x,d.z,d.yaw||0);}
+ }
+ if(activeMode==='DRIFT'){
+  if(challenge.gate<challenge.gateCount){let g=driftGate(challenge.gate);drawGateAt(g.x,g.z,'#65f0ff','DRIFT '+(challenge.gate+1));}
+ }
+ if(activeMode==='POLICE'){drawPoliceRadar();
+  ctx.save();ctx.fillStyle='#061b2b';ctx.strokeStyle='#ff5968';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(W*.5-77,H*.145,154,26,8);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.font='900 10px system-ui';ctx.fillStyle='#ff9aa1';ctx.fillText('CITY ESCAPE · '+Math.max(0,challenge.health)+'/'+(challenge.maxHealth||4),W*.5,H*.162+4);ctx.restore();
+ }
+}
+function drawHomeHangarBackdrop(){
+ const t=simTime,sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#071727');sky.addColorStop(.5,'#123b54');sky.addColorStop(1,'#030d18');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // One coherent service hangar: overhead ribs, a central shutter, spotlights and a reflective floor.
+ const vanishing={x:W*.5,y:H*.35};ctx.save();ctx.fillStyle='#0a2237';ctx.fillRect(W*.06,H*.15,W*.88,H*.45);ctx.strokeStyle='#39738b66';ctx.lineWidth=2;
+ for(let i=0;i<9;i++){let x=W*(.08+i*.105);ctx.beginPath();ctx.moveTo(x,H*.12);ctx.lineTo(W*.5+(x-W*.5)*.72,H*.64);ctx.stroke()}
+ for(let y=0;y<6;y++){const yy=H*(.18+y*.065);ctx.beginPath();ctx.moveTo(W*.07,yy);ctx.lineTo(W*.93,yy);ctx.stroke()}
+ ctx.fillStyle='#071a2b';ctx.strokeStyle='#5adcf266';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(W*.24,H*.22,W*.52,H*.34,12);ctx.fill();ctx.stroke();for(let i=1;i<8;i++){const x=W*(.24+i*.065);ctx.strokeStyle='#5bb8d433';ctx.beginPath();ctx.moveTo(x,H*.23);ctx.lineTo(x,H*.55);ctx.stroke()}
+ for(let k=0;k<3;k++){const x=W*(.22+k*.28),beam=ctx.createLinearGradient(x,0,x+(k-1)*W*.20,H*.76);beam.addColorStop(0,'#b9f8ff20');beam.addColorStop(1,'#65eaff00');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-8,0);ctx.lineTo(x+8,0);ctx.lineTo(x+(k-1)*W*.25,H*.76);ctx.lineTo(x+(k-1)*W*.10,H*.76);ctx.closePath();ctx.fill();ctx.fillStyle='#b8f9ff';ctx.shadowBlur=20;ctx.shadowColor='#6beeff';ctx.beginPath();ctx.ellipse(x,H*.12,13,3,0,0,TAU);ctx.fill();ctx.shadowBlur=0}
+ // Polished floor and perspective service-bay markings.
+ const floor=ctx.createLinearGradient(0,H*.59,0,H);floor.addColorStop(0,'#1b475e');floor.addColorStop(1,'#061521');ctx.fillStyle=floor;ctx.beginPath();ctx.moveTo(W*.1,H*.57);ctx.lineTo(W*.9,H*.57);ctx.lineTo(W*1.22,H);ctx.lineTo(-W*.22,H);ctx.closePath();ctx.fill();ctx.strokeStyle='#6beaff35';ctx.lineWidth=1;
+ for(let i=0;i<13;i++){const x=W*(i/12);ctx.beginPath();ctx.moveTo(W*.5+(x-W*.5)*.12,H*.58);ctx.lineTo(x,H);ctx.stroke()}
+ for(let j=1;j<8;j++){const y=H*(.58+j*j*.007);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ // Low-poly hero car, staged beneath the logo; its soft floor reflection makes the background read as a garage.
+ const cx=W*.5,cy=H*.77,scale=Math.min(W/370,1.05);ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.rotate(-.035);ctx.fillStyle='#020b13bb';ctx.beginPath();ctx.ellipse(0,23,105,24,0,0,TAU);ctx.fill();ctx.shadowBlur=23;ctx.shadowColor='#42dfff77';ctx.fillStyle='#167a9d';ctx.strokeStyle='#b8f8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-92,13);ctx.lineTo(-78,-10);ctx.lineTo(-48,-24);ctx.lineTo(-18,-45);ctx.lineTo(42,-43);ctx.lineTo(73,-21);ctx.lineTo(96,-3);ctx.lineTo(102,13);ctx.lineTo(83,22);ctx.lineTo(-75,22);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#15364b';ctx.beginPath();ctx.moveTo(-33,-39);ctx.lineTo(-15,-61);ctx.lineTo(34,-60);ctx.lineTo(60,-25);ctx.lineTo(-53,-25);ctx.closePath();ctx.fill();ctx.strokeStyle='#bffaff';ctx.stroke();ctx.fillStyle='#050e17';for(const x of [-53,54]){ctx.beginPath();ctx.ellipse(x,18,22,10,0,0,TAU);ctx.fill()}ctx.fillStyle='#efffff';ctx.shadowBlur=16;ctx.shadowColor='#83efff';ctx.fillRect(-87,4,12,4);ctx.fillRect(79,4,12,4);ctx.restore();ctx.restore();
+}
+function drawShowroom(){
+ const t=simTime,cy=H*.71,car=currentVehicle();ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle='#63eaff';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(W*.5,cy+18,W*.31,11,0,0,TAU);ctx.stroke();ctx.globalAlpha=.18;ctx.fillStyle=car.color;ctx.beginPath();ctx.ellipse(W*.5,cy+14,W*.30,13,0,0,TAU);ctx.fill();ctx.globalAlpha=1;ctx.translate(W*.5,cy);ctx.rotate(Math.sin(t*.7)*.035);ctx.fillStyle='#04121e';ctx.beginPath();ctx.ellipse(0,14,66,21,0,0,TAU);ctx.fill();ctx.fillStyle=car.color;ctx.strokeStyle='#eafcff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-53,7);ctx.lineTo(-42,-9);ctx.lineTo(-25,-13);ctx.lineTo(-13,-25);ctx.lineTo(28,-25);ctx.lineTo(43,-11);ctx.lineTo(54,-5);ctx.lineTo(58,8);ctx.lineTo(46,14);ctx.lineTo(-45,14);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#193e56';ctx.beginPath();ctx.moveTo(-19,-20);ctx.lineTo(24,-20);ctx.lineTo(37,-9);ctx.lineTo(-28,-9);ctx.closePath();ctx.fill();ctx.fillStyle='#d8fbff';ctx.fillRect(-45,3,9,3);ctx.fillRect(38,3,9,3);ctx.fillStyle='#101b28';ctx.fillRect(-37,11,21,9);ctx.fillRect(19,11,21,9);ctx.fillStyle='#baf7ff';ctx.globalAlpha=.7;ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.fillText(car.name+' · '+car.skill,W*.5,cy+44);ctx.restore();
+}
+function drawSpeedStreaks(){
+ if(state!=='game'||!player||player.speed<11)return;
+ const strength=Math.min(1,(player.speed-11)/5),phase=simTime*9;
+ ctx.save();ctx.globalAlpha=.12+strength*.23;ctx.strokeStyle='#9ceeff';ctx.lineWidth=1;
+ for(let i=0;i<13;i++){
+  const side=i%2?1:-1,baseY=((i*71+phase*86)%(H*.72))+H*.12;
+  const baseX=side<0?W*.04+(i*19)%48:W*.96-(i*19)%48;
+  const len=12+strength*30+(i%4)*5;
+  ctx.beginPath();ctx.moveTo(baseX,baseY);ctx.lineTo(baseX-side*len*.18,baseY+len);ctx.stroke();
+ }
+ ctx.restore();
+}
+function draw(){
+  drawBackground();
+  if(state==='game'||state==='result'){
+   if(activeMode==='SURVIVAL'){
+    drawArena();drawArenaBarrier();drawIceBeacons();drawArenaRimLights();drawPickups();
+   }else{drawMiniGameWorld();drawPickups();drawRainOverlay();}
+   let visible=[...bots.filter(b=>b.alive).map(b=>({car:b,depth:project3(b.x,0,b.z)?.depth||0})),{car:player,depth:project3(player.x,0,player.z)?.depth||0,isPlayer:true}].sort((a,b)=>b.depth-a.depth);
+   for(const item of visible){let c=item.car,fallPhase=c.fall?c.fallT:0,drop=c.fall?Math.min(8.5,c.fallT*7.2):0,visualYaw=item.isPlayer&&activeMode==='DRIFT'?c.yaw+Math.atan2(-(c.slip||0),Math.max(3,c.speed*.65)):c.yaw;drawCar(c.x,c.z,visualYaw,item.isPlayer?currentVehicle().color:(c.color||'#fff'),item.isPlayer,c.jump||0,c.jv||0,drop,fallPhase,c.steer||0,item.isPlayer?currentVehicle().id:(c.carId||'blitz'));if(c.police)drawPoliceSiren(c)}
+   if(activeMode==='SURVIVAL'&&player.fall)drawFallForegroundOccluders(player);
+   if(activeMode==='SURVIVAL'){
+    for(const b of bots){if(!b.alive||b.fall)continue;let q=project3(b.x,2.05+b.jump,b.z);if(q&&q.x>4&&q.x<W-4&&q.y>H*.12&&q.y<H*.86){ctx.save();ctx.globalAlpha=.78;ctx.font='800 9px system-ui';ctx.textAlign='center';ctx.fillStyle=b.level==='HARD'?'#ff8585':b.level==='NORMAL'?'#ffd77c':'#8ce9b8';ctx.fillText(b.level==='HARD'?'PRO':b.level==='NORMAL'?'KI':'EASY',q.x,q.y-7);ctx.restore()}}
+   }
+   drawEffects();drawSpeedStreaks();if(activeMode==='POLICE'){ctx.save();ctx.fillStyle='#06192bd9';ctx.strokeStyle='#ed6b75';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(W*.5-68,H*.185,136,23,8);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.font='900 10px system-ui';ctx.fillStyle='#fff';ctx.fillText('AUSWEICHEN · '+Math.max(0,challenge.health)+'/'+(challenge.maxHealth||4),W*.5,H*.185+15);ctx.restore();}
+   if(activeMode==='BULLDOZER'){drawBulldozerHUD()}
+   if(player.fall){const a=Math.min(.48,player.fallT*.42);ctx.fillStyle=`rgba(2,11,22,${a})`;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillText('ABSTURZ!',W/2,H*.14)}
+  }else{drawHomeHangarBackdrop()}
+ }
+function frame(ts){if(!last)last=ts;let delta=Math.min(.05,(ts-last)/1000);last=ts;if(state==='game'){acc+=delta;while(acc>=1/60){update(1/60);acc-=1/60}}simTime+=state==='menu'?delta:0;garageAnim+=delta;musicTick();try{draw();if(uiScreen==='garage'&&garageAnim>.025){drawGarage3D();garageAnim=0}}catch(err){console.error('Cars Arena render error:',err);drawBackground()}if(toastT>0){toastT-=delta;if(toastT<=0)$('toast').style.opacity=0}if(logoTapWindow>0)logoTapWindow=Math.max(0,logoTapWindow-delta);raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);
+// Touch/drag: held horizontal movement steers; a short tap jumps.
+canvas.addEventListener('pointerdown',e=>{if(state!=='game'||touch)return;touch={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!touch||e.pointerId!==touch.id)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y;if(Math.abs(dx)>9||Math.abs(dy)>12)touch.moved=true;if(touch.moved){let box=canvas.getBoundingClientRect();player.steer=Math.max(-1,Math.min(1,dx/(box.width*.14)));player.throttleInput=0}});
+function release(e){if(!touch||e.pointerId!==touch.id)return;if(!touch.moved)jump(player);touch=null;player.steer=0;player.throttleInput=0}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'&&state==='game'){e.preventDefault();jump(player)}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);// Desktop: W/up can add throttle; reverse is intentionally disabled.
+const rawUpdate=update;update=function(dt){if(keys.a||keys.arrowleft)player.steer=-1;else if(keys.d||keys.arrowright)player.steer=1;else if(!touch)player.steer=0;if(!touch)player.throttleInput=(keys.w||keys.arrowup?1:0);rawUpdate(dt)};
+$('difficulties').addEventListener('click',e=>{let b=e.target.closest('button[data-ai]');if(!b)return;ai=b.dataset.ai;playSfx('select');document.querySelectorAll('[data-ai]').forEach(x=>x.classList.toggle('active',x===b))});
+$('modeGrid').addEventListener('click',e=>{let b=e.target.closest('button[data-mode]');if(!b)return;activeMode=b.dataset.mode;playSfx('select');document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('modeDescription').textContent=({SURVIVAL:'Überlebe die Eis-Arena und dränge die KI hinaus.',POLICE:'Offene Stadt, drei aggressive Streifenwagen und Sprung-Ausweichmanöver. Die Polizei liest deine Landeposition.',BULLDOZER:'Enge Slalom-Durchgänge und ein riesiger Bulldozer, der dicht hinter dir bleibt.',DRIFT:'Serpentinen im Park: lenken löst automatisch kontrollierten Drift aus.'})[activeMode];$('difficultiesWrap').style.display=activeMode==='SURVIVAL'?'block':'none';});
+$('carPrev').onclick=()=>stepVehicle(-1);$('carNext').onclick=()=>stepVehicle(1);
+$('enterSetup').onclick=()=>{playSfx('select');showSetup()};$('homeGarage').onclick=()=>{playSfx('select');showGarage('home')};$('setupChangeCar').onclick=()=>{playSfx('select');showGarage('setup')};$('backHome').onclick=()=>{playSfx('select');garageReturn==='setup'?showSetup():showHome()};$('garageChoose').onclick=()=>{playSfx('select');garageReturn==='setup'?showSetup():showHome()};
+$('extrasToggle').onclick=()=>{playSfx('select');extrasEnabled=!extrasEnabled;$('extrasToggle').classList.toggle('active',extrasEnabled);$('extrasToggle').setAttribute('aria-pressed',String(extrasEnabled));$('extrasToggle').textContent='EXTRAS: '+(extrasEnabled?'AN':'AUS')};
+$('extrasInfoButton').onclick=()=>{playSfx('select');$('extrasDetails').hidden=!$('extrasDetails').hidden;$('extrasInfoButton').textContent=$('extrasDetails').hidden?'INFO ?':'SCHLIESSEN'};
+$('soundToggle').onclick=toggleAudio;$('homeSoundToggle').onclick=toggleAudio;$('garageSoundToggle').onclick=toggleAudio;updateGarageUI();for(const b of [$('soundToggle'),$('homeSoundToggle'),$('garageSoundToggle')])if(b){b.textContent='♫ TON: '+(audioEnabled?'AN':'AUS');b.classList.toggle('active',audioEnabled);b.setAttribute('aria-pressed',String(audioEnabled))}wrap.dataset.screen='home';
+$('backToMenu').onclick=()=>{playSfx('select');showHome()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioEnabled&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume()});
+$('brand').addEventListener('click',()=>{logoTaps++;logoTapWindow=4;if(logoTaps>=7){logoTaps=0;secretGlow=.8;toast('GEHEIMNIS ENTSCHLÜSSELT!')}});
+$('start').onclick=()=>{if(audioEnabled)ensureAudio();playSfx('pickup');reset()};$('again').onclick=reset;$('back').onclick=()=>{playSfx('select');state='menu';$('result').style.display='none';showSetup();$('hud').style.display='none';$('shock').style.display='none';$('controlHint').style.display='none';$('driftHud').style.display='none'};$('shock').onclick=activateAbility;
+})();
+
+</script></body></html>
