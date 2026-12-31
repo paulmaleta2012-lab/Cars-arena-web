@@ -102,3 +102,7 @@ Die technische Zielarchitektur steht in [ONLINE_SAVE_ARCHITECTURE.md](ONLINE_SAV
 - Sounds gehören zu Menüaktionen, Fahrzeugen, Missionen, Treffern, Power-ups und Verfolgung.
 - Strukturtests nicht als manuelle Spielabnahme ausgeben.
 - Underground Edition als Rückfallebene behalten.
+
+
+## Neue verbindliche Arbeitsweise ab Alpha 0.7
+Die nächste Phase ist kein weiteres Feature-Sammeln. Der Fokus liegt auf gemeinsamer Physik-/Collision-Grundlage, automatisierter Browser-QA und der vollständigen Korrektur von Bumper Arena und City Escape. Der Nutzer soll nicht alle zehn Modi manuell testen müssen. Details und Abnahmekriterien: [DEVELOPMENT_METHOD_0_7.md](DEVELOPMENT_METHOD_0_7.md).
