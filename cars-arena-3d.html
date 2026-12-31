@@ -406,30 +406,104 @@ function updateSkyClouds(dt){
  for(const cloud of clouds){cloud.position.x+=dt*1.25;if(cloud.position.x>70)cloud.position.x=-70}
 }
 function makeCar(id,color,asPolice){
- const v=CAR_BY_ID[id]||VEHICLES[0],root=new BABYLON.TransformNode("car-"+id+"-"+Math.random().toString(36).slice(2),scene),bodyMat=material(id+" paint",color||v.color,null,.32),dark=material(id+" dark","#142634"),glass=material(id+" glass","#386a82","#123044",.18),metal=material(id+" alloy","#aabcc7",null,.25),rubber=material(id+" tyre","#0c1218"),lamp=material(id+" lamps","#d9fbff","#8ceeff",.24),red=material(id+" rear lamps","#ff435b","#ff183a",.28);
- const scale=v.shape==="tank"?1.24:v.shape==="armored"?1.12:1;
- const body=box(id+" chassis",2.05*scale,.72,3.72*scale,0,.78,0,bodyMat,root);body.rotation.x=-.02;
- const glowMat=material(id+" underglow",color||v.color,color||v.color,.35);const underGlow=box(id+" underglow strip",1.96,.045,2.85,0,.385,0,glowMat,root);underGlow.isPickable=false;box(id+" left glow rail",.055,.035,2.55,-1.035*scale,.39,0,glowMat,root);box(id+" right glow rail",.055,.035,2.55,1.035*scale,.39,0,glowMat,root);
- box(id+" hood",1.82*scale,.28,1.05*scale,0,1.12,1.12*scale,bodyMat,root);
- const cabin=box(id+" cabin",1.56*scale,.72,1.66*scale,0,1.35,-.18*scale,glass,root);cabin.rotation.x=-.04;
- box(id+" roof",1.46*scale,.12,.92*scale,0,1.76,-.22*scale,bodyMat,root);
- box(id+" front bumper",2.12*scale,.22,.24,0,.48,1.92*scale,dark,root);
- box(id+" rear bumper",2.12*scale,.22,.24,0,.48,-1.92*scale,dark,root);
- box(id+" grille",.7,.18,.035,0,.77,2.04*scale,metal,root);
- for(const x of [-.72,.72]){const head=BABYLON.MeshBuilder.CreateSphere(id+" headlamp",{diameter:.2,segments:8},scene);head.position.set(x,.96,1.9*scale);head.material=lamp;head.parent=root;const tail=BABYLON.MeshBuilder.CreateSphere(id+" tail",{diameter:.15,segments:8},scene);tail.position.set(x,.91,-1.9*scale);tail.material=red;tail.parent=root}
+ const v=CAR_BY_ID[id]||VEHICLES[0],root=new BABYLON.TransformNode("car-"+id+"-"+Math.random().toString(36).slice(2),scene);
+ const bodyMat=material(id+" paint",color||v.color,null,.32),dark=material(id+" dark","#142634"),glass=material(id+" glass","#386a82","#123044",.18),metal=material(id+" alloy","#aabcc7",null,.25),rubber=material(id+" tyre","#0c1218"),lamp=material(id+" lamps","#d9fbff","#8ceeff",.24),red=material(id+" rear lamps","#ff435b","#ff183a",.28),accent=material(id+" accent",color||v.color,color||v.color,.3);
+ const wheelSets=(id==="BASTION"||id==="TITAN")?[-1.45,0,1.45]:[-1.22,1.22];
+ const wheelX=(id==="BASTION"||id==="TITAN")?[-1.27,1.27]:[-1.02,1.02];
+ const wheelSize=id==="RAPTOR"?1.38:id==="TITAN"?1.3:id==="BASTION"?1.22:id==="COMET"?.91:1;
+ const bodyWidth=id==="BASTION"?2.72:id==="TITAN"?2.82:id==="FROST"?2.4:id==="COMET"?2.28: id==="VORTEX"?2.3:2.05;
+ const bodyHeight=id==="BASTION"||id==="TITAN"?1.05:id==="FROST"?.88:id==="RAPTOR"?.66:.58;
+ const bodyLength=id==="NOVA"?4.65:id==="PHANTOM"?4.55:id==="TITAN"?4.35:id==="FROST"?4.1:4.0;
+ const bodyY=id==="BASTION"||id==="TITAN"?1.0:id==="FROST"?.92:id==="RAPTOR"?.88:.73;
+ const chassis=box(id+" chassis",bodyWidth,bodyHeight,bodyLength,0,bodyY,0,bodyMat,root);
+ if(id==="BLITZ"){
+  const hood=box(id+" long bonnet",1.82,.22,1.55,0,1.03,1.08,bodyMat,root);hood.rotation.x=-.04;
+  const cabin=box(id+" low sports canopy",1.55,.55,1.75,0,1.27,-.28,glass,root);cabin.rotation.x=-.04;
+  box(id+" roof",1.35,.1,.9,0,1.57,-.3,bodyMat,root);
+  box(id+" rear wing",2.0,.12,.22,0,1.43,-1.78,metal,root);
+ }else if(id==="VORTEX"){
+  const nose=box(id+" pulse nose",1.7,.32,1.8,0,1.0,1.18,bodyMat,root);nose.rotation.x=-.12;
+  const canopy=BABYLON.MeshBuilder.CreateSphere(id+" bubble canopy",{diameter:1,segments:16},scene);canopy.scaling.set(1.0,.57,1.48);canopy.position.set(0,1.43,-.35);canopy.material=glass;canopy.parent=root;
+  for(const x of [-1.18,1.18]){
+   const pod=BABYLON.MeshBuilder.CreateCylinder(id+" pulse turbine",{height:.82,diameter:.82,tessellation:18},scene);pod.rotation.z=Math.PI/2;pod.position.set(x,.86,-.35);pod.material=dark;pod.parent=root;
+   const glow=BABYLON.MeshBuilder.CreateTorus(id+" turbine ring",{diameter:.68,thickness:.1,tessellation:20},scene);glow.rotation.y=Math.PI/2;glow.position.set(x*1.03,.86,-.35);glow.material=accent;glow.parent=root;
+  }
+  box(id+" split rear wing",2.55,.14,.26,0,1.45,-1.85,metal,root);
+  box(id+" twin fins",.14,.55,.65,-.88,1.72,-1.58,bodyMat,root);box(id+" twin fins",.14,.55,.65,.88,1.72,-1.58,bodyMat,root);
+ }else if(id==="BASTION"){
+  box(id+" armored bonnet",2.55,.5,1.55,0,1.55,1.24,bodyMat,root);
+  box(id+" armored cabin",2.0,1.0,1.75,0,1.75,-.26,glass,root);
+  box(id+" roof armor",2.15,.24,1.82,0,2.38,-.3,metal,root);
+  box(id+" front ram plate",3.1,.42,.5,0,.92,2.12,metal,root);
+  for(const x of [-1.43,1.43]){box(id+" side armor slab",.3,.72,3.55,x,1.0,0,dark,root);box(id+" side beacon",.18,.18,.6,x*1.08,1.55,1.2,accent,root)}
+  box(id+" rear cage",2.8,.5,.5,0,1.65,-2.05,metal,root);
+ }else if(id==="FROST"){
+  box(id+" rally bonnet",2.12,.34,1.48,0,1.35,1.15,bodyMat,root);
+  const cabin=box(id+" rally cabin",1.9,1.0,2.05,0,1.75,-.3,glass,root);cabin.rotation.x=-.035;
+  box(id+" roof rack base",2.0,.16,1.55,0,2.35,-.3,metal,root);
+  for(const x of [-.78,.78]){box(id+" rally roof rail",.1,.3,1.7,x,2.55,-.3,bodyMat,root);box(id+" mud guard",.22,.72,1.4,x*1.4,.75,-.05,dark,root)}
+  const spare=BABYLON.MeshBuilder.CreateCylinder(id+" rear spare tyre",{height:.32,diameter:1.05,tessellation:20},scene);spare.rotation.x=Math.PI/2;spare.position.set(0,1.1,-2.12);spare.material=rubber;spare.parent=root;
+ }else if(id==="NOVA"){
+  const nose=box(id+" hypercar nose",1.72,.22,2.0,0,.99,1.15,bodyMat,root);nose.rotation.x=-.12;
+  const canopy=BABYLON.MeshBuilder.CreateSphere(id+" glass canopy",{diameter:1,segments:20},scene);canopy.scaling.set(.9,.48,1.55);canopy.position.set(0,1.35,-.18);canopy.material=glass;canopy.parent=root;
+  box(id+" rear engine deck",1.9,.35,1.0,0,1.22,-1.38,bodyMat,root);
+  for(const x of [-.92,.92]){box(id+" aero fin",.12,.52,1.45,x,1.36,-1.25,accent,root);box(id+" side blade",.18,.18,2.2,x*1.12,.55,.05,metal,root)}
+  box(id+" active rear wing",2.5,.12,.24,0,1.6,-1.95,metal,root);
+ }else if(id==="PHANTOM"){
+  const wedge=box(id+" stealth wedge",1.8,.3,2.15,0,1.0,1.0,bodyMat,root);wedge.rotation.x=-.1;
+  const canopy=box(id+" stealth cockpit",1.4,.48,1.55,0,1.34,-.24,glass,root);canopy.rotation.x=-.06;
+  box(id+" stealth roof",1.38,.08,1.05,0,1.61,-.3,dark,root);
+  for(const x of [-1,1]){const blade=box(id+" swept side blade",.1,.16,2.6,x*1.08,.72,-.1,accent,root);blade.rotation.y=x*.12;box(id+" dorsal fin",.12,.42,.85,x*.55,1.55,-1.55,metal,root)}
+  box(id+" stealth tail",2.2,.1,.18,0,1.48,-1.95,dark,root);
+ }else if(id==="RAPTOR"){
+  box(id+" buggy bonnet",1.8,.38,1.15,0,1.05,1.18,bodyMat,root);
+  box(id+" open floor pan",1.8,.22,1.7,0,.78,-.2,dark,root);
+  for(const x of [-.78,.78]){
+   box(id+" roll cage upright",.12,1.5,.12,x,1.65,-.55,metal,root);
+   box(id+" roll cage rear",.12,1.35,.12,x,1.6,-1.2,metal,root);
+   box(id+" roll cage roof",.14,.12,2.0,x*.92,2.35,-.8,metal,root);
+   box(id+" side exhaust",.2,.2,1.15,x*1.4,.82,-.1,accent,root);
+  }
+  box(id+" roll cage crossbar",1.65,.12,.12,0,2.24,-.8,metal,root);
+  box(id+" roof lights",1.4,.18,.2,0,2.47,-.55,accent,root);
+ }else if(id==="COMET"){
+  const hood=box(id+" drift bonnet",2.0,.3,1.8,0,1.05,1.15,bodyMat,root);hood.rotation.x=-.08;
+  const cabin=box(id+" drift canopy",1.7,.58,1.55,0,1.36,-.22,glass,root);cabin.rotation.x=-.08;
+  box(id+" roof",1.48,.1,.78,0,1.68,-.25,bodyMat,root);
+  for(const x of [-1.2,1.2]){box(id+" wide fender",.24,.42,1.55,x,.72,.25,dark,root);box(id+" side skirt",.2,.18,2.8,x,.48,0,accent,root)}
+  box(id+" drift wing",2.75,.16,.28,0,1.75,-1.85,metal,root);
+  for(const x of [-.85,.85])box(id+" wing support",.1,.45,.12,x,1.53,-1.75,dark,root);
+ }else if(id==="ECHO"){
+  const body=BABYLON.MeshBuilder.CreateSphere(id+" rounded EV shell",{diameter:1,segments:18},scene);body.scaling.set(1.12,.53,2.05);body.position.set(0,1.05,0);body.material=bodyMat;body.parent=root;
+  const pod=BABYLON.MeshBuilder.CreateSphere(id+" panoramic canopy",{diameter:1,segments:18},scene);pod.scaling.set(.87,.64,1.12);pod.position.set(0,1.48,-.15);pod.material=glass;pod.parent=root;
+  const sensor=BABYLON.MeshBuilder.CreateTorus(id+" sensor halo",{diameter:1.1,thickness:.08,tessellation:28},scene);sensor.position.set(0,1.58,1.38);sensor.rotation.x=Math.PI/2;sensor.material=accent;sensor.parent=root;
+  for(const x of [-.78,.78]){const antenna=box(id+" lidar fin",.08,.52,.08,x,1.7,-1.25,metal,root);antenna.rotation.z=x*.12}
+  box(id+" smooth rear light",1.75,.1,.08,0,1.28,-1.8,red,root);
+ }else if(id==="TITAN"){
+  box(id+" tank hull",2.8,1.08,3.95,0,1.15,0,bodyMat,root);
+  box(id+" front glacis",2.75,.72,1.05,0,1.65,1.65,metal,root);
+  box(id+" turret ring",1.75,.18,1.55,0,1.83,-.2,dark,root);
+  box(id+" turret",1.55,.82,1.75,0,2.25,-.2,bodyMat,root);
+  box(id+" cannon",.32,.32,2.1,0,2.35,.95,metal,root);
+  for(const x of [-1.42,1.42]){
+   box(id+" crawler track",.42,1.0,3.9,x,.83,0,dark,root);
+   for(let z=-1.35;z<=1.36;z+=.9){const roller=BABYLON.MeshBuilder.CreateCylinder(id+" track wheel",{height:.49,diameter:.68,tessellation:14},scene);roller.rotation.z=Math.PI/2;roller.position.set(x*1.08,.8,z);roller.material=metal;roller.parent=root}
+  }
+ }
  const wheels=[];
- for(const x of [-1.03*scale,1.03*scale])for(const z of [-1.24*scale,1.24*scale]){
-  const wheel=BABYLON.MeshBuilder.CreateCylinder(id+" tyre",{height:.34,diameter:1.0,tessellation:18},scene);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.material=rubber;wheel.parent=root;wheels.push(wheel);
-  const rim=BABYLON.MeshBuilder.CreateCylinder(id+" rim",{height:.355,diameter:.54,tessellation:16},scene);rim.rotation.z=Math.PI/2;rim.position.set(x*1.01,.48,z);rim.material=metal;rim.parent=root;
-  const hub=BABYLON.MeshBuilder.CreateCylinder(id+" hub",{height:.37,diameter:.18,tessellation:12},scene);hub.rotation.z=Math.PI/2;hub.position.set(x*1.015,.48,z);hub.material=dark;hub.parent=root;
+ for(const x of wheelX)for(const z of wheelSets){
+  const wheel=BABYLON.MeshBuilder.CreateCylinder(id+" tyre",{height:.38,diameter:wheelSize,tessellation:22},scene);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.5,z);wheel.material=rubber;wheel.parent=root;wheels.push(wheel);
+  const rim=BABYLON.MeshBuilder.CreateCylinder(id+" alloy rim",{height:.4,diameter:wheelSize*.56,tessellation:18},scene);rim.rotation.z=Math.PI/2;rim.position.set(x*1.01,.5,z);rim.material=metal;rim.parent=root;
+  const hub=BABYLON.MeshBuilder.CreateCylinder(id+" hub cap",{height:.42,diameter:wheelSize*.19,tessellation:12},scene);hub.rotation.z=Math.PI/2;hub.position.set(x*1.015,.5,z);hub.material=dark;hub.parent=root;
  }
- if(v.shape==="rally"||v.shape==="tank"){
-  for(const x of [-.78,.78]){box(id+" side armor",.18,.36,2.55,x,.92,-.1,metal,root);box(id+" roof rail",.12,.12,1.55,x*0.72,1.96,-.2,bodyMat,root)}
-  if(v.shape==="tank"){box(id+" top hatch",.95,.28,1.05,0,2.02,-.25,metal,root);for(const x of [-1.16,1.16])box(id+" track pod",.28,.6,2.9,x,.55,0,dark,root)}
+ for(const x of [-.74,.74]){
+  const front=BABYLON.MeshBuilder.CreateSphere(id+" headlamp",{diameter:id==="TITAN"?.3:.22,segments:10},scene);front.position.set(x,.98,bodyLength*.47);front.material=lamp;front.parent=root;
+  const tail=box(id+" tail lamp",.34,.16,.08,x,.95,-bodyLength*.48,red,root);
  }
- if(v.shape==="stealth"){box(id+" spoiler",1.85,.13,.2,0,1.5,-1.7,metal,root);box(id+" fin",.12,.34,.9,0,1.63,-1.6,bodyMat,root)}
- if(id==="RAPTOR"){for(const x of [-.7,.7])box(id+" roll bar",.11,.75,.12,x,2.05,-.45,metal,root);box(id+" roof rack",1.1,.08,.75,0,2.38,-.4,metal,root)}
- if(asPolice){const blue=material("police blue light","#2878ff","#145cff"),bar=box("lightbar",1.2,.12,.22,0,1.9,-.15,metal,root);const l1=box("police beacon left",.3,.16,.25,-.36,2.04,-.15,blue,root),l2=box("police beacon right",.3,.16,.25,.36,2.04,-.15,red,root);l1.metadata={blink:0};l2.metadata={blink:Math.PI}}
+ if(asPolice){
+  const blue=material("police blue light","#2878ff","#145cff"),bar=box("lightbar",1.2,.12,.22,0,2.04,-.15,metal,root);
+  const l1=box("police beacon left",.3,.16,.25,-.36,2.13,-.15,blue,root),l2=box("police beacon right",.3,.16,.25,.36,2.13,-.15,red,root);l1.metadata={blink:0};l2.metadata={blink:Math.PI};
+ }
  root.position.y=.12;root.metadata={id:id,wheels:wheels,isPolice:!!asPolice,bodyMat:bodyMat};addShadow(root);return root;
 }
 function setupScene(mode,menuOnly){
