@@ -13,16 +13,14 @@
 (async()=>{
  try{
   const names=[
-    "game09-01.txt",
-    "game09-02.txt",
-    "game09-03.txt",
-    "game09-04.txt",
-    "game09-05.txt",
-    "game09-06.txt",
-    "game09-07.txt"
+   "game09p01.txt","game09p02.txt","game09p03.txt","game09p04.txt",
+   "game09p05.txt","game09p06.txt","game09p07.txt","game09p08.txt",
+   "game09p09.txt","game09p10.txt","game09p11.txt","game09p11tail.txt",
+   "game09p12.txt","game09p13.txt","game09p14.txt","game09p15.txt",
+   "game09p16.txt"
   ];
   const parts=await Promise.all(names.map(async name=>{
-   const r=await fetch("./"+name+"?v=09",{cache:"no-store"});
+   const r=await fetch("./"+name+"?v=09b",{cache:"no-store"});
    if(!r.ok) throw new Error("Spieldatei "+name+" nicht erreichbar ("+r.status+")");
    return (await r.text()).trim();
   }));
