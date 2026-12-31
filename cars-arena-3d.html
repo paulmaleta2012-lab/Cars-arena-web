@@ -385,7 +385,7 @@ const VEHICLES=[
 ];
 const MODE_BY_ID=Object.fromEntries(MODE_LIST.map(m=>[m.id,m]));
 const CAR_BY_ID=Object.fromEntries(VEHICLES.map(v=>[v.id,v]));
-let saveData={credits:350,wins:0,unlockedModes:["DROP"],ownedCars:["BLITZ"],selectedCar:"BLITZ",upgrades:{turbo:0,grip:0,armor:0},tutorialDone:false,extras:true};
+let saveData={credits:350,wins:0,testWins:0,unlockedModes:["DROP"],ownedCars:["BLITZ"],selectedCar:"BLITZ",upgrades:{turbo:0,grip:0,armor:0},tutorialDone:false,extras:true};
 try{const old=JSON.parse(localStorage.getItem("carsArena3DProfile")||"null");if(old)saveData={...saveData,...old,upgrades:{...saveData.upgrades,...(old.upgrades||{})}}}catch(e){}
 function persist(){try{localStorage.setItem("carsArena3DProfile",JSON.stringify(saveData))}catch(e){toast("SPEICHER NICHT VERFÜGBAR")}}
 function currentCar(){return CAR_BY_ID[saveData.selectedCar]||VEHICLES[0]}
@@ -658,7 +658,7 @@ function updateModeDetails(){
 }
 function updateCareerUI(){
  $("credits").textContent="◈ "+saveData.credits+" CREDITS";$("shopCredits").textContent="◈ "+saveData.credits;
- $("creditsLarge").textContent=saveData.credits+" CR";$("winsLarge").textContent=saveData.wins;
+ $("creditsLarge").textContent=saveData.credits+" CR";$("winsLarge").textContent=DEV_UNLOCK_ALL?(saveData.testWins||0):saveData.wins;
 }
 function renderTutorialStep(){
  const steps=[
@@ -821,9 +821,11 @@ function playSfx(kind){
 function finishRun(won,reason){
  if(!gameActive)return;gameActive=false;stopEngineAudio();
  const previousWins=saveData.wins,baseReward=45,winBonus=won?95:0,reward=baseReward+winBonus;
- saveData.credits+=reward;if(won)saveData.wins++;
- saveData.unlockedModes=MODE_LIST.filter(m=>m.unlockAt<=saveData.wins).map(m=>m.id);
- const newlyUnlocked=won?MODE_LIST.find(m=>m.unlockAt>previousWins&&m.unlockAt<=saveData.wins):null;
+ saveData.credits+=reward;
+ if(DEV_UNLOCK_ALL){if(won)saveData.testWins=(saveData.testWins||0)+1}
+ else if(won)saveData.wins++;
+ if(!DEV_UNLOCK_ALL)saveData.unlockedModes=MODE_LIST.filter(m=>m.unlockAt<=saveData.wins).map(m=>m.id);
+ const newlyUnlocked=won&&!DEV_UNLOCK_ALL?MODE_LIST.find(m=>m.unlockAt>previousWins&&m.unlockAt<=saveData.wins):null;
  persist();
  $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";
  $("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name+(newlyUnlocked?" · NEU FREI: "+newlyUnlocked.name:"");
