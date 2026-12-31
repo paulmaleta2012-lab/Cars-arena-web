@@ -963,10 +963,15 @@ function setupScene(mode,menuOnly){
   if(mode==="DOZER")buildWorksite(neon,gold);
  }
  if(!menuOnly&&mode!=="TUTORIAL"){buildModeShowpieces(mode,neon,gold,stone,asphalt,laneMat);buildModeSecondPass(mode,neon,gold,stone,asphalt,laneMat)}
- const camTarget=new BABYLON.Vector3(0,1.25,0);
- camera=new BABYLON.ArcRotateCamera("showroom orbit camera",1.02,1.08,menuOnly?18:20,camTarget,scene);
- camera.lowerRadiusLimit=menuOnly?9:13;camera.upperRadiusLimit=menuOnly?24:29;camera.wheelPrecision=100;camera.fov=.88;camera.panningSensibility=0;
- camera.attachControl(engine.getRenderingCanvas(),false);camera.inputs.removeByType("ArcRotateCameraPointersInput");scene.activeCamera=camera;
+ if(menuOnly){
+  const camTarget=new BABYLON.Vector3(0,1.25,0);
+  camera=new BABYLON.ArcRotateCamera("showroom orbit camera",1.02,1.08,18,camTarget,scene);
+  camera.lowerRadiusLimit=9;camera.upperRadiusLimit=24;camera.wheelPrecision=100;camera.fov=.88;camera.panningSensibility=0;
+  camera.attachControl(engine.getRenderingCanvas(),false);camera.inputs.removeByType("ArcRotateCameraPointersInput");scene.activeCamera=camera;
+ }else{
+  // Gameplay owns its FollowCamera in startMode(); do not create a temporary menu camera here.
+  camera=null;scene.activeCamera=null;
+ }
  return {asphalt,neon,gold,stone};
 }
 function roadMatSafe(){return material("training road","#4d5b5c","#101a1b",.9)}
@@ -1588,7 +1593,21 @@ function frame(){
   else carPreview.rotation.y+=dt*.32;
   carPreview.getChildMeshes().forEach(m=>{if(m.name.includes("tyre"))m.rotation.x+=dt*.2});
  }
- if(scene){updateSkyClouds(dt);try{scene.render()}catch(e){console.error(e);$("engineError").style.display="grid";$("engineErrorText").textContent="3D-Renderfehler: "+e.message}}
+ if(scene){
+  // A scene must always have a live camera before Babylon renders it.
+  if(!scene.activeCamera){
+   if(gameActive&&player&&player.root){
+    camera=new BABYLON.FollowCamera("recovered gameplay camera",new BABYLON.Vector3(0,13,-28),scene);
+    camera.radius=28;camera.heightOffset=13.5;camera.rotationOffset=180;camera.cameraAcceleration=.055;camera.maxCameraSpeed=65;camera.lowerRadiusLimit=21;camera.upperRadiusLimit=39;
+    camera.lockedTarget=player.root;scene.activeCamera=camera;
+   }else{
+    camera=new BABYLON.ArcRotateCamera("recovered menu camera",1.02,1.08,18,new BABYLON.Vector3(0,1.25,0),scene);
+    camera.lowerRadiusLimit=9;camera.upperRadiusLimit=24;camera.fov=.88;scene.activeCamera=camera;
+   }
+   console.warn("Cars Arena recovered a missing active camera");
+  }
+  updateSkyClouds(dt);try{scene.render()}catch(e){console.error(e);$("engineError").style.display="grid";$("engineErrorText").textContent="3D-Renderfehler: "+e.message}
+ }
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){$("hudToast").style.opacity="0"}}
  requestAnimationFrame(frame);
 }
