@@ -17,20 +17,21 @@
 
 ## Controls
 
-**Touch:** drag on the left/main play area to steer; auto-acceleration is on. Use JUMP and ABILITY when available. Drift District also has a dedicated DRIFT/SLIDE toggle; switch it with a tap, then steer with one finger. No simultaneous two-finger gesture is required.
+**Touch:** drag on the left/main play area to steer; auto-acceleration is on. Use JUMP and ABILITY when available. Drift District also has a dedicated DRIFT/SLIDE toggle; it is only shown in that mode. Switch it with a tap, then steer with one finger. Jump is hidden where it has no use. No simultaneous two-finger gesture is required.
 
 **Keyboard:** A/D or arrow keys to steer, Space to jump in compatible modes, F to handbrake, Shift to activate the selected car ability. W/S controls movement in Bumper Arena.
 
 ## Included game content
 
 - 10 procedural 3D vehicle silhouettes: Raptor, Titan, Volt, Badger, Apex, Wraith, Mammoth, Phantom, Bruiser and Comet.
-- Garage with car-by-car stats, active ability and passive trait.
+- Garage with car-by-car stats, active ability and passive trait, set inside a 3D showroom with turntable, neon rings, display screens, columns and lighting.
 - Career/story introduction: Rise of the Underground.
 - Driving academy / training entry.
 - Ten selectable mode prototypes: Drop Arena, City Escape, Drift District, Dozer Run, Money Job, Checkpoint Rush, Convoy Guard, Stunt Lab, Bumper Arena and Relay Heist.
 - Per-mode handling and active-ability variants.
 - Two optional gameplay extras in Settings: Slipstream Surge and Clean Landing Bonus.
-- Synthesized sound effects, a generated ambient music loop, adaptive engine tone and a copyable startup/runtime diagnostic report.
+- Synthesized sound effects, generated ambient music, adaptive engine tone, animated police sirens, Dozer warning beacons/dust and a copyable startup/runtime diagnostic report.
+- A 30-scenario QA runner: 30 different car/mode/steering combinations checked by four named QA roles (up to 120 assertions).
 
 ## Important limitations (read before testing)
 
