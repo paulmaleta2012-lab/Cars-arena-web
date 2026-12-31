@@ -1598,6 +1598,7 @@ $("importSaveFile").addEventListener("change",e=>{const file=e.target.files&&e.t
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{showScreen("homeScreen");if(scene&&camera){camera.radius=24;camera.target=new BABYLON.Vector3(0,1,3)}updateHomeCar()}));
 $("backHome").onclick=()=>{gameActive=false;tutorialPracticeActive=false;$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");showScreen("homeScreen");carPreview=null;garageArrival=null;setupScene("SHOWROOM",true);updateHomeCar()};
 $("playAgain").onclick=()=>{const m=selectedMode;$("resultScreen").classList.remove("active");if(m==="TUTORIAL")startTutorialPractice();else{startMode(m);createObstacles()}};
+$("nextChallenge").onclick=()=>{const group=MODE_GROUPS.find(g=>g.modes.includes(selectedMode));if(!group)return;const idx=group.modes.indexOf(selectedMode);selectedMode=group.modes[(idx+1)%group.modes.length];$("resultScreen").classList.remove("active");beginPlay(selectedMode)};
 
 init();
 })();
