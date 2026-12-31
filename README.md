@@ -1,5 +1,10 @@
 # Cars Arena — Underground Edition
 
+> **Neue 3D-Alpha zum Testen:** [Cars Arena 3D Alpha](https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?build=3d-alpha) · [Kompletter Projektstand / ZIP](https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/main.zip) · [Übergabe](HANDOVER_3D_ALPHA.md) · [QA-Bericht](QA_REPORT_3D_ALPHA.md) · [Roadmap](ROADMAP_3D_ALPHA.md)
+>
+> Die Alpha ist eine separate Babylon.js/WebGL-3D-Seite. Die bisherige Underground Edition bleibt als Fallback erhalten. Die Lobby der Alpha ist noch kein echter Online-Mehrspieler.
+
+
 **Status:** überarbeiteter Spielstand auf Basis der ursprünglichen Cars-Arena-Version 1.6. Die verworfene Babylon-2.0-Neufassung ist nicht mehr die aktive Spielbasis.
 
 ## Spielen
