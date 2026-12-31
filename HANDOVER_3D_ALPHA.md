@@ -1,104 +1,125 @@
-# Cars Arena — 3D Alpha Handover
+# Cars Arena — 3D Alpha 0.2 · Projektübergabe
 
 **Stand:** 31. Dezember 2026  
-**Aktive Arbeitsbasis:** separate Babylon.js 3D-Alpha-Seite, zusätzlich zur erhaltenen Underground Edition  
+**Aktive Arbeitsbasis:** separate Babylon.js/WebGL-3D-Alpha  
 **Code:** `cars-arena-3d.html` auf `main`  
 **Preview:** https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?build=3d-alpha  
 **Repository:** https://github.com/paulmaleta2012-lab/Cars-arena-web  
-**Vollständiges Repository-Archiv:** https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/main.zip  
-**Bestehender Fallback:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=underground
+**Vollständiges Projektarchiv:** https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/main.zip  
+**Bisherige Underground Edition als Rückfallebene:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=underground
 
-## Was ist neu?
+## Was ist in 3D Alpha 0.2 neu?
 
-Die neue Seite ist eine getrennte Alpha und ersetzt die bisherige Startseite nicht. Sie lädt Babylon.js 9.40.0 und rendert Autos, Räder, Stadtgebäude, Arena, Tore, Hindernisse, Licht und Schatten als echte 3D-Meshes über WebGL. Es ist nicht mehr die alte Canvas-Perspektivprojektion.
+### Sichtbarkeit, Kamera und Lesbarkeit
+- Die Garage verwendet jetzt eine eigene Showroom-Szene statt der Hex-Arena als Hintergrund.
+- Im Garage-Dialog ist oben ein freier 3D-Sichtbereich reserviert. Das ausgewählte Fahrzeug rotiert auf einem beleuchteten Showroom-Sockel.
+- Die Fahrzeugvorschau wird so ausgerichtet, dass sie nicht hinter dem unteren Infopanel verschwindet.
+- Im Rennen folgt eine Babylon.js-FollowCamera dem Fahrzeug von schräg hinten und mit erhöhter Kameraposition.
+- Das Menü zeigt kurze Modus-Karten und genau eine ausführlichere Beschreibung des ausgewählten Modus.
+- Die Credits, Siege und der nächste Freischaltpunkt stehen direkt im Karrierebereich.
+- Der alte Hinweisbalken, der die Touch-Tasten verdeckte, ist aus dem Fahrbereich entfernt.
+- Die Renderauflösung wird für kleinere Displays anders skaliert.
+- Bodenflächen, die übereinander lagen, wurden getrennt, um Z-Fighting und Flackern zu verringern.
 
-Das HUD wurde neu aufgebaut:
-- Kennzahlen liegen in einer eigenen responsiven Vier-Spalten-Leiste.
-- Das Missionsziel steht in einer getrennten Zeile.
-- Touch-Steuerung ist unten verankert und berücksichtigt Safe Areas.
-- Menüs und Dialoge sind innerhalb ihrer eigenen Bereiche scrollbar.
-- Text wird bei schmalen Displays umbrochen oder abgeschnitten, statt andere Bedienelemente zu überdecken.
+### Zehn Minigames und Freischaltungen
+Alle zehn Modi sind in der Alpha auswählbar, werden aber erst über Siege freigeschaltet. Die Reihenfolge und der erforderliche Gesamtstand:
 
-## Zehn Minigames
+| Siege insgesamt | Freigeschalteter Modus |
+|---:|---|
+| 0 | Drop Arena |
+| 1 | City Escape |
+| 2 | Drift District |
+| 4 | Dozer Run |
+| 6 | Money Job |
+| 8 | Checkpoint Rush |
+| 10 | Convoy Guard |
+| 12 | Stunt Lab |
+| 15 | Bumper Arena |
+| 18 | Relay Heist |
 
-1. **Drop Arena** — Hexagon-Tiles warnen vor dem Einsturz; überlebe 40 Sekunden und bleib auf der Plattform.
-2. **City Escape** — entkomme einer zunehmend größeren Polizeiverfolgung, weiche Gegenverkehr aus und sammle Beinahe-Kollision-Boosts.
-3. **Drift District** — sammle Driftpunkte und triff Neon-Gates.
-4. **Dozer Run** — die Abrissmaschine schiebt von hinten nach; weiche Baustellenhindernissen aus und nutze Boosts.
-5. **Money Job** — sammle fünf Pakete und erreiche den Lieferbereich.
-6. **Checkpoint Rush** — triff acht Checkpoint-Tore innerhalb des Zeitlimits.
-7. **Convoy Guard** — bleib in der Nähe des Transporters und schütze ihn bis zur Ankunft.
-8. **Stunt Lab** — spring über Rampen und lande dreimal sauber.
-9. **Bumper Arena** — remple vier Rivalen aus der runden Arena.
-10. **Relay Heist** — sammle drei Datenkerne in der vorgegebenen Reihenfolge und erreiche den Exit.
+Damit wird nicht nach zehn Siegen bereits alles freigeschaltet. Die letzten Modi benötigen längere Fortschrittsstrecken.
 
-Alle zehn Modi sind in dieser Alpha anwählbar. Ihre Balance und das Spielgefühl sind noch nicht durch echte Spielrunden abgenommen.
+### Credits, Tutorial und Shop
+- Neues Profil: 350 Credits und Blitz als Startfahrzeug.
+- Jeder beendete Lauf: +45 Credits.
+- Siegbonus: zusätzliche +95 Credits.
+- Tutorialabschluss: einmalig +350 Credits.
+- Credits werden für Fahrzeuge und Upgrades ausgegeben.
+- Upgrades: Turbo-Kern, Grip-Kit und Panzerplatte, je bis Stufe 3.
+- Das Tutorial ist ein einmaliger globaler Einstieg. Es erscheint nicht vor jedem einzelnen Minigame.
+- Es erklärt Lenkung, Springen, Fahrzeug-Skills, Credits, Fahrzeugkäufe und Modusfreischaltungen.
+- Fortschritt wird in `localStorage` gespeichert und ist damit an diesen Browser/dieses Gerät gebunden.
 
-## Zehn Fahrzeuge
+### Fahrzeuge und Fähigkeiten
+Zehn Fahrzeuge: Blitz, Vortex, Bastion, Frost, Nova, Phantom, Raptor, Comet, Echo und Titan. Jede Karre besitzt eigene Tempo-/Grip-/Gewichtswerte, eine aktive Fähigkeit und einen passiven Vorteil. Die Garage erklärt die Fähigkeit. Das Rennen zeigt den Skill mit Cooldown am HUD.
 
-Blitz, Vortex, Bastion, Frost, Nova, Phantom, Raptor, Comet, Echo und Titan. Jedes besitzt Werte, eine aktive Fähigkeit und einen passiven Vorteil. In der Garage kann durch alle Modelle geblättert werden; gesperrte Fahrzeuge müssen mit Credits freigeschaltet werden.
+### Power-ups, Gegner und Fahrphysik
+- Power-ups: Schild, Boost, Reparatur, Lieferpakete und Relay-Kerne.
+- Die Sammel-Hitbox ist größer als das sichtbare Power-up (Radius 3,3 Welt-Einheiten, Magnet erweitert den Radius).
+- Stadtverkehr wird bei Kontakt zur Seite gedrückt, statt direkt an eine neue Position teleportiert zu werden.
+- Bumper-/Survival-Gegner erhalten einen Rückstoßimpuls. Rammfähigkeit und Schild verstärken den Stoß.
+- Der PULSE-Skill verwendet ebenfalls Impulsphysik statt eines abrupten Positionssprungs.
+- Fahrzeug-Bodenhöhe wird pro Arena gesetzt, damit Räder auf Straße, Hex-Kacheln und Bumper-Boden korrekt aufliegen.
 
-## Vorhandene Systeme
+### Sound
+- Prozedural erzeugtes Motorgeräusch.
+- Ereignis-Sounds für Start, Auswahl, Sprung, Power-up, Treffer, Fähigkeit, Gate, Drift, Sieg und Niederlage.
+- Der Audio-Schalter ist im Menü erreichbar. Browser-Audio beginnt nach der ersten Benutzerinteraktion.
+- Es sind noch keine professionell aufgenommenen Motor-/Umgebungs-Sounds oder vollständige Musiktracks integriert.
 
-- Touch-Steuerung: links/rechts halten, Hop, Fähigkeit, Pause; horizontales Ziehen ist ebenfalls möglich.
-- Drift-Schalter in Drift District.
-- Zehn aktive Fahrzeug-Skills mit Cooldowns.
-- Garage und Shop mit Credits.
-- Upgrades: Turbo-Kern, Grip-Kit und Panzerplatte, jeweils bis Stufe 3.
-- Geführtes Tutorial mit einmaliger Belohnung.
-- Lokale Speicherung über `localStorage`.
-- Web-Audio: prozeduraler Motor-Loop und kurze Ereignis-Sounds.
-- Lobby-Vorschau mit fünf Plätzen, die Bots auffüllen.
+## Vier neue Erweiterungen dieses Updates
 
-**Wichtig: Die Lobby ist derzeit nur eine lokale Vorschau. Es gibt keinen Multiplayer-Server und keine echten Online-Räume.** Das vorhandene 5-Auto-Fill-Prinzip ist nur in der Vorschau sichtbar.
-
-## Vier neue Add-ons dieses Updates
+Dies sind genau vier neue Add-ons dieser Runde, zusätzlich zu den vorherigen Add-ons:
 
 **Grafik**
-1. **Neon Underglow Chassis:** farblich passende leuchtende Unterbodenleisten für jedes Auto.
-2. **City Traffic Lights & Oncoming Traffic:** bewegliche 3D-Gegenverkehrsautos, Ampeln und Stadt-Signale.
+1. **Drifting Cloudscape:** mehrere langsam wandernde 3D-Wolkencluster im Himmel.
+2. **Warm Showroom & City Lighting:** beleuchteter Fahrzeug-Drehsockel mit warmem Spot-/Rosé-Fill-Licht sowie abwechslungsreichere Fassaden- und Fensterfarben.
 
 **Gameplay**
-1. **Near-Miss Turbo Chain:** knappes Vorbeifahren am Gegenverkehr gibt einen kleinen Boost und Punkte.
-2. **Ordered Relay Cores:** die drei Datenkerne müssen in der Reihenfolge 1 → 2 → 3 eingesammelt werden.
+1. **Momentum Bump Physics:** Kollisionen erzeugen Rückstoßimpulse, die Fahrzeuggewicht und RAM-/Schildzustand berücksichtigen. Gegner werden nicht mehr mit abrupten Positionssprüngen weggesetzt.
+2. **18-Win Career Ladder:** gestaffelte Freischaltungen für die zehn Modi plus klare Teilnahme- und Sieg-Credits.
 
-## Vier Review-Rollen und Prüfergebnis
+## Technische Basis
+- Single-file HTML-Seite mit JavaScript.
+- Babylon.js 9.40.0 über CDN.
+- Echter WebGL-3D-Renderer mit prozeduralen Meshes, Materials, Lichtern, Schatten, Fog und FollowCamera.
+- Touch-Steuerung: links/rechts halten, Hop, Fähigkeit, Pause; horizontales Ziehen ist ebenfalls möglich.
+- Lokale Speicherung via `localStorage`.
 
-Die Rollen sind getrennte, nachvollziehbare Prüfbereiche im Code, **keine vier autonomen KI-Agenten**.
+## Prüfergebnis dieser Runde
+Vier getrennte Prüfrollen wurden als strukturierte technische Reviews eingesetzt:
+- Code Architect: 5/5
+- Graphics Reviewer: 6/6
+- Gameplay Designer: 7/7
+- Bug Hunter: 7/7
+- **Gesamt: 25/25 statische Prüfungen bestanden.**
 
-| Rolle | Prüfbereich | Ergebnis |
-|---|---|---:|
-| Code Architect | zehn Modi, zehn Autos, Speicherung, Eingaben | 4/4 |
-| Graphics Reviewer | Babylon/WebGL, Meshes, Licht/Schatten/Nebel, Stadt, Underglow | 5/5 |
-| Gameplay Designer | Modusziele, Fahrzeug-Skills, Near-Miss, Relay-Reihenfolge, Konvoi-Tempo | 5/5 |
-| Bug Hunter | JavaScript-Syntax, eindeutige IDs, Szenenaufbau, Moduszustand, Traffic-Update | 5/5 |
-| **Gesamt** | **statische Strukturprüfungen** | **19/19** |
+Die Prüfungen umfassen JavaScript-Syntax, eindeutige HTML-IDs, vorhandene DOM-Referenzen, zehn Modi, zehn Fahrzeuge, Freischaltleiter, WebGL-/Mesh-Struktur, FollowCamera, Showroom, Wolken-/Lichtsystem, Power-up-Hitbox, Impulsphysik und Credits-System.
 
-Diese Prüfungen belegen nicht, dass die Modi Spaß machen oder dass das Spiel auf jedem Handy ruckelfrei läuft.
+**Wichtig:** Das sind strukturierte Code-Reviews, keine vier autonomen KI-Agenten. Die statischen Prüfungen sind kein Ersatz für echtes Spielen.
 
 ## Offene Probleme und Grenzen
-
-1. **Echter Gerätetest fehlt:** noch kein bestätigter vollständiger Test auf dem Samsung-Handy. Touch-Gefühl, reale Bildrate, Wärmeentwicklung und Audio müssen dort geprüft werden.
-2. **Grafik ist prozedural:** Das ist echtes 3D, aber noch keine Produktion mit handmodellierten GLB-Fahrzeugen, hochwertigen Texturen, Rigging und ausgearbeiteten Animationen.
-3. **Gameplay-Balance:** Die zehn Modi haben eigene Ziele und Grundschleifen, brauchen aber mehrere echte Testrunden und Feintuning.
-4. **Fahrzeug-Balance:** Die zehn Skills funktionieren als Grundsystem, brauchen aber eine präzise Fahrzeug-gegen-Modus-Balance.
-5. **Online:** echte Räume, Synchronisation und Bot-Fill brauchen einen separaten Backend-Server.
-6. **Audio:** Der Motor ist prozedural erzeugt; professionelle Motor-, Reifen-, Aufprall- und Umgebungsaufnahmen fehlen.
-7. **Speicherung:** Fortschritt liegt nur in diesem Browser auf diesem Gerät und ist kein Cloud-Speicher.
+1. Kein bestätigter vollständiger Gerätetest auf dem Samsung-Handy nach dieser Änderung. FPS, Temperatur, Touchgefühl und Audio müssen dort getestet werden.
+2. Die Fahrzeug- und Umgebungsmodelle sind echte 3D-Mesh-Prototypen, aber noch keine hochwertigen handmodellierten GLB-/PBR-Produktionsassets.
+3. Das Spielgefühl und die Schwierigkeit aller zehn Modi müssen in echten Spielrunden gebalanced werden.
+4. Die PolizeikI und die weiteren Bots brauchen noch mehr Taktiken, Formationen und lesbare Verhaltensweisen.
+5. Die Lobby ist nur eine lokale Vorschau mit fünf Plätzen. Es gibt keinen Multiplayer-Server und keine echten Online-Räume.
+6. Audio ist prozedural. Professionelle Aufnahmen und ein vollständiger Soundtrack fehlen.
+7. Keine Messung realer FPS oder GPU-/Temperaturwerte auf dem Zielgerät.
 
 ## Nächste Schritte
-
-1. Auf dem Handy alle zehn Modi einzeln spielen und die Steuerung prüfen.
-2. Für jeden Modus Ziel, Fehlerbedingungen, Schwierigkeit und Belohnung nach echten Läufen abstimmen.
-3. Fahrzeugwerte und Fähigkeiten pro Modus in einer Balance-Matrix testen.
-4. Reifen-/Fahrwerksanimationen, Driftspuren, Partikel, Sprung-/Landeeffekte und detailliertere Modelle ergänzen.
-5. Babylon-Rendering auf dem Zielgerät profilieren und die Qualität dynamisch anpassen.
-6. Erst danach echten Online-Multiplayer mit maximal fünf Fahrzeugen und Bot-Fill entwickeln.
+1. Auf dem Handy die Garage, Menü und Kamera prüfen.
+2. Alle zehn Modi einzeln testen; zunächst City Escape, Bumper Arena, Drop Arena und Dozer Run.
+3. Touch-Lenkung, Sprung, Skills, Treffer, Power-ups und die neuen Sammel-Hitboxen prüfen.
+4. Fahrzeuge gegen alle Modi balancen.
+5. Reifen-/Fahrwerksanimationen, Driftspuren, Rauch, Staub, Funken und Landepartikel ergänzen.
+6. Hochwertige 3D-Fahrzeug- und Umgebungsassets sowie echte Audioaufnahmen ergänzen.
+7. Babylon-Rendering auf dem Zielgerät profilieren.
+8. Erst danach echten Online-Multiplayer mit maximal fünf Fahrzeugen und Bot-Fill über einen separaten Server planen.
 
 ## Entwicklungsregeln
-
-- Bestehende Underground Edition als Rückfallebene bewahren.
-- Jede Änderung am 3D-Build in dieser Handover-Datei, dem QA-Bericht und der Roadmap dokumentieren.
-- Bei jedem Update genau zwei neue Grafik- und zwei neue Gameplay-Add-ons ergänzen und separat benennen.
-- Keine noch nicht gebauten Funktionen als fertig darstellen.
-- Preview-Link, vollständigen Quellcode und dieses Übergabedokument bei jedem Update sichern.
+- Die bisherige Underground Edition als Rückfallebene erhalten.
+- Bei jedem Update den vollständigen Code, Browserlink, Projektarchiv, Übergabe, QA-Bericht und Roadmap aktualisieren.
+- Genau zwei neue Grafik- und zwei neue Gameplay-Add-ons pro Update ergänzen und separat nennen.
+- Keine noch nicht implementierten Funktionen als fertig darstellen.
+- Echte Online-Räume nur dann als vorhanden bezeichnen, wenn ein Backend-Server und Synchronisierung integriert sind.
