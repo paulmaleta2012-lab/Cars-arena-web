@@ -1231,6 +1231,7 @@ function openShop(){renderShop();showScreen("shopScreen")}
 function runAudits(){
  const checks=[],add=(role,label,ok,info)=>checks.push({role,label,ok:!!ok,info:info||""});
  const source=[...document.querySelectorAll("script")].map(s=>s.textContent||"").join("\n");
+ const styles=[...document.querySelectorAll("style")].map(s=>s.textContent||"").join("\n");
  add("CODE ARCHITECT","10 Minigames",MODE_LIST.length===10,"10 Modusprofile");
  add("CODE ARCHITECT","10 Fahrzeuge",VEHICLES.length===10,"10 Fahrzeugprofile");
  add("CODE ARCHITECT","Entwicklermodus offen",DEV_UNLOCK_ALL===true,"Alle Minigames frei testbar");
@@ -1238,7 +1239,7 @@ function runAudits(){
  add("CODE ARCHITECT","Credits und Siegbonus",source.includes("baseReward=45,winBonus=won?95:0"),"45 Teilnahme + 95 Siegbonus");
  add("GRAPHICS REVIEWER","Babylon.js / WebGL",!!engine&&engine.webGLVersion>=1,"WebGL-Level: "+(engine?engine.webGLVersion:"nicht gestartet"));
  add("GRAPHICS REVIEWER","Erhöhte FollowCamera",source.includes("new BABYLON.FollowCamera")&&source.includes("heightOffset=8.6"),"Schräg erhöhte Heckansicht");
- add("GRAPHICS REVIEWER","Garage-Einfahrt",source.includes("garageArrival={mesh:carPreview")&&source.includes("garageRollIn"),"Sanfte Einfahranimation");
+ add("GRAPHICS REVIEWER","Garage-Einfahrt",source.includes("garageArrival={mesh:carPreview")&&styles.includes("garageRollIn"),"Sanfte Einfahranimation");
  add("GRAPHICS REVIEWER","City-Licht und Billboards",source.includes("buildCitySearchLights()")&&source.includes("cityBillboards"),"Suchscheinwerfer + animierte Dachwerbung");
  add("GRAPHICS REVIEWER","Wolken und Glow",source.includes("function addSkyClouds")&&source.includes("GlowLayer"),"Bewegte Wolken + Bloom");
  add("GAMEPLAY DESIGNER","7 Tutorial-Gespräche",source.includes("RUDI · DEINE KARRIERE")&&source.includes("RUDI · POWER-UPS"),"Rudi erklärt Steuerung, Skills, Credits und Karriere");
