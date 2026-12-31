@@ -827,30 +827,65 @@ function updateCareerUI(){
 }
 function renderTutorialStep(){
  const steps=[
-  {speaker:"RUDI SAGT · 1/3",text:"Hey! Ich bin Rudi, dein Renn-Coach. Halt LINKS oder RECHTS gedrückt, um zu lenken. Mit HOP springst du über Rampen und Gefahren. Dein Auto fährt automatisch vorwärts!"},
-  {speaker:"RUDI SAGT · 2/3",text:"Für jeden beendeten Lauf bekommst du 45 Credits. Für einen Sieg gibt's 95 Credits extra. Das Tutorial schenkt dir einmalig 350 Credits. Damit kaufst du Autos und Upgrades im Shop."},
-  {speaker:"RUDI SAGT · 3/3",text:"Jedes Auto hat einen eigenen SKILL-Button mit Cooldown. Im fertigen Spiel schaltest du neue Modi mit Siegen frei. Im Entwickler-Build sind alle zehn Modi offen, damit du sie direkt testen kannst. Viel Spaß!"}
+  {speaker:"RUDI · WILLKOMMEN",text:"Hey, Rennfahrer! Ich bin Rudi. Willkommen in Cars Arena! Wir machen keine langweilige Theorie. Ich zeige dir alles und danach testen wir es auf einer eigenen Trainingsplattform."},
+  {speaker:"RUDI · LENKEN",text:"Dein Auto gibt automatisch Gas. Du brauchst keinen Gas-Knopf. Zieh einfach mit dem Finger über die Spielfläche nach links oder rechts. Je weiter du ziehst, desto stärker lenkt dein Wagen."},
+  {speaker:"RUDI · SPRINGEN",text:"Tippe auf HOP, um zu springen. Nutze den Sprung für Rampen, Hindernisse und um Polizeiautos auszuweichen. Ein gutes Timing ist wichtiger als wildes Tippen."},
+  {speaker:"RUDI · FAHRZEUG-SKILL",text:"Der SKILL-Knopf ist die Spezialfähigkeit deines Autos. Blitz hat Nitro, Vortex einen Impuls und Phantom kann Verfolger täuschen. Nach dem Einsatz lädt sich der Skill wieder auf."},
+  {speaker:"RUDI · POWER-UPS",text:"Fahr durch die leuchtenden Symbole: Schild schützt dich, Boost macht dich schneller und Reparatur hilft nach Treffern. Du musst das Symbol nicht pixelgenau treffen. Die Sammelzone ist etwas größer."},
+  {speaker:"RUDI · CREDITS",text:"Für jeden beendeten Lauf gibt es 45 Credits. Für einen Sieg kommen 95 Credits dazu. Nach deiner ersten bestandenen Trainingsfahrt schenke ich dir 350 Start-Credits. Im Karriere-Menü kaufst du damit Autos und Upgrades."},
+  {speaker:"RUDI · DEINE KARRIERE",text:"Im fertigen Spiel schaltest du neue Minigames durch Siege frei. Spätere Modi brauchen mehrere Siege. Jetzt bist du im Entwickler-Modus: Alle zehn Spiele sind offen. Zum Schluss machen wir eine 30-Sekunden-Testfahrt mit kleinen Aufgaben!"}
  ];
- const step=steps[tutorialStep]||steps[0];
+ const step=steps[tutorialStep]||steps[0],count=steps.length;
  $("tutorialSpeaker").textContent=step.speaker;$("tutorialText").textContent="";$("tutorialText").classList.remove("typing");
- [0,1,2].forEach(i=>$("tutDot"+i).classList.toggle("active",i===tutorialStep));
- $("tutorialNext").textContent=tutorialStep===2?"ZUM SPIELMODUS ✓":"WEITER ›";
+ $("tutorialProgress").innerHTML="";
+ for(let i=0;i<count;i++){const dot=document.createElement("span");dot.className="tutorial-dot"+(i===tutorialStep?" active":"");$("tutorialProgress").appendChild(dot)}
+ $("tutorialNext").textContent=tutorialStep===count-1?"ZUR TESTFAHRT 🚦":"WEITER ›";
  const value=step.text;let n=0;if(tutorialTimer)clearInterval(tutorialTimer);
  $("tutorialText").classList.add("typing");
- tutorialTimer=setInterval(()=>{n=Math.min(value.length,n+2);$("tutorialText").textContent=value.slice(0,n);if(n>=value.length){clearInterval(tutorialTimer);tutorialTimer=null}},22);
+ tutorialTimer=setInterval(()=>{n=Math.min(value.length,n+2);$("tutorialText").textContent=value.slice(0,n);if(n>=value.length){clearInterval(tutorialTimer);tutorialTimer=null}},19);
 }
 function showTutorial(){tutorialStep=0;showScreen("tutorialScreen");renderTutorialStep()}
-function finishTutorialFlow(grantBonus){
+function startTutorialPractice(){
  if(tutorialTimer){clearInterval(tutorialTimer);tutorialTimer=null}
- if(!saveData.tutorialDone){
-  saveData.tutorialDone=true;
-  if(grantBonus){saveData.credits+=350;toast("RUDI: +350 START-CREDITS!")}
-  persist();
- }
- updateCareerUI();renderShop();showScreen("modeScreen");setModeSelection();
+ tutorialPractice={left:false,right:false,hop:false,skill:false,coins:0,seconds:30,passed:false,completed:false};
+ startMode("TUTORIAL");tutorialPracticeActive=true;$("tutorialPracticeHud").classList.add("active");updatePracticeHUD();
+ toast("RUDI: 30 SEKUNDEN. ZEIG MIR, WAS DU KANNST!");
 }
-function advanceTutorial(){if(tutorialStep<2){tutorialStep++;renderTutorialStep();return}finishTutorialFlow(true)}
-function skipTutorial(){finishTutorialFlow(false)}
+function finishTutorialPractice(passed){
+ if(!tutorialPracticeActive&&!gameActive)return;
+ gameActive=false;tutorialPracticeActive=false;stopEngineAudio();
+ $("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");
+ const first=!saveData.tutorialDone;
+ if(passed){
+  saveData.tutorialDone=true;if(first)saveData.credits+=350;persist();updateCareerUI();
+  $("resultTitle").textContent="RUDI: TRAININGSFAHRT BESTANDEN!";
+  $("resultText").textContent="Lenken, Springen, Skill und Sammeln sitzen. Du bist bereit für die zehn Minigames.";
+  $("resultReward").textContent=first?"+350 START-CREDITS":"TRAINING ABGESCHLOSSEN";playSfx("win");
+ }else{
+  $("resultTitle").textContent="RUDI: NOCH EINE RUNDE!";
+  $("resultText").textContent="Ein paar Aufgaben fehlen noch. Kein Stress: Du kannst die Testfahrt direkt wiederholen.";
+  $("resultReward").textContent=(tutorialPractice?tutorialPractice.coins:0)+"/3 TRAININGS-COINS";playSfx("fail");
+ }
+ $("resultScreen").classList.add("active");
+}
+function updatePracticeHUD(){
+ if(!tutorialPractice)return;
+ const t=tutorialPractice,done=(t.left&&t.right?1:0)+(t.hop?1:0)+(t.skill?1:0)+(t.coins>=3?1:0);
+ $("practiceClock").textContent=Math.max(0,Math.ceil(t.seconds));$("practiceTaskLabel").textContent="AUFGABE "+Math.min(4,done+1)+"/4";
+ $("practiceTaskOne").classList.toggle("done",t.left&&t.right);$("practiceTaskOne").textContent=t.left&&t.right?"✓ LENKEN":"← WISCHEN";
+ $("practiceTaskTwo").classList.toggle("done",t.hop);$("practiceTaskTwo").textContent=t.hop?"✓ HOP":"HOP";
+ $("practiceTaskThree").classList.toggle("done",t.skill);$("practiceTaskThree").textContent=t.skill?"✓ SKILL":"SKILL";
+ $("practiceTaskFour").classList.toggle("done",t.coins>=3);$("practiceTaskFour").textContent=t.coins+"/3 COINS";
+ const prompt=!t.left||!t.right?"Zieh über die Spielfläche erst nach links, dann nach rechts.":!t.hop?"Sehr gut! Tippe jetzt auf HOP und mach einen Sprung.":!t.skill?"Jetzt deinen SKILL antippen. Jede Karre hat eine andere Spezialfähigkeit.":t.coins<3?"Sammle die drei goldenen Trainings-Coins auf der Strecke.":"Stark! Alle Aufgaben geschafft. Bleib bis zum Ende der 30 Sekunden in Bewegung!";
+ $("practicePrompt").textContent=prompt;
+}
+function markTutorialSteer(direction){
+ if(!tutorialPracticeActive||!tutorialPractice)return;
+ if(direction<0)tutorialPractice.left=true;else tutorialPractice.right=true;updatePracticeHUD();
+}
+function finishTutorialFlow(grantBonus){startTutorialPractice()}
+function advanceTutorial(){if(tutorialStep<6){tutorialStep++;renderTutorialStep();return}startTutorialPractice()}
+function skipTutorial(){startTutorialPractice()}
 function setModeSelection(){
  const host=$("modeGrid");host.innerHTML="";
  if(!MODE_BY_ID[selectedMode])selectedMode="DROP";
