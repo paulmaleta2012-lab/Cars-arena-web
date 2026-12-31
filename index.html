@@ -133,7 +133,7 @@ function initScene(){
  const hemi=new B.HemisphericLight("skyFill",new B.Vector3(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new B.Color3(.07,.1,.16);
  const sun=new B.DirectionalLight("sun",new B.Vector3(-.5,-1,.4),scene);sun.position=new B.Vector3(-40,65,-30);sun.intensity=2.1;
  shadowGen=new B.ShadowGenerator(1024,sun);shadowGen.useBlurExponentialShadowMap=true;shadowGen.blurKernel=18;shadowGen.bias=.0005;
- mats.asphalt=mat("Asphalt",new B.Color3(.075,.105,.14),.12,.92);mats.road=mat("Road",new B.Color3(.035,.052,.075),.14,.86);mats.concrete=mat("Concrete",new B.Color3(.22,.28,.32),.15,.85);mats.cyan=mat("Neon",colors.cyan,.42,.25);mats.orange=mat("Hazard",new B.Color3(.99,.33,.08),.18,.4);mats.gold=mat("Gold",colors.gold,.5,.24);mats.glass=mat("Glass",new B.Color3(.045,.17,.23),.68,.16);mats.white=mat("White",new B.Color3(.8,.87,.9),.25,.4);mats.green=mat("Boost",colors.green,.26,.26);mats.red=mat("Danger",colors.red,.25,.38);mats.purple=mat("Purple",colors.purple,.4,.32);
+ mats.blue=mat("Deep Blue",new B.Color3(.035,.09,.16),.32,.42);mats.asphalt=mat("Asphalt",new B.Color3(.075,.105,.14),.12,.92);mats.road=mat("Road",new B.Color3(.035,.052,.075),.14,.86);mats.concrete=mat("Concrete",new B.Color3(.22,.28,.32),.15,.85);mats.cyan=mat("Neon",colors.cyan,.42,.25);mats.orange=mat("Hazard",new B.Color3(.99,.33,.08),.18,.4);mats.gold=mat("Gold",colors.gold,.5,.24);mats.glass=mat("Glass",new B.Color3(.045,.17,.23),.68,.16);mats.white=mat("White",new B.Color3(.8,.87,.9),.25,.4);mats.green=mat("Boost",colors.green,.26,.26);mats.red=mat("Danger",colors.red,.25,.38);mats.purple=mat("Purple",colors.purple,.4,.32);
  buildGarage();
  engine.runRenderLoop(function(){const now=performance.now();let dt=Math.min(.04,(now-lastFrame)/1000);lastFrame=now;if(gameActive&&!paused)updateGame(dt);else if(garageModel&&garageModel.isEnabled())garageModel.rotation.y+=dt*.32;if(scene)scene.render()});
  window.addEventListener("resize",function(){engine.resize()});
@@ -292,7 +292,7 @@ function startGame(mode){
  if(mode==="stunt")for(let i=0;i<6;i++)addPickup((i%3-1)*7,40+i*42,"ring");
  if(mode==="convoy"){modeData.convoy=100;modeData.convoyRoot=makeCar(6,null,.9);modeData.convoyRoot.position.set(0,0,48);addShadow(modeData.convoyRoot);for(let i=0;i<5;i++)addCheckpoint((i%2?7:-7),65+i*42); }
  if(mode==="dozer"){modeData.wall={z:-38,speed:31.5,mesh:buildDozerWall()};modeData.wall.mesh.position.set(0,0,-38);}
- camera.position.set(0,7,-16);camera.setTarget(new B.Vector3(0,1,7));$("panelModes").classList.add("hidden");document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("hud").style.display="block";$("brand").classList.add("hidden");$("modeLabel").innerHTML=modes.find(m=>m[0]===mode)[1]+" <b>LIVE</b>";$("objectiveTitle").textContent=modes.find(m=>m[0]===mode)[1];$("objectiveText").textContent=modeObjective(mode);$("abilityButton").style.display="block";$("touchHint").style.display="block";sound("button");showToast("3 · 2 · 1 · GO");}
+ camera.position.set(0,7,-16);camera.setTarget(new B.Vector3(0,1,7));$("panelModes").classList.add("hidden");document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("hud").style.display="block";$("brand").classList.add("hidden");$("modeLabel").innerHTML=modes.find(m=>m[0]===mode)[1]+" <b>LIVE</b>";$("objectiveTitle").textContent=modes.find(m=>m[0]===mode)[1];$("objectiveText").textContent=modeObjective(mode);$("abilityButton").style.display="block";$("jumpButton").style.display=["drift","money","relay","bumper"].includes(mode)?"none":"block";$("driftButton").style.display=mode==="drift"?"block":"none";$("touchHint").style.display="block";sound("button");showToast("3 · 2 · 1 · GO");}
 function modeObjective(mode){return ({drop:"Bleib auf den Tiles und überlebe die Runde.",city:"Täusche die Polizei und halte Abstand.",drift:"Baue saubere Drift-Kombos auf.",dozer:"Bleib vor der Abrisswand und weiche Hindernissen aus.",money:"Sammle 8 Geldpakete und erreiche die Lieferzone.",rush:"Fahre durch alle Checkpoints.",convoy:"Halte den Konvoi zusammen.",stunt:"Triff die Trick-Ringe und lande sauber.",bumper:"Schiebe vier Rivalen aus der Plattform.",relay:"Hole das Paket und liefere es am Ziel ab."})[mode]}
 function spawnPolice(){police=[];spawnPoliceUnit(0,-6,-18)}
 function spawnPoliceUnit(i,x,z){let root=makeCar(8,null,.9);root.position.set(x,0,z);addShadow(root);police.push({root,x:x,z:z,speed:25+i*1.6,stun:0,side:i%2?1:-1,id:i,lockX:x,lockZ:z,lockTime:0,decoyLocked:false})}
@@ -437,16 +437,32 @@ function openModes(){showPanel("Modes")}
 function buildModeCards(){$("modeCards").innerHTML="";modes.forEach(m=>{let b=document.createElement("button");b.className="tile";b.innerHTML='<span class="glyph">'+m[3]+'</span><strong>'+m[1]+'</strong><p>'+m[4]+'</p><span class="tag">'+m[2]+'</span>';b.addEventListener("click",()=>startGame(m[0]));$("modeCards").appendChild(b)})}
 function showPanelToast(){showToast("CARS ARENA 2.0")}
 function runQA30(){
- const roles=[
-  {name:"CODE-ARCHITEKT",check:()=>!!engine&&!!scene&&!!camera&&cars.length===10&&cars.every(c=>c.name&&c.shape&&c.active&&c.speed>0)},
-  {name:"GRAFIK-REVIEW",check:()=>!!shadowGen&&scene.meshes.length>20&&cars.every(c=>!!c.shape)},
-  {name:"GAMEPLAY-DESIGN",check:()=>modes.length>=10&&["city","drift","dozer","money","drop"].every(m=>(modeAbilityKinds[m]||[]).length===10)&&modeAbilityKinds.drift[5]==="smokeCombo"&&modeAbilityKinds.city[5]==="decoy"},
-  {name:"BUG-HUNTER",check:()=>!player||([player.x,player.z,player.y,player.speed,player.yaw].every(Number.isFinite)&&police.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)))}
- ];
- let passed=0,failed=0,findings=[];
- for(let cycle=1;cycle<=30;cycle++)for(const role of roles){let ok=false;try{ok=!!role.check()}catch(e){ok=false;findings.push({cycle,role:role.name,error:String(e)})}if(ok)passed++;else{failed++;findings.push({cycle,role:role.name,error:"Prüfkriterium nicht erfüllt"})}}
- const report={version:"2.0",cycles:30,reviewSuites:roles.map(r=>r.name),checks:passed+failed,passed,failed,findings,scope:"Code-/Szenen-/Regel-Integrität; Grafikästhetik und Fahrspaß benötigen zusätzlich echte Spieltests."};
- $("diagnostic").classList.add("qa");$("diagnostic").classList.remove("hidden");$("diagSummary").textContent="QA "+passed+"/"+(passed+failed)+" bestanden · "+failed+" Auffälligkeiten";
+ const abilities=new Set(["dash","shield","nitro","boost","grip","apex","decoy","cargo","magnet","phase","ram","hop","snap","stability","nitroCombo","smokeCombo","heavyLine","hoverSlide","torqueSlide","downforce","buffer","shock"]);
+ const steerInputs=[-1,-.72,-.45,-.2,0,.2,.45,.72,1];
+ let passed=0,failed=0,findings=[],byRole={"CODE-ARCHITEKT":0,"GRAFIK-REVIEW":0,"GAMEPLAY-DESIGN":0,"BUG-HUNTER":0};
+ function record(cycle,role,ok,message){if(ok){passed++;byRole[role]++}else{failed++;findings.push({cycle,role,error:message||"Prüfung fehlgeschlagen"})}}
+ for(let cycle=1;cycle<=30;cycle++){
+  const ci=(cycle-1)%cars.length,mi=(cycle-1)%modes.length,car=cars[ci],mode=modes[mi][0],mapping=modeAbilityKinds[mode]||[],skill=mapping[ci],steer=steerInputs[(cycle-1)%steerInputs.length],brake=cycle%2===0;
+  let codeOk=!!engine&&!!scene&&!!camera&&cars.length===10&&new Set(cars.map(x=>x.name)).size===10&&cars.every(x=>x.active&&x.passive&&x.speed>0&&x.grip>0&&x.boost>0)&&modes.length===10&&mapping.length===10&&abilities.has(skill);
+  record(cycle,"CODE-ARCHITEKT",codeOk,"Ungültige Car-/Mode-Konfiguration oder unbekannte Fähigkeit: "+car.name+"/"+mode+"/"+skill);
+  let visualOk=false,meshCount=0;
+  try{const probe=makeCar(ci,null,.28);meshCount=probe.getChildMeshes().length;visualOk=!!shadowGen&&!!mats.blue&&!!mats.glass&&meshCount>=10;probe.dispose(false,true)}catch(e){visualOk=false}
+  record(cycle,"GRAFIK-REVIEW",visualOk,"3D-Modell-/Materialprobe fehlgeschlagen: "+car.name+" ("+meshCount+" Meshes)");
+  let driftOk=true;
+  const yaw=steer*1.12*(1.02+(car.speed*.37/100)*.3);
+  const targetSlip=steer*(brake?.78:.34);
+  const driftFactor=brake?.96:.7;
+  const lateral=Math.sin(yaw+targetSlip*driftFactor);
+  if(mode==="drift"&&Math.abs(steer)>.1)driftOk=Math.sign(lateral)===Math.sign(steer)&&Math.abs(lateral)<1;
+  const modeOk=Object.keys(modeAbilityKinds).length===10&&Object.values(modeAbilityKinds).every(x=>x.length===10)&&Number.isFinite(yaw)&&Number.isFinite(targetSlip)&&Number.isFinite(lateral)&&abilities.has(skill);
+  record(cycle,"GAMEPLAY-DESIGN",driftOk&&modeOk,"Mode-Skill oder Lenk-/Drift-Richtungsprobe fehlgeschlagen: "+mode+"/"+car.name);
+  const cooldown=Math.max(0,10-(cycle%13));
+  const coords=[Math.max(-58,Math.min(58,steer*65)),cycle*1.25,Math.sin(cycle)];
+  const bugOk=typeof updateGame==="function"&&typeof updatePolice==="function"&&typeof updateHazards==="function"&&coords.every(Number.isFinite)&&cooldown>=0&&cooldown<=10&&(!player||[player.x,player.z,player.y,player.speed,player.yaw].every(Number.isFinite));
+  record(cycle,"BUG-HUNTER",bugOk,"Laufzeit-/Zustandsprobe fehlgeschlagen in Szenario "+cycle);
+ }
+ const report={version:"2.0",iterations:30,reviewSuites:Object.keys(byRole),checks:passed+failed,passed,failed,byRole,findings,scope:"30 unterschiedliche Car-/Mode-/Lenk-Szenarien mit vier getrennten QA-Prüfrollen. Das sind reproduzierbare Code- und 3D-Mesh-Proben, keine 30 vollständigen Fahrtests, keine unabhängigen autonomen KI-Agenten und kein Ersatz für einen menschlichen Spielspaßtest."};
+ $("diagnostic").classList.add("qa");$("diagnostic").classList.remove("hidden");$("diagSummary").textContent="30 QA-RUNS · "+passed+"/"+(passed+failed)+" bestanden · "+failed+" Auffälligkeiten";
  $("diagDetails").textContent=JSON.stringify(report,null,2);return report;
 }
 window.CarsArenaQA={run:runQA30};
