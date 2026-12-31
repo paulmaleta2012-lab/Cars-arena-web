@@ -1,0 +1,69 @@
+# Cars Arena 2.0 — game and technical design
+
+## Direction
+
+Cars Arena 2.0 is a fresh 3D rebuild of the same identity: ten distinct cars with active/passive abilities, an arcade collection of car minigames, a garage, career/story framing, a tutorial and an eventual online mode.
+
+Visual target: a stylized premium arcade racer. Strong silhouettes, strong environmental art direction, clear contrast, vehicle-readable camera, speed feedback, smoke/particles and consistent material response. Avoid photorealism as a requirement; focus on visual coherence and satisfying driving response.
+
+## Technical structure
+
+- Babylon.js 9.40.0 with WebGL through Babylon Engine.
+- 3D car and world meshes are procedurally created.
+- PBR materials, directional/hemispheric lights, fog, shadow map, chase camera and adaptive hardware scaling.
+- Touch-first input: auto-accelerate, drag to steer, separate jump and ability buttons. Keyboard support: WASD/arrows, Space jump, F handbrake, Shift ability.
+- Local progression and settings use versioned browser storage keys.
+- Diagnostic panel reports runtime errors, promise failures and WebGL context loss.
+
+The current implementation is a single static HTML application for GitHub Pages. It should be modularized into separate TypeScript modules and a build pipeline in a later engineering pass.
+
+## Vehicles
+
+| Vehicle | Silhouette / role | Active ability concept | Passive |
+|---|---|---|---|
+| Raptor | Lightweight scout | Vector Burst | Corner Sense |
+| Titan | Tracked armored heavy | Bulwark Pulse | Heavy Frame |
+| Volt | Electric sprinter | Volt Overdrive | Quick Charge |
+| Badger | Rally buggy | Dirt Kick | Rally Setup |
+| Apex | Formula prototype | Apex Snap | Downforce |
+| Wraith | Drift coupe | Smoke Screen | Angle Keeper |
+| Mammoth | Utility hauler | Cargo Surge | Secure Load |
+| Phantom | Hover experiment | Phase Glide | Mag Lev |
+| Bruiser | Muscle coupe | Torque Slam | Launch Control |
+| Comet | Aero GT | Comet Lift | Clean Air |
+
+Mode contexts adapt the ability effect. The garage currently shows role, basic stats, active ability and passive trait. Visual models are procedural prototypes and need artist-quality detailing later.
+
+## Modes
+
+1. **Drop Arena** — survive on tiles that begin falling after contact; missing floor causes a loss.
+2. **City Escape** — drive through a city grid while police units escalate and anticipate the player's line.
+3. **Drift District** — score controlled slides in an open drift area with apex marks, gates and combo windows.
+4. **Dozer Run** — stay ahead of a wide, constant-speed industrial wall; use barriers, pipes, mud, oil, boost strips and ramps.
+5. **Money Job** — collect cash bundles and drive to the delivery zone.
+6. **Checkpoint Rush** — drive through sequential gates against the timer.
+7. **Convoy Guard** — keep the convoy safe while navigating its route.
+8. **Stunt Lab** — collect trick-ring targets and use jump mechanics.
+9. **Bumper Arena** — arena movement; push rivals out of the platform.
+10. **Relay Heist** — collect relay packages and deliver them at the drop zone.
+
+All ten modes are early core loops. Their level design, bot quality, scoring balance and distinctive feedback are not yet final.
+
+## Optional extras
+
+- **Slipstream Surge** — an optional small boost and score award when driving in the wake of a nearby bot.
+- **Clean Landing Bonus** — an optional speed/score reward after a clean landing.
+
+Both can be disabled independently in Settings.
+
+## Story / career
+
+Intro: the old street league has fractured into four districts controlled by rival crews. The player starts as an unknown rookie and builds reputation by completing events. Current build has a story introduction and reputation/progression save, but not branching cutscenes, dialogue choices or a full campaign.
+
+## Tutorial
+
+Current driving academy explains steering, auto-acceleration, drift, jump and ability use, then launches a checkpoint practice session. A later pass should add explicit guided triggers and step completion.
+
+## Online
+
+Current Online Lobby is a local preview with a five-slot display. It demonstrates the previous design constraint that rooms contain no more than five cars and empty seats are filled with bots. **There is no deployed WebSocket server; do not call this live multiplayer.** A real implementation needs an authoritative room server, matchmaking, reconnect, latency handling, and synchronized car/mode state.
