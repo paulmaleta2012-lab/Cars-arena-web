@@ -52,3 +52,14 @@ Details: `ONLINE_SAVE_ARCHITECTURE.md`.
 - Strukturtests nicht als manuelle Abnahme ausgeben.
 - Preview-Link, Quellcode, ZIP, Übergabe, Feature-Matrix, QA und Roadmap gemeinsam aktuell halten.
 - Underground Edition als Rückfallebene behalten.
+
+
+## Alpha 0.7 — Qualitätsfundament statt Feature-Paket
+1. Kamera-/WebGL-Start stabilisieren.
+2. Gemeinsames Physik- und Kollisionssystem mit Debug-Overlay aufbauen.
+3. Bumper Arena als freie Arena mit vier getrennten Fahrzeugen und echten Karosserie-Kollisionen neu aufsetzen.
+4. City Escape mit Straßen-Graph, Bremsweg, Verzögerung, Flanken und Abfangen verbessern.
+5. Browser-Automation für alle zehn Modi integrieren und Laufzeittests ausführen.
+6. Erst danach weitere Feature-Pakete.
+
+Der Nutzer ist nicht verpflichtet, alle zehn Modi einzeln manuell abzunehmen. Die verbindliche Methodik und Qualitäts-Gates stehen in DEVELOPMENT_METHOD_0_7.md.
