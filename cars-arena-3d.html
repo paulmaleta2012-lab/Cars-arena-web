@@ -116,6 +116,7 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
    <div class="menu-footer">
     <span class="credit-pill" id="credits">◈ 350 CREDITS</span>
     <span id="saveNote">PROFIL LOKAL GESPEICHERT</span>
+    <button class="btn" id="audioToggle">TON: AN</button>
     <button class="btn" id="openLobby">ROOM LOBBY</button>
     <button class="btn" id="openTutorial">TUTORIAL</button>
     <button class="btn" id="runQA">4 QA-REVIEWS</button>
@@ -310,7 +311,8 @@ function setupScene(mode,menuOnly){
   if(mode==="DOZER")buildDozer(neon,gold,stone);
   if(mode==="DRIFT"){for(let z=32;z<500;z+=27)buildGate(z,neon,gold)}
   if(mode==="CHECK"){for(let z=22;z<245;z+=27)buildGate(z,neon,gold)}
-  if(mode==="MONEY"||mode==="RELAY"){for(let z=25;z<260;z+=24)spawnPickup(mode==="RELAY"?"CORE":"PACKAGE",z,mode==="RELAY"?((z/24)%2?4:-4):((z/24)%2?4.5:-4.5),gold,neon)}
+  if(mode==="MONEY"){for(let z=25;z<145;z+=24)spawnPickup("PACKAGE",z,((z/24)%2?4.5:-4.5),gold,neon)}
+  if(mode==="RELAY"){[40,105,170].forEach((z,i)=>spawnPickup("CORE_"+(i+1),z,[-4,4,0][i],gold,neon))}
   if(mode==="STUNT"){for(let z=28;z<210;z+=55)buildRamp(z,neon,gold)}
   if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,.12,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
   if(mode==="CITY")buildTraffic(neon,gold);
@@ -335,7 +337,7 @@ function createHexField(neon,gold,stone){
 }
 function addArenaLight(i,neon,gold){const a=i*Math.PI*2/5,x=Math.cos(a)*26,z=Math.sin(a)*31+8;const pole=box("arena tower",.35,8,.35,x,4,z,material("tower steel","#304e60"));const orb=BABYLON.MeshBuilder.CreateSphere("arena lamp",{diameter:1.2,segments:12},scene);orb.position.set(x,8.4,z);orb.material=i%2?neon:gold}
 function createGate(z,neon,gold){
- const xOffset=Math.sin(z*.03)*2.8,gate={z,x:xOffset,done:false};
+ const xOffset=Math.sin(z*.03)*2.8,gate={z,x:xOffset,done:false,missed:false};
  for(let side of [-1,1]){const p=box("gate pillar",.34,4.6,.38,xOffset+side*3,2.3,z,neon);p.metadata={gate:gate};const cap=box("gate beacon",.65,.24,.55,xOffset+side*3,4.7,z,gold)}
  const top=box("gate header",6.4,.28,.35,xOffset,4.55,z,neon);top.metadata={gate:gate};gates.push(gate);return gate;
 }
@@ -374,9 +376,9 @@ function startMode(modeId){
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
  setupScene(selectedMode,false);
  player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,.12,0);player.root.rotation.y=0;
- skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-27,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
+ skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-52,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0};
  createScenarioCars(selectedMode);
- if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-27}
+ if(selectedMode==="DOZER"&&dozerRoot){dozerRoot.position.z=-52}
  if(selectedMode==="CONVOY"&&convoy){convoy.position.z=12}
  camera.target=player.root.position.add(new BABYLON.Vector3(0,1,11));
  gameActive=true;showScreen("");$("gameHud").classList.add("active");$("controls").classList.add("active");$("slideBtn").style.display=selectedMode==="DRIFT"?"block":"none";$("controlTip").textContent=selectedMode==="DRIFT"?"AUTO-GAS · SLIDE HALTEN · GATES MIT KONTROLLIERTEM WINKEL TREFFEN":"AUTO-GAS · LINKS/RECHTS LENKEN · HOP ÜBERWINDET RAMPEN";
@@ -385,7 +387,7 @@ function startMode(modeId){
 }
 function setModeSelection(){const host=$("modeGrid");host.innerHTML="";MODE_LIST.forEach((m,i)=>{const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"");b.type="button";b.dataset.mode=m.id;b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+"</em><strong>"+m.name+"</strong><span>"+m.desc+"</span>";b.addEventListener("click",()=>{selectedMode=m.id;setModeSelection();updateHomeCar();playSfx("select")});host.appendChild(b)});$("progressLabel").textContent="KARRIERE · "+saveData.wins+" SIEGE";}
 function updateHomeCar(){const v=currentCar();$("carName").textContent=v.name;$("carSkill").textContent=v.skill+" · "+v.className;$("carStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);$("garageName").textContent=v.name;$("garageSkill").textContent="AKTIV · "+v.skill;$("garageStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);$("garageDescription").textContent=v.passive+" Die aktive Fähigkeit ist "+v.skill+". In jedem Modus wird sie in eine passende Arcade-Wirkung übersetzt.";$("credits").textContent="◈ "+saveData.credits+" CREDITS";$("shopCredits").textContent="◈ "+saveData.credits;if(carPreview)carPreview.dispose();carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.12,3);if(scene&&camera){camera.target=new BABYLON.Vector3(0,1.1,3)}}
-function cycleCar(dir){let idx=VEHICLES.findIndex(v=>v.id===saveData.selectedCar);for(let n=0;n<VEHICLES.length;n++){idx=(idx+dir+VEHICLES.length)%VEHICLES.length;if(saveData.ownedCars.includes(VEHICLES[idx].id)){saveData.selectedCar=VEHICLES[idx].id;break}}persist();updateHomeCar();playSfx("select")}
+function cycleCar(dir){let idx=VEHICLES.findIndex(v=>v.id===saveData.selectedCar);idx=(idx+dir+VEHICLES.length)%VEHICLES.length;saveData.selectedCar=VEHICLES[idx].id;persist();updateHomeCar();playSfx("select")}
 function openGarage(){showScreen("garageScreen");updateHomeCar();if(carPreview){carPreview.dispose();carPreview=null}carPreview=makeCar(currentCar().id,currentCar().color,false);carPreview.position.set(0,.12,3);camera.target=new BABYLON.Vector3(0,1,3);camera.radius=14}
 function buyVehicle(id){const v=CAR_BY_ID[id];if(!v||saveData.ownedCars.includes(id))return; if(saveData.credits<v.price){toast("ZU WENIG CREDITS");return}saveData.credits-=v.price;saveData.ownedCars.push(id);saveData.selectedCar=id;persist();renderShop();updateHomeCar();toast(v.name+" FREIGESCHALTET!");playSfx("pickup")}
 function renderShop(){
@@ -401,7 +403,7 @@ function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;
 function buildDozerObstacles(){for(let z=25;z<350;z+=24){const lane=((z/24|0)%2?1:-1)*5;const mat=material("work hazard yellow","#a46e28","#321b08",.8);const crate=box("worksite crate",3.1,2.2,2.7,lane,1.0,z,mat);obstacles.push({x:lane,z,r:2.4,mesh:crate,kind:"barrier",hit:false});const stripe=box("crate warning stripe",3.08,.16,.06,lane,1.45,z+1.38,material("crate stripe","#ffe08a","#80500c"));}}
 function createObstacles(){
  if(selectedMode==="DOZER")buildDozerObstacles();
- if(selectedMode==="CITY"||selectedMode==="CHECK"||selectedMode==="STUNT"||selectedMode==="MONEY"||selectedMode==="RELAY"){
+ if(selectedMode==="CHECK"||selectedMode==="STUNT"||selectedMode==="MONEY"||selectedMode==="RELAY"){
   for(let z=40;z<330;z+=38){const x=(z/38|0)%2?6.7:-6.7;const o=box("road obstacle",2.8,1.8,2.8,x,.8,z,material("road block","#b16f39","#301b08"));obstacles.push({x,z,r:2.0,mesh:o,kind:"block",hit:false})}
  }
 }
@@ -452,30 +454,30 @@ function updateObstacles(){
  for(const o of obstacles){if(o.hit)continue;if(collision({x:player.root.position.x,z:player.root.position.z},{x:o.x,z:o.z},o.r)&&player.jumpY<1.35){o.hit=true;o.mesh.setEnabled(false);if(shieldTimer>0||player.ram>0){modeState.score+=100;toast("HINDERNIS GESCHAFFT +100")}else{player.hitCD=.7;player.speed=Math.max(5,player.speed-3);modeState.health++;playSfx("hit");toast("REMPLER · TEMPO VERLOREN")}}}
 }
 function updatePickups(){
- for(const p of pickups){if(!p.active)continue;p.root.rotation.y+=.035;p.root.rotation.x+=.018;const dist=collision({x:player.root.position.x,z:player.root.position.z},{x:p.x,z:p.z},player.magnet?4.5:2.0);if(dist){p.active=false;p.root.setEnabled(false);playSfx("pickup");if(p.kind==="PACKAGE"){modeState.progress++;toast("PAKET GESICHERT · "+modeState.progress+"/5")}else{modeState.sequence++;toast("DATENKERN "+modeState.sequence+"/3")}}}
+ for(const p of pickups){if(!p.active)continue;p.root.rotation.y+=.035;p.root.rotation.x+=.018;const dist=collision({x:player.root.position.x,z:player.root.position.z},{x:p.x,z:p.z},player.magnet?4.5:2.0);if(dist){p.active=false;p.root.setEnabled(false);playSfx("pickup");if(p.kind==="PACKAGE"){modeState.progress++;toast("PAKET GESICHERT · "+modeState.progress+"/5")}else{const coreOrder=Number(p.kind.slice(-1));if(coreOrder===modeState.sequence+1){modeState.sequence++;toast("DATENKERN "+modeState.sequence+"/3")}else{p.active=true;p.root.setEnabled(true);toast("FALSCHE REIHENFOLGE · KERN "+(modeState.sequence+1)+" ZUERST")}}}}
 }
 function updateGates(){
- for(const g of gates){if(g.done)continue;if(Math.abs(player.root.position.z-g.z)<2.1){if(Math.abs(player.root.position.x-g.x)<3.2){g.done=true;modeState.progress++;modeState.score+=150;playSfx("gate");toast("CHECKPOINT "+modeState.progress+" · +150")}else if(Math.abs(player.root.position.z-g.z)<.7){modeState.health++;toast("TOR VERPASST")}}}
+ for(const g of gates){if(g.done||g.missed)continue;const dz=Math.abs(player.root.position.z-g.z);if(dz<2.1){if(Math.abs(player.root.position.x-g.x)<3.2){g.done=true;modeState.progress++;modeState.score+=150;playSfx("gate");toast("CHECKPOINT "+modeState.progress+" · +150")}else if(dz<.7){g.missed=true;modeState.health++;toast("TOR VERPASST · 1 FEHLER")}}}
 }
 function updateMode(dt){
  const p=player.root.position,mode=selectedMode;
  if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>17||p.z>35||p.z<-24)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
  if(mode==="CITY"){modeState.heat=Math.min(3,modeState.time/24);if(modeState.time>11&&bots.length<2)spawnBot("VORTEX",p.x+8,p.z+24,true);if(modeState.time>23&&bots.length<3)spawnBot("RAPTOR",p.x-8,p.z+32,true);if(modeState.time>38&&bots.length<4)spawnBot("TITAN",p.x+10,p.z+40,true);if(modeState.time>52&&bots.length<5)spawnBot("ECHO",p.x-9,p.z+45,true);if(modeState.time>=65)finishRun(true,"VERFOLGUNG ABGESCHÜTTELT")}
  if(mode==="DRIFT"){const amount=Math.abs(steer)*(driftOn?2.1:1)*p.z; if(driftOn&&player.speed>8){modeState.score+=dt*(34+Math.abs(steer)*62);if(Math.random()<dt*.8)playSfx("drift")}if(modeState.time>=55&&modeState.score>=1800)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<1800)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
- if(mode==="DOZER"){if(dozerRoot){modeState.wallZ+=dt*(boostTimer>0?14.1:13.6);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
+ if(mode==="DOZER"){if(dozerRoot){modeState.wallZ+=dt*(boostTimer>0?15.7:17.2);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
  if(mode==="MONEY"){if(pickups.length===0||modeState.progress>=5&&p.z>235)finishRun(modeState.progress>=5,modeState.progress>=5?"ALLE PAKETE ABGELIEFERT":"LIEFERUNG UNVOLLSTÄNDIG");if(modeState.time>=60)finishRun(false,"LIEFERZEIT ABGELAUFEN")}
  if(mode==="CHECK"){if(modeState.progress>=8)finishRun(true,"8/8 CHECKPOINTS");if(modeState.time>=48)finishRun(false,"ZEIT ABGELAUFEN")}
  if(mode==="CONVOY"){if(convoy){convoy.position.z+=dt*13.4;const distance=Math.hypot(p.x-convoy.position.x,p.z-convoy.position.z);if(distance<15)modeState.convoyHealth=Math.min(100,modeState.convoyHealth+dt*1.2);else modeState.convoyHealth-=dt*2.7;if(distance>24){modeState.health+=dt;if(modeState.health>4)modeState.convoyHealth-=dt*5}if(modeState.convoyHealth<=0)finishRun(false,"KONVOI VERLOREN")}if(modeState.time>=50)finishRun(true,"KONVOI SICHER ANGEKOMMEN")}
- if(mode==="STUNT"){for(const o of worldObjects){if(o.kind==="ramp"&&!o.used&&Math.abs(p.z-o.z)<3&&Math.abs(p.x-o.x)<4&&player.jumpY>1.2){o.used=true;modeState.progress++;modeState.score+=250;boostTimer=1.0;playSfx("gate");toast("SAUBERE LANDUNG "+modeState.progress+"/3")}}if(modeState.progress>=3)finishRun(true,"3 SAUBERE STUNTS");if(modeState.time>=55)finishRun(false,"ZU WENIGE LANDUNGEN")}
+ if(mode==="STUNT"){for(const o of worldObjects){if(o.kind==="ramp"&&!o.used&&Math.abs(p.z-o.z)<3&&Math.abs(p.x-o.x)<4&&player.jumpY>1.2){o.used=true;modeState.landingReady=true;modeState.score+=170;boostTimer=1.0;playSfx("gate");toast("RAMPE GENOMMEN · JETZT SAUBER LANDEN")}}if(modeState.progress>=3)finishRun(true,"3 SAUBERE LANDUNGEN");if(modeState.time>=55)finishRun(false,"ZU WENIGE LANDUNGEN")}
  if(mode==="BUMPER"){const alive=bots.filter(b=>b.alive).length;if(alive===0)finishRun(true,"ARENA GEWONNEN");if(Math.hypot(p.x,p.z)>23)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=60)finishRun(alive<=1,"BUMPER-RUN BEENDET")}
  if(mode==="RELAY"){if(modeState.sequence>=3&&p.z>210)finishRun(true,"RELAY ABGESCHLOSSEN");if(modeState.time>=65)finishRun(false,"EXTRAKTION VERPASST")}
 }
 function update(dt){
  if(!gameActive||paused||!player)return;elapsed+=dt;modeState.time+=dt;skillCooldown=Math.max(0,skillCooldown-dt);boostTimer=Math.max(0,boostTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);phaseTimer=Math.max(0,phaseTimer-dt);gripTimer=Math.max(0,gripTimer-dt);player.hitCD=Math.max(0,player.hitCD-dt);
- const v=currentCar(),road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
- if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0));player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
+ const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
+ if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
  else{player.speed=7+(boostTimer>0?4:0);player.root.position.x+=steer*dt*8.6*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
- if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.score+=80}}}
+ if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
  player.root.position.y=.12+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
  if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
