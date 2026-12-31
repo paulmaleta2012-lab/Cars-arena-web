@@ -1,35 +1,44 @@
-# Cars Arena Web 1.2
+# Cars Arena Web 1.3
 
-Mobile Browser-Version von Cars Arena (HTML5 Canvas + JavaScript).
+**Direkt spielen:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=13
 
-**Direkt spielen:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=12
+Mobile Browser-Version als einzelne HTML-Datei (Canvas + JavaScript). Die Startdatei enthält das Spiel vollständig und benötigt keine separaten Payload- oder Netzwerkdateien zum Laden.
 
-## Stabilität in 1.2
+## 1.3 – Stabilität und Steuerung
 
-- Die komplette komprimierte Spielversion ist direkt in der Startseite eingebettet.
-- Die Startseite lädt keine separaten Payload-Teile mehr nach. Damit entfällt der frühere 13-Dateien-Startpfad, der auf dem Handy mit „Failed to fetch“ abbrechen konnte.
-- Animierte Startdiagnose mit vier Prüfschritten.
-- Auto-Diagnose für Start- und Laufzeitfehler mit Fehlercode, wahrscheinlicher Ursache, Fundstelle und kopierbarem Bericht.
+- Fehlerursache des 0-%-Starts aus 1.2 behoben: Die öffentliche Pages-Seite nutzt jetzt die vollständige Spiel-HTML statt des fehlerhaften Zwischenloaders.
+- Vollständiges Spiel in einer Datei; keine separaten Spieldateien werden nachgeladen.
+- Laufzeit-Diagnose mit Fehlercode, wahrscheinlicher Ursache, Fundstelle und kopierbarem Bericht.
+- Auto-Gas für Vorwärtsfahrt.
+- Mobile Hochkant-Steuerung: ein Finger zieht links/rechts zum Lenken; kurzes Tippen löst einen Sprung aus. Vertikales Wischen steuert weder Gas noch Rückwärtsgang.
+- Dozer-Respawn nach einem verpassten Checkpoint gibt kurz Schutz.
 
 ## Spielinhalt
 
-- Zehn Fahrzeuge mit unterschiedlichen Modellen und Fähigkeiten.
+- Zehn klar unterscheidbare Fahrzeuge mit eigenen Fähigkeiten.
 - Vier Modi: Survival, City Escape, Dozer Chase und Drift Park.
-- City Escape: +150 Bonuspunkte für knappes Ausweichen vor Verfolgern.
-- Dozer Chase: Checkpoints geben +200 Bonuspunkte und kurzzeitigen Schutz.
+- City Escape mit Polizei-Verfolgung und Near-Miss-Bonus.
+- Dozer Chase mit Industriepark, Hindernissen und acht Checkpoints.
+- Drift Park mit Kurven, Drifts, Handbremse und Driftwertung.
+- Soundeffekte und Motor-Audio nach Nutzeraktion.
 
-## Vier neue Add-ons in 1.2
+## Vier neue Add-ons in 1.3
 
 **Grafik**
-1. Animierter Start-Scan mit Rasterhintergrund, Fortschrittsanzeige und vier Statusanzeigen.
-2. Pulsierendes Systemstatus-Badge mit Online-/Offline-Rückmeldung.
+1. Speed-Streaks bei höherem Tempo.
+2. Pulsierendes AUTO-GAS-Status-Badge.
 
 **Gameplay**
-1. City-Escape-Near-Miss-Bonus: +150 Punkte pro knappem Ausweichmanöver, mit Abklingzeit.
-2. Dozer-Checkpoint-Bonus: +200 Punkte und 1,35 Sekunden Schutzschild.
+1. Automatische Vorwärtsfahrt mit Ein-Finger-Lenkung.
+2. 0,9 Sekunden Schutz nach einem verpassten Dozer-Checkpoint.
 
-## Projektarchiv und Übergabe
+## Controls
 
-Der vollständige Quellcode, die Build-Skripte, QA-Ergebnisse, Übergabe und Roadmap befinden sich im Cars Arena-Projektpaket in ChatGPT. Die Pages-Startdatei in diesem Repository ist eigenständig und benötigt keine zusätzlichen Payload-Dateien.
+- Mobile: horizontal ziehen = lenken; kurz tippen = springen.
+- Kein Rückwärtsfahren per Touch-Geste.
+- Desktop: A/D oder Pfeiltasten zum Lenken; W/↑ für zusätzliches Tempo; Space zum Springen.
+- Fähigkeits- und Handbrems-Buttons werden im Spiel angezeigt.
 
-Multiplayer und Android-Java-Port sind spätere Ziele und nicht Teil dieser Web-Version.
+## Projekt und Roadmap
+
+Das vollständige Projektarchiv enthält Quellcode, Build-Skripte, QA, Übergabe, Änderungsprotokoll und Roadmap. Multiplayer mit maximal fünf Fahrzeugen und der Android-Java-Port bleiben spätere Entwicklungsziele.
