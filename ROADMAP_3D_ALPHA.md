@@ -1,66 +1,67 @@
-# Cars Arena — 3D Alpha 0.3 Developer Roadmap
+# Cars Arena — 3D Alpha 0.4 Developer Roadmap
 
-## Phase 1 — echter 3D-Unterbau und Menüstruktur (umgesetzt)
-- Separate Babylon.js/WebGL-Seite neben der alten Underground Edition.
-- Mesh-basierte 3D-Fahrzeuge, Arena, Stadt, Tore, Rampen, Power-ups und Lichtsystem.
-- Eigene Showroom-Szene.
-- Erhöhte FollowCamera im Fahrspiel.
-- Hauptmenü in eigene Bereiche aufgeteilt: Spielmodi, Garage, Karriere/Shop, Tutorial.
-- Eigene Modus-Auswahlseite mit Kurz-Karten und ausgewähltem Missionsziel.
-- Credits-Anzeige im Menü.
+## Phase 1 — 3D-Unterbau, Garage und übersichtliches Menü (umgesetzt)
+- Babylon.js/WebGL-3D-Unterbau mit Mesh-Fahrzeugen und prozeduralen Umgebungen.
+- Garage als separater Showroom.
+- Erhöhte FollowCamera.
+- Hauptmenü in Spielmodi, Garage, Karriere/Shop und Tutorial geteilt.
+- Zehn Minigames und zehn Fahrzeuge.
+- Credits, Shop, Upgrades und lokales Profil.
 
-## Phase 2 — Tutorial, Audio und Entwickler-Testmodus (umgesetzt in 0.3)
-- Rudi als freundlicher Charakter führt durch drei nacheinander eingeblendete Sprechblasen.
-- Tutorial erklärt Links/Rechts, Auto-Gas, Hop, Skills/Cooldowns, Credits, Siege, Shop und Modusfreischaltung.
-- Button-Sounds und Spiel-SFX sind immer aktiv.
-- Hintergrundmusik hat einen eigenen AN/AUS-Schalter.
-- Alle zehn Minigames sind im Entwickler-Build frei.
-- Test-Siege werden in `testWins` getrennt von Release-Siegen in `wins` geführt.
-- Release-Freischaltung bleibt als `DEV_UNLOCK_ALL=false` erhalten.
+## Phase 2 — Rudi, Touch-Steuerung und Entwickler-Testfahrt (umgesetzt in 0.4)
+- Rudi führt durch sieben kurze, nacheinander eingeblendete Dialoge.
+- Tutorial erklärt Auto-Gas, Wischlenkung, Hop, Skills, Power-ups, Credits, Siege, Shop und Freischaltungen.
+- 30-Sekunden-Trainingsfahrt auf breiter Übungsfläche.
+- Vier Aufgaben: links/rechts wischen, HOP, SKILL und drei Trainings-Coins.
+- 350 Credits einmalig nach bestandener Trainingsfahrt.
+- Spielsteuerung nur über Wischen und die Buttons HOP, SKILL und PAUSE.
+- Drift District startet Drift über Wisch-/Lenkbewegung.
+- Entwickler-Build lässt alle zehn Modi offen; Test-Siege bleiben von Release-Siegen getrennt.
 
-## Phase 3 — Fahrzeuge, Fahrphysik und Arena (umgesetzt als erster Pass, muss manuell getestet werden)
-- Zehn klar unterschiedliche 3D-Fahrzeugaufbauten: Sportwagen, Pulse-Hypercar, Heavy-SUV, Rally-SUV, Hypercar, Stealth-Wedge, Buggy, Drift-Coupé, EV/Holo-Modell und Ketten-Tank.
-- Garage hat einen größeren Modell-Sichtbereich und eine zurückgesetzte Kamera, damit Fahrzeuge nicht vom Panel verdeckt werden sollen.
-- Drop Arena erhält deutlich stärkere Seitwärtsbewegung, höhere Sprünge und schnelleres Tile-Warn-/Einsturzfenster.
-- Bumper Arena bleibt separat abgestimmt; das Straßen-Fahrgefühl wird nicht global verändert.
+## Phase 3 — City Escape als Stadt-Arena (umgesetzt als erster spielbarer Pass; Balancing offen)
+- Stadtfläche mit mehreren Kreuzungen und Gebäudeblöcken anstelle einer endlosen Geraden.
+- Police-KI kommt in mehreren Wellen aus unterschiedlichen Zufahrtsrichtungen.
+- Vierseitiger, beweglicher Kordon zieht sich in drei Stufen zusammen.
+- Außenzonenlogik bestraft längeres Verlassen des Suchbezirks.
+- Gassen-Abkürzungen mit Punkt- und Boostbelohnung.
+- Fake-out durch schnelle Richtungswechsel.
+- Phantom-Decoy führt die Polizei kurzzeitig zu einer falschen Position.
+- Polizei versucht, Gebäudeblöcke über freie Straßenachsen zu umgehen.
+- Dachwerbung und Suchscheinwerfer ergänzen die Stadtgrafik.
 
-## Phase 4 — nächster Fokus: echter Gerätetest und Gameplay-Balance
-1. Garage auf dem Samsung-Gerät testen und Sichtbarkeit aller zehn Modelle bestätigen.
-2. Die neue Kamera-/Showroom-Framing-Einstellung feinjustieren.
-3. Drop Arena mit mehreren Runs prüfen: Seitwärtsreaktion, Sprunghöhe, Tile-Fairness und Arena-Grenzen.
-4. Straße, Bumper, Drift und übrige Modi einzeln testen, ohne alle Physikwerte global zu ändern.
-5. Polizei-KI, Rivalen-KI und Rempler-Verhalten verbessern.
-6. Power-up-Sammelzonen und Spawnpositionen pro Modus balancieren.
-7. Fahrwerk-, Rad-, Drift-, Sprung- und Landungsanimationen ergänzen.
+## Phase 4 — Spielgefühl, Grafik und Balancing (nächste Priorität)
+- Die Trainingsfahrt und alle zehn Modi auf dem Zielgerät durchspielen.
+- Touch-Steuerung, Sprungkurven und Drifts je Modus feinjustieren.
+- City-Polizei: bessere Formationen, robustere Kreuzungsnavigation, Sichtlinien, Abfangmanöver und ausgewogene Schwierigkeit.
+- Kordon mit glaubwürdigen physischen Absperrungen und sichtbaren Warnphasen aufwerten.
+- Alle Minigames auf Abwechslung, klare Ziele, faire Fehlerbedingungen und Belohnungen abstimmen.
+- Fahrzeugwerte und Skills in einer Modus-Balance-Matrix testen.
+- Garage um weitere Fahrzeuganimationen und eigenständige Silhouetten/Assets erweitern.
+- Reifen-/Fahrwerksanimationen, Driftspuren, Rauch, Staub, Funken und Landepartikel ergänzen.
+- Professionelle Motor-, Reifen-, Crash- und Umgebungs-Sounds sowie Musik.
+- FPS-/Temperatur-Profiling und adaptive Renderqualität auf dem Zielgerät.
 
-## Phase 5 — Produktionsgrafik und Sound
-- Handmodellierte bzw. lizenzierte GLB-Fahrzeuge und Umgebungsassets.
-- PBR-Materialien, bessere Reifen, Scheiben, Scheinwerfer, Lack und Oberflächen.
-- Fahrwerkbewegung, Rad-/Ketten-Animation, Driftspuren, Rauch, Staub und Funken.
-- Professionelle Motor-, Reifen-, Crash- und Umgebungs-Sounds.
-- Ausgearbeiteter Hintergrund-Soundtrack mit eigener Musiksteuerung.
-- Mobile FPS-/Temperaturprofiling und adaptive Renderqualität.
-
-## Phase 6 — Release-Karriere und Multiplayer
-- Vor Release `DEV_UNLOCK_ALL=false` setzen.
-- Test-Siege bleiben von der Release-Karriere getrennt.
-- Release-Modi nach 0, 1, 2, 4, 6, 8, 10, 12, 15 und 18 Karrieresiegen freischalten.
-- Echte Online-Räume, Netzwerksynchronisation und Matchmaking erfordern Backend-Server.
+## Phase 5 — Karriere und Multiplayer
+- Release-Modus einschalten: `DEV_UNLOCK_ALL=false`.
+- Win-basierte Freischaltleiter bis 18 Siege bleibt vorbereitet.
+- Cloud-Speicherung und Account-Fortschritt separat entwickeln.
+- Echte Online-Räume, Netzwerksynchronisation und Matchmaking benötigen einen Backend-Server.
 - Ziel: maximal fünf Fahrzeuge pro Raum, Bots füllen freie Plätze.
 
-## Vier Add-ons in Version 0.3
+## Genau vier neue Add-ons in 0.4
+
 **Grafik**
-1. Distinct Vehicle Silhouettes — zehn unterschiedliche Fahrzeug-Architekturen und Proportionen.
-2. Rudi Coach Interface — Charakterillustration und animierte Sprechblasen als geführtes Tutorial.
+1. **Garage Roll-In:** Fahrzeug fährt mit einer kurzen Ease-out-Animation in die Showroom-Position.
+2. **City Night-Life Package:** animierte Dach-Billboards und Polizei-Suchscheinwerfer beleben die Stadt-Arena.
 
 **Gameplay**
-1. Developer Open Garage — alle zehn Modi frei testen, ohne die Release-Karriere vorwegzunehmen.
-2. Drop Arena Turbo Movement — schnelleres seitliches Umsetzen, höherer Hop und kürzeres Tile-Warnfenster.
+1. **Police Street Pursuit:** Polizeiwellen aus mehreren Zufahrtsrichtungen plus einfache Straßenwahl um Gebäudeblöcke.
+2. **Alley Boost Routes:** vier Gassen-Abkürzungen geben +125 Punkte und einen kurzen Boost.
 
 ## Release-Regeln
 - Vor jedem Update JavaScript-/HTML-Checks durchführen.
 - Die vier Review-Rollen getrennt dokumentieren: Code Architect, Graphics Reviewer, Gameplay Designer, Bug Hunter.
 - Statische Tests nicht als echte Spielrunden ausgeben.
 - Genau zwei neue Grafik- und zwei neue Gameplay-Add-ons pro Update, separat benennen.
-- Preview-Link, vollständigen Quellcode, ZIP-Archiv, Übergabe, QA-Bericht und Roadmap bei jeder Änderung aktualisieren.
-- Die Underground Edition als Rückfallstand behalten.
+- Die bisherige Underground Edition als Rückfallstand behalten.
+- Preview-Link, vollständigen Quellcode, ZIP, Übergabe, QA und Roadmap aktualisieren.
