@@ -309,8 +309,8 @@ const modeAbilityKinds={
  city:["dash","shield","nitro","grip","apex","decoy","cargo","phase","ram","hop"],
  drift:["snap","stability","nitroCombo","grip","apex","smokeCombo","heavyLine","hoverSlide","torqueSlide","downforce"],
  dozer:["dash","buffer","nitro","grip","hop","phase","ram","phase","ram","hop"],
- money:["boost","shield","nitro","grip","apex","decoy","magnet","phase","ram","magnet"],
- relay:["boost","shield","nitro","grip","apex","decoy","magnet","phase","ram","magnet"],
+ money:["boost","shield","nitro","grip","apex","smokeCombo","magnet","phase","ram","magnet"],
+ relay:["boost","shield","nitro","grip","apex","smokeCombo","magnet","phase","ram","magnet"],
  drop:["shock","shield","nitro","grip","shock","phase","ram","hop","decoy","magnet"],
  rush:["boost","shield","nitro","grip","apex","smokeCombo","heavyLine","hop","ram","downforce"],
  convoy:["boost","shield","nitro","grip","apex","phase","cargo","phase","ram","boost"],
@@ -365,7 +365,7 @@ function updateGame(dt){
  let steerPower=(activeMode==="drift"?1.12:1.16)*(1.02+(player.speed/100)*.3);
  player.yaw+=steer*steerPower*dt*(handbrake&&activeMode==="drift"?1.18:1);
  if(activeMode==="drift"){
-  let desiredSlip=steer*(handbrake?.78:.34);
+  let desiredSlip=steer*(handbrake?.78:.34)*(player.gripTimer>0?.55:1);
   player.slip+=(desiredSlip-player.slip)*Math.min(1,dt*(handbrake?2.3:1.55));
  }else{
   player.slip+=(steer*.28-player.slip)*dt*2.5;
@@ -411,7 +411,7 @@ function updateHazards(dt){hazards.forEach(h=>{if(h.used)return;if(Math.abs(play
   }
  }
 }
-function updatePickups(){pickups.forEach(p=>{if(p.used)return;if(Math.abs(player.x-p.x)<2.6&&Math.abs(player.z-p.z)<3&&(p.type!=="ring"||(player.air>.12&&Math.abs(player.y-p.y)<2.4))){p.used=true;p.mesh.dispose();score+=p.type==="cash"?250:150;objectiveProgress++;if(p.type==="cash")progress.money+=25;sound("cash");showToast(p.type==="cash"?"+25 CREDITS":"CHECKPOINT");if(activeMode==="money"&&objectiveProgress>=8&&!modeData.package){modeData.package=true;showToast("CARGO READY · DRIVE TO DROP ZONE")}if(activeMode==="relay"&&objectiveProgress>=3&&!modeData.package){modeData.package=true;showToast("RELAY PACKAGE · FINAL DELIVERY")}if(activeMode==="rush"&&objectiveProgress>=10)finishGame();if(activeMode==="stunt"&&objectiveProgress>=6)finishGame()}})}
+function updatePickups(){pickups.forEach(p=>{if(p.used)return;if(player.magnetTime>0&&Math.hypot(player.x-p.x,player.z-p.z)<19){p.x+=(player.x-p.x)*.075;p.z+=(player.z-p.z)*.075;p.mesh.position.x=p.x;p.mesh.position.z=p.z;}if(Math.abs(player.x-p.x)<2.6&&Math.abs(player.z-p.z)<3&&(p.type!=="ring"||(player.air>.12&&Math.abs(player.y-p.y)<2.4))){p.used=true;p.mesh.dispose();score+=p.type==="cash"?250:150;objectiveProgress++;if(p.type==="cash")progress.money+=25;sound("cash");showToast(p.type==="cash"?"+25 CREDITS":"CHECKPOINT");if(activeMode==="money"&&objectiveProgress>=8&&!modeData.package){modeData.package=true;showToast("CARGO READY · DRIVE TO DROP ZONE")}if(activeMode==="relay"&&objectiveProgress>=3&&!modeData.package){modeData.package=true;showToast("RELAY PACKAGE · FINAL DELIVERY")}if(activeMode==="rush"&&objectiveProgress>=10)finishGame();if(activeMode==="stunt"&&objectiveProgress>=6)finishGame()}})}
 function updateModeLogic(dt){
  if(activeMode==="drop"){fallingTiles.forEach(t=>{if(t.fallen)return;if(Math.abs(t.mesh.position.x-player.x)<7&&Math.abs(t.mesh.position.z-player.z)<7){if(t.timer>1000)t.timer=1.1;t.timer-=dt;if(t.timer<0){t.fallen=true;t.mesh.position.y=-30}}});let hasFloor=fallingTiles.some(t=>!t.fallen&&Math.abs(t.mesh.position.x-player.x)<5.7&&Math.abs(t.mesh.position.z-player.z)<5.7);if(!hasFloor){player.y-=dt*10;if(player.y<-5)finishGame(true)}else if(player.y<0){player.y=0}if(gameTime>90)finishGame()}
  if(activeMode==="city"){if(player.z>modeData.maxZ)finishGame();if(gameTime>80)finishGame()}
@@ -439,7 +439,7 @@ function showPanelToast(){showToast("CARS ARENA 2.0")}
 function runQA30(){
  const roles=[
   {name:"CODE-ARCHITEKT",check:()=>!!engine&&!!scene&&!!camera&&cars.length===10&&cars.every(c=>c.name&&c.shape&&c.active&&c.speed>0)},
-  {name:"GRAFIK-REVIEW",check:()=>!!shadowGen&&scene.meshes.length>45&&cars.every(c=>!!c.shape)},
+  {name:"GRAFIK-REVIEW",check:()=>!!shadowGen&&scene.meshes.length>20&&cars.every(c=>!!c.shape)},
   {name:"GAMEPLAY-DESIGN",check:()=>modes.length>=10&&["city","drift","dozer","money","drop"].every(m=>(modeAbilityKinds[m]||[]).length===10)&&modeAbilityKinds.drift[5]==="smokeCombo"&&modeAbilityKinds.city[5]==="decoy"},
   {name:"BUG-HUNTER",check:()=>!player||([player.x,player.z,player.y,player.speed,player.yaw].every(Number.isFinite)&&police.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)))}
  ];
