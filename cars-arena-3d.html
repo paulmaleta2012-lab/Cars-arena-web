@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#061522">
-<title>Cars Arena · 3D Alpha 0.5 Dev Build</title>
+<title>Cars Arena · 3D Alpha 0.6 Dev Build</title>
 <style>
 :root{color-scheme:dark;--cyan:#62eaff;--mint:#7df7cd;--panel:rgba(5,18,31,.91);--line:rgba(111,225,255,.32);--gold:#ffcf70}
 *{box-sizing:border-box}
@@ -295,6 +295,31 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tutorial-progress{margin:8px 0}
 #tutorialPracticeHud{max-width:620px;top:calc(env(safe-area-inset-top) + 108px)}
 @media(max-width:390px){.category-card{min-height:112px;grid-template-columns:1fr 1.08fr;padding:8px}.category-visual{height:88px}.mode-card{min-height:128px}.mode-art{height:70px}.rudi-scene{min-height:120px}.rudi-avatar{height:92px}}
+
+.home-feature-strip{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:15px 0;padding:10px;border:1px solid #477f90;border-radius:14px;background:linear-gradient(110deg,#113a4b,#0b2232)}
+.home-feature-art{height:74px;border-radius:10px;background:#082235 center/cover no-repeat}
+.home-feature-strip div:last-child{display:grid;gap:4px}
+.home-feature-strip small{font-size:8px;letter-spacing:.14em;color:#93e5e9;font-weight:1000}
+.home-feature-strip strong{font-size:12px;line-height:1.2}
+.home-feature-strip em{font-size:9px;font-style:normal;color:#a8c4d2;line-height:1.35}
+.garage-telemetry{display:grid;grid-template-columns:110px 1fr;gap:13px;align-items:center;margin:12px 0;padding:10px;border:1px solid #466f80;border-radius:14px;background:#0b2232}
+.garage-car-art{height:74px;border-radius:10px;background:#091b2b center/cover no-repeat}
+.garage-car-art[hidden]{display:none}
+.garage-stat-bars{display:grid;gap:8px}
+.garage-stat-bars>div{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px}
+.garage-stat-bars small{font-size:8px;color:#a5c9d6;font-weight:900;letter-spacing:.08em}
+.garage-stat-bars i{height:7px;background:#284553;border-radius:99px;overflow:hidden}
+.garage-stat-bars b{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#4dc6d2,#f4c078)}
+.career-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}
+.career-summary>div{padding:10px;border:1px solid #496d7c;border-radius:12px;background:#0b2232}
+.career-summary small{display:block;font-size:8px;color:#a6c7d2;letter-spacing:.12em;font-weight:900}
+.career-summary strong{display:block;margin-top:3px;font-size:18px;font-variant-numeric:tabular-nums}
+.lobby-fill-status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px;padding:12px;border:1px solid #4d8495;border-radius:12px;background:#0b2a3a}
+.lobby-fill-status strong{font-size:11px;color:#9be7e9;letter-spacing:.1em}
+.lobby-fill-status span{font-size:8px;color:#b1c9d1;text-align:right}
+.result-art{width:100%;height:114px;border-radius:14px;background:#082135 center/cover no-repeat;margin-bottom:12px;overflow:hidden}
+.result-stars{color:#ffd27f;letter-spacing:.26em;font-size:19px;margin:2px 0 8px}
+@media(max-width:390px){.home-feature-strip{grid-template-columns:92px 1fr}.home-feature-art{height:66px}.garage-telemetry{grid-template-columns:96px 1fr}.result-art{height:90px}}
 </style>
 </head>
 <body>
@@ -302,9 +327,9 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 <div id="ui">
  <section id="homeScreen" class="screen">
   <div class="shell panel home-shell">
-   <div class="eyebrow">ARCADE MOTORSPORT · DEVELOPER BUILD 0.5</div>
+   <div class="eyebrow">ARCADE MOTORSPORT · DEVELOPER BUILD 0.6</div>
    <h1>CARS <span>ARENA</span></h1>
-   <p class="sub">Wähle deine Challenge, tune dein Auto und leg los.</p>
+   <p class="sub">Drei Spielbereiche, zehn Challenges und eine neue Trainingsstadt.</p><div class="home-feature-strip"><div class="home-feature-art generated-art" data-generated-art="11" aria-hidden="true"></div><div><small>ALPHA 0.6 · NEUE ROUTEN</small><strong>RALLY-BUGGY &amp; CITY-TRAINING</strong><em>Mehr Übersicht, markantere Arenen und neue Spielmechaniken.</em></div></div>
    <div class="home-wallet"><div><small>DEINE CREDITS</small><strong id="creditsLarge">350 CR</strong></div><div><small>TESTSIEGE</small><strong id="winsLarge">0</strong></div><span class="dev-pill">DEV · ALLE MODI OFFEN</span></div>
    <div class="home-nav">
     <button class="home-nav-btn play-nav" id="openModes"><span class="nav-icon">🏁</span><span><b>SPIELMODI</b><small>Alle 10 Challenges testen</small></span><i>›</i></button>
@@ -319,7 +344,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 
  <section id="modeScreen" class="screen">
   <div class="shell panel mode-shell">
-   <div class="modal-head"><div><div class="eyebrow">DEVELOPER BUILD · 10 SPIELMODI</div><h2>WÄHLE DEINE CHALLENGE</h2></div><button class="close" data-close="modeScreen">×</button></div>
+   <div class="modal-head"><div><div class="eyebrow">DEVELOPER BUILD · 10 SPIELMODI</div><h2 id="modeScreenTitle">WÄHLE EINEN SPIELBEREICH</h2></div><button class="close" data-close="modeScreen">×</button></div>
    <div class="mode-category-nav" id="modeCategoryNav"><button class="btn" id="modeCategoryBack">‹ KATEGORIEN</button><span id="modeCategoryName">WÄHLE EINEN BEREICH</span></div><div class="mode-grid" id="modeGrid"></div>
    <div class="mode-detail" id="modeDetail" hidden>
     <div class="mode-detail-head"><div><small>GEWÄHLTER MODUS</small><strong id="modeDetailName">DROP ARENA</strong></div><span id="modeUnlockInfo">DEV · FREI</span></div>
@@ -342,6 +367,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
     <div class="vehicle-info"><strong id="garageName">BLITZ</strong><span id="garageSkill">AKTIV · NITRO</span><small id="garageStats">HANDLING · SPEED · MASS</small></div>
     <button class="arrow" id="garageNext">›</button>
    </div>
+   <div class="garage-telemetry"><div class="garage-car-art generated-art" id="garageCarArt" data-generated-art="11" aria-hidden="true"></div><div class="garage-stat-bars"><div><small>TEMPO</small><i><b id="garageSpeedBar"></b></i></div><div><small>GRIP</small><i><b id="garageGripBar"></b></i></div><div><small>GEWICHT</small><i><b id="garageWeightBar"></b></i></div></div></div>
    <p class="sub" id="garageDescription">Fahrzeugbeschreibung.</p>
    <div class="row"><button class="btn" id="garageSkillDemo">SKILL TESTEN</button><button class="btn" id="garageCompare">FAHRZEUGE VERGLEICHEN</button></div><div class="garage-compare" id="garageCompareInfo" hidden></div>
    <div class="row"><button class="btn primary" id="selectCar">FAHRZEUG AUSWÄHLEN</button><button class="btn gold" id="buyCar">KAUFEN</button></div>
@@ -352,7 +378,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
  <section id="shopScreen" class="screen">
   <div class="shell panel">
    <div class="modal-head"><div><div class="eyebrow">KARRIERE · UPGRADES</div><h2>SHOP</h2></div><span class="credit-pill" id="shopCredits">◈ 350</span><button class="close" data-close="shopScreen">×</button></div>
-   <div class="section-head"><h2>FAHRZEUGE</h2><small>DAUERHAFT FREISCHALTEN</small></div>
+   <div class="career-summary"><div><small>SIEGE</small><strong id="careerWins">0</strong></div><div><small>FAHRZEUGE</small><strong id="careerCars">1/10</strong></div><div><small>UPGRADES</small><strong id="careerUpgrades">0/9</strong></div></div><div class="section-head"><h2>FAHRZEUGE</h2><small>DAUERHAFT FREISCHALTEN</small></div>
    <div class="shop-grid" id="shopVehicles"></div>
    <div class="section-head"><h2>UPGRADES</h2><small>MAX. STUFE 3</small></div>
    <div class="shop-grid" id="shopUpgrades"></div><div class="save-tools"><strong>SPIELSTAND SICHERN</strong><p>Exportiere deinen Fortschritt als Datei oder stelle eine frühere Sicherung wieder her.</p><div class="row"><button class="btn" id="exportSave">BACKUP EXPORTIEREN</button><button class="btn" id="importSaveBtn">BACKUP LADEN</button></div><input id="importSaveFile" type="file" accept="application/json,.json" hidden></div>
@@ -382,7 +408,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
  <section id="lobbyScreen" class="screen">
   <div class="shell panel">
    <div class="modal-head"><div><div class="eyebrow">ROOM BROWSER</div><h2>ONLINE LOBBY</h2></div><button class="close" data-close="lobbyScreen">×</button></div>
-   <div class="notice">LOKALER VORSCHAU-MODUS: Es gibt in dieser Alpha noch keinen Multiplayer-Server. Du kannst das 5-Auto-Fill-System mit Bots ansehen. Echte Verbindungen zwischen Geräten sind noch nicht aktiv.</div>
+   <div class="lobby-fill-status"><strong id="lobbyFillTitle">ROOM FILL · 5/5 SLOTS</strong><span id="lobbyFillSub">1 SPIELER · 4 BOTS BEREIT</span></div><div class="notice">LOKALER VORSCHAU-MODUS: Es gibt in dieser Alpha noch keinen Multiplayer-Server. Du kannst das 5-Auto-Fill-System mit Bots ansehen. Echte Verbindungen zwischen Geräten sind noch nicht aktiv.</div>
    <div class="slots" id="lobbySlots"></div>
    <button class="btn primary" id="refreshLobby" style="width:100%">ROOM NEU AUFFÜLLEN</button>
    <button class="btn" data-close="lobbyScreen" style="width:100%;margin-top:8px">ZURÜCK</button>
@@ -391,10 +417,10 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 
  <section id="resultScreen" class="screen">
   <div class="shell panel">
-   <div class="eyebrow">RUN AUSGEWERTET</div><h2 id="resultTitle">CHALLENGE BEENDET</h2>
+   <div class="result-art generated-art" id="resultArt" data-generated-art="0" aria-hidden="true"></div><div class="eyebrow">RUN AUSGEWERTET</div><div class="result-stars" id="resultStars">★★★</div><h2 id="resultTitle">CHALLENGE BEENDET</h2>
    <p class="sub" id="resultText">Dein Ergebnis.</p>
    <div class="reward" id="resultReward">+0 CREDITS</div>
-   <div class="row"><button class="btn primary" id="playAgain">NOCHMAL</button><button class="btn" id="backHome">ZUM MENÜ</button></div>
+   <div class="row"><button class="btn primary" id="playAgain">NOCHMAL</button><button class="btn" id="nextChallenge">NÄCHSTE CHALLENGE</button><button class="btn" id="backHome">ZUM MENÜ</button></div>
   </div>
  </section>
 </div>
@@ -1173,6 +1199,7 @@ function updateHomeCar(){
  const v=currentCar();
  $("garageName").textContent=v.name;$("garageSkill").textContent="AKTIV · "+v.skill;
  $("garageStats").textContent="TEMPO "+Math.round(v.speed*100)+" · GRIP "+Math.round(v.grip*100)+" · GEWICHT "+v.mass.toFixed(2);
+ const art=$("garageCarArt");art.hidden=v.id!=="RAPTOR";$("garageSpeedBar").style.width=Math.min(100,Math.round(v.speed/1.3*100))+"%";$("garageGripBar").style.width=Math.min(100,Math.round(v.grip/1.3*100))+"%";$("garageWeightBar").style.width=Math.min(100,Math.round(v.mass/1.5*100))+"%";
  $("garageDescription").textContent=SKILL_HELP[v.skill]+" "+v.passive;
  $("garageModelCaption").textContent=v.name+" · "+v.className+" · "+(saveData.ownedCars.includes(v.id)?"BESITZT":v.price+" CREDITS");
  $("selectCar").disabled=!saveData.ownedCars.includes(v.id);$("selectCar").textContent=saveData.selectedCar===v.id&&saveData.ownedCars.includes(v.id)?"AUSGEWÄHLT":"FAHRZEUG AUSWÄHLEN";
@@ -1188,6 +1215,7 @@ function openGarage(){
 }
 function buyVehicle(id){const v=CAR_BY_ID[id];if(!v||saveData.ownedCars.includes(id))return; if(saveData.credits<v.price){toast("ZU WENIG CREDITS");return}saveData.credits-=v.price;saveData.ownedCars.push(id);saveData.selectedCar=id;persist();renderShop();updateHomeCar();toast(v.name+" FREIGESCHALTET!");playSfx("pickup")}
 function renderShop(){
+ $("careerWins").textContent=String(saveData.wins+(saveData.testWins||0));$("careerCars").textContent=saveData.ownedCars.length+"/10";$("careerUpgrades").textContent=Object.values(saveData.upgrades||{}).reduce((a,v)=>a+v,0)+"/9";
  const host=$("shopVehicles");host.innerHTML="";VEHICLES.forEach(v=>{const owned=saveData.ownedCars.includes(v.id),card=document.createElement("div");card.className="shop-item";card.innerHTML="<strong>"+v.name+" · "+v.className+"</strong><p>"+v.passive+"</p><small>"+(owned?"BESITZT":v.price+" CREDITS")+"</small><button class='btn "+(owned?"":"gold")+"' style='width:100%' "+(owned?"disabled":"")+" data-buy='"+v.id+"'>"+(owned?"FREIGESCHALTET":"KAUFEN")+"</button>";host.appendChild(card)});
  const up=[["turbo","TURBO-KERN","Mehr Höchsttempo"],["grip","GRIP-KIT","Bessere Lenkreaktion"],["armor","PANZERPLATTE","Ein zusätzlicher Fehlerpuffer"]];
  const uhost=$("shopUpgrades");uhost.innerHTML="";up.forEach(([id,name,desc])=>{const level=saveData.upgrades[id]||0,cost=180+level*140,c=document.createElement("div");c.className="shop-item";c.innerHTML="<strong>"+name+" · "+level+"/3</strong><p>"+desc+"</p><small>"+(level>=3?"MAXIMAL":cost+" CREDITS")+"</small><button class='btn' style='width:100%' data-up='"+id+"' "+(level>=3?"disabled":"")+">"+(level>=3?"MAX":"UPGRADE")+"</button>";uhost.appendChild(c)});
@@ -1196,7 +1224,7 @@ function renderShop(){
 function buyUpgrade(id){const level=saveData.upgrades[id]||0;if(level>=3)return;const cost=180+level*140;if(saveData.credits<cost){toast("ZU WENIG CREDITS");return}saveData.credits-=cost;saveData.upgrades[id]=level+1;persist();renderShop();updateHomeCar();playSfx("pickup")}
 function completeTutorial(){finishTutorialFlow(true)}
 function openLobby(){showScreen("lobbyScreen");renderLobby()}
-function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
+function renderLobby(){$("lobbyFillTitle").textContent="ROOM FILL · 5/5 SLOTS";$("lobbyFillSub").textContent="1 SPIELER · 4 BOTS BEREIT";const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
 function buildDozerObstacles(){for(let z=25;z<700;z+=24){const lane=((z/24|0)%2?1:-1)*5;const mat=material("work hazard yellow","#a46e28","#321b08",.8);const crate=box("worksite crate",3.1,2.2,2.7,lane,1.0,z,mat);obstacles.push({x:lane,z,r:2.4,mesh:crate,kind:"barrier",hit:false});const stripe=box("crate warning stripe",3.08,.16,.06,lane,1.45,z+1.38,material("crate stripe","#ffe08a","#80500c"));}}
 function createObstacles(){
  if(selectedMode==="DOZER")buildDozerObstacles();
@@ -1341,7 +1369,7 @@ function finishRun(won,reason){
  persist();
  $("resultTitle").textContent=won?"CHALLENGE GESCHAFFT!":"RUN BEENDET";
  $("resultText").textContent=reason+" · "+MODE_BY_ID[selectedMode].name+(newlyUnlocked?" · NEU FREI: "+newlyUnlocked.name:"");
- $("resultReward").textContent="+"+reward+" CREDITS"+(won?" (45 + 95 SIEGBONUS)":" (TEILNAHME)");
+ $("resultReward").textContent="+"+reward+" CREDITS"+(won?" (45 + 95 SIEGBONUS)":" (TEILNAHME)");$("resultArt").dataset.generatedArt=String(MODE_ART_INDEX[selectedMode]||0);$("resultStars").textContent=won?"★★★":"★★☆";applyGeneratedArt();
  $("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");$("resultScreen").classList.add("active");
  updateCareerUI();setModeSelection();playSfx(won?"win":"fail");
 }
@@ -1490,7 +1518,7 @@ function update(dt){
  
  if(dozerRoot)dozerRoot.rotation.y=Math.sin(modeState.time*1.8)*.015;
 }
-function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
+function renderLobby(){$("lobbyFillTitle").textContent="ROOM FILL · 5/5 SLOTS";$("lobbyFillSub").textContent="1 SPIELER · 4 BOTS BEREIT";const host=$("lobbySlots");host.innerHTML="";for(let i=0;i<5;i++){const s=document.createElement("div");s.className="slot";s.innerHTML="<strong>"+(i===0?"DU · "+currentCar().name:"BOT · "+["RAPTOR","FROST","VORTEX","TITAN"][i-1])+"</strong><small>"+(i===0?"SPIELER":"BOT-FÜLLPLATZ · BEREIT")+"</small>";host.appendChild(s)}}
 function openShop(){renderShop();showScreen("shopScreen")}
 function runAudits(){
  const checks=[],add=(role,label,ok,info)=>checks.push({role,label,ok:!!ok,info:info||""});
