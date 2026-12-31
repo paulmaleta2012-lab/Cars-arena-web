@@ -136,7 +136,7 @@ var $=function(id){return document.getElementById(id)};
 var canvas=$("renderCanvas"),engine=null,scene=null,camera=null,light=null,shadowGen=null;
 var screenNames=["Main","Garage","Modes","Settings","Pause","Results","QA"];
 var state="boot",activeMode="SURVIVAL",selectedMode="SURVIVAL",selectedCar=0,difficulty=1,quality="AUTO";
-var player=null,playerData=null,aiCars=[],solids=[],surfaces=[],pickups=[],gates=[],tiles=[],gameTime=0,score=0,combo=0,comboTimer=0,runStart=0,finished=false;
+var player=null,playerData=null,showcase=null,aiCars=[],solids=[],surfaces=[],pickups=[],gates=[],tiles=[],gameTime=0,score=0,combo=0,comboTimer=0,runStart=0,finished=false;
 var keys={},touch={active:false,x:0,steer:0},audioCtx=null,masterGain=null,soundOn=true,engineOsc=null,engineGain=null;
 var toastTimer=0,qaLast=[],frameAverage=60,lastQualityAdjust=0,worldCenter=0,driftCount=0,policeHeat=0,dozer=null,dozerSpeed=17.8,dozerStartGap=32,deliveryCount=0;
 var mats={},meshCounter=0,worldMeshes=[],modeTitle={SURVIVAL:"SURVIVAL",CITY:"CITY ESCAPE",DOZER:"DOZER CHASE",DRIFT:"DRIFT PARK",MONEY:"MONEY JOB"};
@@ -262,7 +262,7 @@ function showScreen(name){
 }
 function setupScene(){
  if(scene){scene.dispose();scene=null}
- mats={};solids=[];surfaces=[];pickups=[];gates=[];tiles=[];aiCars=[];worldMeshes=[];meshCounter=0;dozer=null;player=null;playerData=null;
+ mats={};solids=[];surfaces=[];pickups=[];gates=[];tiles=[];aiCars=[];worldMeshes=[];meshCounter=0;dozer=null;player=null;playerData=null;showcase=null;
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.055,.105,.15,1);
  scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0018;scene.fogColor=new BABYLON.Color3(.055,.11,.15);
  var hemi=new BABYLON.HemisphericLight("skyFill",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.72;hemi.groundColor=new BABYLON.Color3(.12,.16,.2);
@@ -399,7 +399,6 @@ function spawnDozer(){
 }
 function createPlayer(){
  var v=cars[selectedCar],b=buildVehicle(v,1);player={root:b.root,wheels:b.wheels,vehicle:v,x:0,z:0,yaw:0,speed:0,side:0,vertical:0,jump:0,slipAngle:0,abilityCD:0,boost:0,shield:0,phase:0,decoy:0,ram:0,magnet:0,terrainSlow:0,terrainBoost:0,damage:0,ghost:0,scoreMul:1};b.root.position.set(0,.15,0);b.root.rotation.y=0;playerData=b;
- shadowGen.addShadowCaster(b.root);
 }
 function createWorld(mode){
  activeMode=mode;setupScene();
@@ -408,6 +407,7 @@ function createWorld(mode){
  else if(mode==="DOZER")buildDozerCourse();
  else if(mode==="SURVIVAL")buildSurvival();
  else buildShowroom();
+ if(mode==="SHOWROOM"){showcase=buildVehicle(cars[selectedCar],1.55);showcase.root.position.set(0,.3,0);}
  if(mode!=="SURVIVAL"&&mode!=="CITY"&&mode!=="MONEY"){} 
  if(mode==="CITY"||mode==="MONEY"){camera.fov=1.0;scene.fogDensity=.0012;}
  if(mode==="DRIFT"){scene.fogDensity=.0010;scene.clearColor=new BABYLON.Color4(.10,.19,.24,1);}
@@ -417,8 +417,7 @@ function createWorld(mode){
  if(mode!=="SHOWROOM"){createPlayer();if(mode==="DOZER")spawnDozer();if(mode==="CITY")addPoliceCar(0);if(mode==="SURVIVAL"){for(var n=0;n<4;n++)spawnArenaBot(n);}if(mode==="MONEY"){for(var c=0;c<16;c++)spawnCash(c);}}
 }
 function spawnArenaBot(i){
- var v=cars[(i+2)%cars.length],b=buildVehicle(v,.86);var a=i*Math.PI/2+rand(-.3,.3),dist=rand(14,22);b.root.position.set(Math.cos(a)*dist,.15,Math.sin(a)*dist);b.root.rotation.y=rand(-Math.PI,Math.PI);aiCars.push({root:b.root,wheels:b.wheels,x:b.root.position.x,z:b.root.position.z,yaw:b.root.rotation.y,speed:rand(9,15),role:"arena",phase:rand(0,6),hitCD:0,alive:true});shadowGen.addShadowCaster(b.root);
-}
+ var v=cars[(i+2)%cars.length],b=buildVehicle(v,.86);var a=i*Math.PI/2+rand(-.3,.3),dist=rand(14,22);b.root.position.set(Math.cos(a)*dist,.15,Math.sin(a)*dist);b.root.rotation.y=rand(-Math.PI,Math.PI);aiCars.push({root:b.root,wheels:b.wheels,x:b.root.position.x,z:b.root.position.z,yaw:b.root.rotation.y,speed:rand(9,15),role:"arena",phase:rand(0,6),hitCD:0,alive:true});}
 function spawnCash(i){
  var z=25+i*24,x=roadCenter(z)+(i%2?9:-9),root=new BABYLON.TransformNode("cash_pickup",scene);
  var pack=box("cash_case",root,[0,.8,0],[1.2,1.2,.8],"#e9bd50",{emissive:"#6d4a14"});pack.rotation.y=.4;
@@ -657,7 +656,8 @@ function resumeGame(){if(!player||finished)return;showScreen(null);$("gameHud").
 function restartGame(){startGame(activeMode);}
 function returnMenu(){$("gameHud").classList.remove("active");createWorld("SHOWROOM");showScreen("Main");}
 function updateGarage(){
- var v=cars[selectedCar];$("carCount").textContent=String(selectedCar+1).padStart(2,"0")+" / 10";$("garageName").textContent=v.name;$("garageClass").textContent=v.cls;$("garageDescription").textContent=v.passive;
+ var v=cars[selectedCar];
+ if(scene&&(state==="garage"||state==="menu")&&showcase){showcase.root.dispose(false,true);showcase=buildVehicle(v,1.55);showcase.root.position.set(0,.3,0);}$("carCount").textContent=String(selectedCar+1).padStart(2,"0")+" / 10";$("garageName").textContent=v.name;$("garageClass").textContent=v.cls;$("garageDescription").textContent=v.passive;
  $("garageSpeed").textContent=v.speed+" km/h";$("garageHandling").textContent=v.handling.toFixed(1)+"/10";$("garageMass").textContent=v.mass.toFixed(2);$("garageAbility").textContent=v.ability+" · 10 SEK. BASIS-COOLDOWN";$("garagePassive").textContent=v.passive;
  $("modeCarName").textContent=v.name;$("modeAbility").textContent=v.ability;$("modeCarSkill").textContent=modeAdaptation(v.ability,selectedMode)+" · "+v.passive;
 }
@@ -680,7 +680,7 @@ function drawFrame(dt){
   if(activeMode==="MONEY")updateMoney(dt);
   makeCamera();updateHud();
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("toast").classList.remove("show");}
- }else if(state==="garage"||state==="menu"){if(scene){scene.meshes.filter(function(m){return m.name.indexOf("vehicle_")===0}).forEach(function(m){m.rotation.y+=dt*.22;});}}
+ }else if(state==="garage"||state==="menu"){if(showcase)showcase.root.rotation.y+=dt*.22;}
  scene.render();
 }
 function setupEvents(){
