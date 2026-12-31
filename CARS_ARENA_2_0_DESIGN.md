@@ -10,12 +10,12 @@ Visual target: a stylized premium arcade racer. Strong silhouettes, strong envir
 
 - Babylon.js 9.40.0 with WebGL through Babylon Engine.
 - 3D car and world meshes are procedurally created.
-- PBR materials, directional/hemispheric lights, fog, shadow map, chase camera and adaptive hardware scaling.
+- PBR materials, directional/hemispheric/point lights, fog, shadow map, chase camera, adaptive hardware scaling, animated police sirens, Dozer warning beacons and dust.
 - Touch-first input: auto-accelerate, drag to steer, separate jump and ability buttons. Keyboard support: WASD/arrows, Space jump, F handbrake, Shift ability.
 - Local progression and settings use versioned browser storage keys.
 - Diagnostic panel reports runtime errors, promise failures and WebGL context loss.
 
-The current implementation is a single static HTML application for GitHub Pages. It should be modularized into separate TypeScript modules and a build pipeline in a later engineering pass.
+The current implementation is a single static HTML application for GitHub Pages. The 30-scenario QA runner checks four review roles across 30 car/mode/steering scenarios (up to 120 assertions); it is a deterministic in-game test harness, not a set of independent AI agents or 30 code-rewrite loops. The project should be modularized into separate TypeScript modules and a build pipeline in a later engineering pass.
 
 ## Vehicles
 
