@@ -431,7 +431,7 @@ function setupScene(mode,menuOnly){
   if(mode==="MONEY"){for(let z=25;z<145;z+=24)spawnPickup("PACKAGE",z,((z/24)%2?4.5:-4.5),gold,neon)}
   if(mode==="RELAY"){[40,105,170].forEach((z,i)=>spawnPickup("CORE_"+(i+1),z,[-4,4,0][i],gold,neon))}
   if(mode==="STUNT"){for(let z=28;z<210;z+=55)buildRamp(z,neon,gold)}
-  if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,-.23,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
+  if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,-.16,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
   if(mode==="CITY"){buildCity(neon,gold);buildTraffic(neon,gold);spawnPickup("SHIELD",88,-4,gold,neon);spawnPickup("BOOST",190,4,gold,neon)}
   if(mode==="DRIFT"){spawnPickup("BOOST",125,-5,gold,neon);spawnPickup("BOOST",285,5,gold,neon)}
   if(mode==="DOZER"){spawnPickup("SHIELD",90,5,gold,neon);spawnPickup("BOOST",210,-5,gold,neon)}
@@ -477,7 +477,7 @@ let convoy=null,dozerRoot=null;
 function buildWorksite(neon,gold){for(let side of [-1,1])for(let z=25;z<260;z+=48){const crane=box("crane pillar",.45,13,.45,side*26,6.5,z,material("crane paint","#b27a2d"));box("crane boom",12,.42,.42,side*20,13,z,gold);for(let x=side*20;x!==side*20;x+=1){}const beacon=BABYLON.MeshBuilder.CreateSphere("crane beacon",{diameter:.55},scene);beacon.position.set(side*24,13.4,z);beacon.material=neon}}
 function buildCity(neon,gold){for(let side of [-1,1])for(let z=24;z<280;z+=52){const sign=box("city hologram sign",.28,3.4,5,side*10,3,z,neon);sign.rotation.y=side*.16;box("light pole",.14,6,.14,side*13,3,z,gold);box("street light",1.8,.13,.3,side*13,6,z,gold)}
  for(let z=42;z<250;z+=78){const x=9.6;box("traffic signal pole",.13,4.7,.13,x,2.35,z,material("signal pole steel","#8199a7"));box("traffic signal housing",.48,1.45,.42,x,4.75,z,material("signal housing","#101c28"));for(let i=0;i<3;i++){const colors=["#ff4357","#ffcf55","#58f0b2"],lamp=material("traffic signal lamp "+i,colors[i],colors[i],.3),orb=BABYLON.MeshBuilder.CreateSphere("traffic lamp "+i,{diameter:.27,segments:10},scene);orb.position.set(x,5.2-i*.43,z+.24);orb.material=lamp}}}
-function buildTraffic(neon,gold){for(let i=0;i<8;i++){const z=35+i*31,x=(i%2?7:-7);const car=makeCar("BLITZ",i%2?"#eb6560":"#a8c7d7",false);car.position.set(x,-.23,z);car.rotation.y=Math.PI;worldObjects.push({kind:"traffic",mesh:car,z,x,speed:5.2+(i%3)*.8,nearScored:false})}}
+function buildTraffic(neon,gold){for(let i=0;i<8;i++){const z=35+i*31,x=(i%2?7:-7);const car=makeCar("BLITZ",i%2?"#eb6560":"#a8c7d7",false);car.position.set(x,-.16,z);car.rotation.y=Math.PI;worldObjects.push({kind:"traffic",mesh:car,z,x,speed:5.2+(i%3)*.8,nearScored:false})}}
 function spawnPickup(kind,z,x,gold,neon){
  const root=new BABYLON.TransformNode(kind+" pickup",scene);root.position.set(x,1.55,z);
  const palette=kind==="SHIELD"?["#59dff5","#2b9fc5"]:kind==="BOOST"?["#ffb36b","#da693f"]:kind==="REPAIR"?["#8ef0ad","#42a77a"]:kind==="PACKAGE"?["#ffe09a","#bc8242"]:["#c1a8ff","#755fc1"];
@@ -495,12 +495,12 @@ function createScenarioCars(mode){
  const count=mode==="DROP"||mode==="BUMPER"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"||mode==="BUMPER"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
 }
-function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,-.23,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,vx:0,vz:0});return root}
+function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,vx:0,vz:0});return root}
 function startMode(modeId){
  selectedMode=MODE_BY_ID[modeId]?modeId:"DROP";const def=MODE_BY_ID[selectedMode];
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
  setupScene(selectedMode,false);
- player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.root.position.set(0,-.23,0);player.root.rotation.y=0;
+ player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};player.groundY=selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16;player.root.position.set(0,player.groundY,0);player.root.rotation.y=0;
  const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
  if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
  camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);camera.radius=17;camera.heightOffset=8.6;camera.rotationOffset=180;camera.cameraAcceleration=.065;camera.maxCameraSpeed=90;camera.lowerRadiusLimit=15;camera.upperRadiusLimit=23;camera.fov=.92;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
@@ -530,7 +530,7 @@ function setModeSelection(){
  if(!MODE_BY_ID[selectedMode]||(MODE_BY_ID[selectedMode].unlockAt>saveData.wins))selectedMode="DROP";
  MODE_LIST.forEach((m,i)=>{
   const left=Math.max(0,m.unlockAt-saveData.wins),unlocked=left===0;
-  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");b.type="button";b.dataset.mode=m.id;
+  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");b.type="button";b.disabled=false;b.dataset.mode=m.id;
   b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+" · "+(unlocked?"FREI":"🔒 NOCH "+left+" SIEGE")+"</em><strong>"+m.name+"</strong><span>"+m.short+"</span>";
   b.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();updateHomeCar();playSfx("select")});
   host.appendChild(b);
@@ -680,7 +680,7 @@ function updateTraffic(dt){
   const dz=t.z-p.z,dx=Math.abs(t.x-p.x);
   if(Math.abs(dz)<2.8&&dx<2.35&&player.jumpY<1.35&&player.hitCD<=0){player.hitCD=.85;if(shieldTimer>0||phaseTimer>0){t.x+=(t.x>=p.x?4.2:-4.2);t.z+=3.5;t.mesh.position.x=t.x;t.mesh.position.z=t.z;toast("KONTAKT ABGEWEHRT · WEGGEDRÜCKT")}else{modeState.health++;player.slowTimer=1.25;t.x+=(t.x>=p.x?4.0:-4.0);t.z+=3.2;t.mesh.position.x=t.x;t.mesh.position.z=t.z;playSfx("hit");toast("VERKEHR ZUR SEITE GEDRÜCKT · "+modeState.health+"/4")}}
   else if(dz>0&&dz<5&&dx>2.35&&dx<4.8&&!t.nearScored){t.nearScored=true;modeState.near++;modeState.score+=75;boostTimer=Math.max(boostTimer,.55);playSfx("gate");toast("BEINAHE-KOLLISION · +75")}
-  if(t.z<p.z-10){t.z=p.z+58+Math.random()*35;t.x=[-7,0,7][Math.floor(Math.random()*3)];t.mesh.position.set(t.x,-.23,t.z);t.nearScored=false}
+  if(t.z<p.z-10){t.z=p.z+58+Math.random()*35;t.x=[-7,0,7][Math.floor(Math.random()*3)];t.mesh.position.set(t.x,-.16,t.z);t.nearScored=false}
  }
 }
 function updateObstacles(){
@@ -727,7 +727,7 @@ function update(dt){
  else{player.speed=7+(boostTimer>0?4:0);player.root.position.x+=steer*dt*8.6*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
  if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
- player.root.position.y=-.23+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
+ player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
  if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-21,21)}
  if(selectedMode==="DRIFT"&&driftOn&&player.speed>8){modeState.score+=dt*(20+Math.abs(steer)*45);$("hudProgress").textContent=Math.floor(modeState.score)+" / 1800"}
