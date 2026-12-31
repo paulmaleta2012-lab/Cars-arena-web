@@ -674,6 +674,36 @@ function updateCityArena(dt){
  if(modeState.decoyTimer>0){modeState.decoyTimer=Math.max(0,modeState.decoyTimer-dt);if(cityDecoyMesh){cityDecoyMesh.position.set(modeState.decoyX,player.groundY,modeState.decoyZ);cityDecoyMesh.setEnabled(true);cityDecoyMesh.getChildMeshes().forEach(m=>{m.visibility=.42})}}
  else if(cityDecoyMesh&&cityDecoyMesh.isEnabled())cityDecoyMesh.setEnabled(false);
 }
+function cityPointBlocked(x,z,pad=1.6){
+ return cityBlockers.some(b=>x>b.minX-pad&&x<b.maxX+pad&&z>b.minZ-pad&&z<b.maxZ+pad);
+}
+function moveCityPoliceOnStreets(bot,targetX,targetZ,dt,speed){
+ const p=bot.root.position,dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||.001,step=speed*dt;
+ const direct={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
+ let chosen=direct;
+ if(cityPointBlocked(direct.x,direct.z)){
+  const sx=Math.sign(dx),sz=Math.sign(dz);
+  const candidates=[
+   {x:p.x+sx*step,z:p.z},
+   {x:p.x,z:p.z+sz*step},
+   {x:p.x+sz*step,z:p.z-sx*step},
+   {x:p.x-sz*step,z:p.z+sx*step}
+  ].filter(q=>!cityPointBlocked(q.x,q.z));
+  if(candidates.length){
+   candidates.sort((a,b)=>Math.hypot(a.x-targetX,a.z-targetZ)-Math.hypot(b.x-targetX,b.z-targetZ));
+   chosen=candidates[0];
+  }else{
+   const turn=bot.avoidTurn||1;
+   const tangent=[{x:p.x+turn*step,z:p.z},{x:p.x,z:p.z-turn*step}];
+   const safe=tangent.find(q=>!cityPointBlocked(q.x,q.z));
+   if(safe)chosen=safe;else bot.avoidTurn=-turn;
+  }
+ }
+ p.x=clamp(chosen.x,-49,49);p.z=clamp(chosen.z,-49,49);
+ const actualX=p.x-(bot.lastX??p.x),actualZ=p.z-(bot.lastZ??p.z);
+ if(Math.abs(actualX)+Math.abs(actualZ)>.0001)bot.root.rotation.y=Math.atan2(actualX,actualZ);
+ bot.lastX=p.x;bot.lastZ=p.z;
+}
 function spawnCityPolice(wave){
  const spawns=[[[0,-43],[0,43]],[[-43,0],[43,0]],[[-43,-21],[43,21]],[[43,-21],[-43,21]]];
  const row=spawns[Math.min(wave,spawns.length-1)],models=[["BLITZ","RAPTOR"],["VORTEX","FROST"],["BASTION","NOVA"],["TITAN","PHANTOM"]];
@@ -1085,10 +1115,9 @@ function updateBots(dt){
    if(b.police){
     const targetX=selectedMode==="CITY"&&modeState.decoyTimer>0?modeState.decoyX:player.root.position.x;
     const targetZ=selectedMode==="CITY"&&modeState.decoyTimer>0?modeState.decoyZ:player.root.position.z;
-    const dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||1;
     const pursuit=selectedMode==="CITY"?(b.policeSpeed||8.1)+modeState.heat*.7:3.1+modeState.heat*.5;
-    p.x+=dx/dist*dt*pursuit;p.z+=dz/dist*dt*(selectedMode==="CITY"?pursuit:3.5+modeState.heat*.55);
-    b.root.rotation.y=Math.atan2(dx,dz);
+    if(selectedMode==="CITY")moveCityPoliceOnStreets(b,targetX,targetZ,dt,pursuit);
+    else{const dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||1;p.x+=dx/dist*dt*pursuit;p.z+=dz/dist*dt*(3.5+modeState.heat*.55);b.root.rotation.y=Math.atan2(dx,dz)}
    }else if(selectedMode==="BUMPER"||selectedMode==="DROP"){
     const dx=player.root.position.x-p.x,dz=player.root.position.z-p.z,dist=Math.hypot(dx,dz)||1;
     p.x+=dx/dist*dt*(2.0+Math.sin(modeState.time+b.side)*.35);p.z+=dz/dist*dt*1.9;b.root.rotation.y=Math.atan2(dx,dz);
