@@ -1,0 +1,121 @@
+# Cars Arena 2.0 — QA and iteration report
+
+## Review model
+
+The project uses four separated reviewer roles. They are structured code-review and test perspectives executed within the available development session; they are **not** four independent agents running continuously in the background.
+
+### 1. Code Architect
+
+Responsibilities: startup path, renderer dependency, code syntax, UI references, event handlers, configuration consistency, browser storage and maintainability.
+
+Checks performed:
+- The inline JavaScript parses with the V8 JavaScript parser.
+- Babylon.js is pinned to version 9.40.0.
+- 10 car definitions and 10 unique mode IDs are present.
+- All 71 JavaScript `$(...)` UI references resolve to existing DOM IDs.
+- All 12 `data-action` values have a matching action handler.
+- Startup self-checks run on load and store a compact result in localStorage.
+
+Status: **source-level checks passed**. Full runtime behavior still needs browser/device validation.
+
+### 2. Art Director
+
+Responsibilities: genuine 3D renderer, vehicle silhouettes, materials, lighting, shadows, scale, camera, map composition, readable UI and visual feedback.
+
+Source review:
+- The game uses Babylon.js Engine and a 3D scene, not a pseudo-3D 2D world renderer.
+- Vehicle models are assembled from 3D meshes. Special silhouettes exist for the tank, buggy, formula car, van, hover car, muscle car and drift/GT forms.
+- PBR materials, fog, hemispheric and directional lights, shadow generation, a follow-style chase camera, procedural buildings, street lights, construction assets, gates, pads and rings are present.
+- The minimap is a 2D HUD overlay; the actual driving world is 3D.
+
+Status: **architecture present; visual polish is not signed off**. A real rendered screenshot review on desktop and Samsung mobile was not available in this session. Procedural geometry is still prototype-grade.
+
+### 3. Gameplay Director
+
+Responsibilities: mode identity, objective clarity, pace, drift handling, mode-specific skill tuning, bot behavior, challenge and reward feedback.
+
+Source review:
+- Ten separate mode configurations are present.
+- City Escape uses pursuing police units and gradually escalates the count.
+- Drift District has a dedicated drift scoring loop and open plaza layout.
+- Dozer Run uses a wide, constant-speed wall with construction hazards, traction surfaces, boost strips and jump pads.
+- Money Job and Relay Heist use pickups followed by a delivery-zone objective.
+- Checkpoint Rush uses checkpoint gates.
+- Bumper Arena uses arena movement and pursuing bot cars.
+- Active abilities are adapted by mode; the two optional extras can be toggled.
+
+Status: **core loops present, not yet proven fun**. No human hands-on play session or measured player telemetry was performed. Convoy Guard and Stunt Lab require another deeper balancing pass.
+
+### 4. Bug Hunter
+
+Responsibilities: syntax faults, dead UI links, invalid mode IDs, delivery/respawn edge cases, touch input, error reporting, renderer loss and audio cleanup.
+
+Checks and fixes:
+- Fixed a literal newline escape that had broken JavaScript syntax; parser rerun passed.
+- Added a falling-tile timer and a missing-floor failure check to Drop Arena.
+- Added jump touch control and separated keyboard handbrake from jump.
+- Added delivery completion rather than finishing Money Job/Relay Heist immediately on pickup.
+- Added open-area steering bounds for city/drift modes and separate Bumper Arena movement.
+- Added garage/player scene handoff cleanup and motor-audio fade on event end.
+- Added runtime error, unhandled Promise rejection and WebGL context-loss diagnostics.
+- Added a startup self-check for car count, mode count, IDs and mode descriptions.
+
+Status: **source-level bug checks passed**. Real device-specific collision, performance, touch and audio bugs may still remain.
+
+## Iteration log
+
+The following are real implementation/review passes performed in this session. This is not a claim that 30 complete autonomous cycles or five hours of background work occurred.
+
+1. Babylon.js 3D foundation and procedural garage/car meshes.
+2. Ten mode entry points and world-specific environment generation.
+3. Touch controls, jump button, mode objectives and pickup/delivery flow.
+4. Fixed startup JavaScript syntax discovered by parser validation.
+5. Improved mode-specific speed, ability variants, drop-floor handling and Bumper Arena movement.
+6. Added start/runtime/WebGL diagnostics, engine audio and audio fade.
+7. Added mode-specific car trait variations and safe transition between showroom and race scenes.
+8. Added optional Slipstream Surge and Clean Landing Bonus.
+9. Pinned Babylon.js 9.40.0 and revalidated DOM references, action routes, car and mode counts, and JavaScript syntax.
+10. Added original procedural ambient synth loop and a music setting.
+
+## 30-point static QA matrix
+
+The matrix is a set of concrete assertions, not 30 gameplay sessions:
+
+1. Babylon.js bundle is version-pinned.
+2. Babylon Engine is constructed.
+3. Main game canvas exists.
+4. Garage model builder exists.
+5. Ten car definitions exist.
+6. Ten unique car names exist.
+7. Ten mode definitions exist.
+8. Ten unique mode IDs exist.
+9. Each mode has a title.
+10. Each mode has a written objective.
+11. Each car has a role.
+12. Each car has a description.
+13. Each car has an active ability.
+14. Each car has a passive trait.
+15. Touch steering listeners exist.
+16. Keyboard steering listeners exist.
+17. Jump button has a handler.
+18. Ability button has a handler.
+19. Bumper Arena has separate movement logic.
+20. Drift District has a drift scoring condition.
+21. City Escape has police spawning logic.
+22. Dozer Run has a constant-speed wall.
+23. Dozer hazards include multiple surface/action types.
+24. Drop Arena has falling tile timing.
+25. Drop Arena checks for missing floor.
+26. Money Job has a delivery point.
+27. Relay Heist has a delivery point.
+28. Local room preview shows five slots and clearly says local preview.
+29. Startup/runtime/WebGL error diagnostics exist.
+30. All inline JavaScript passes syntax parsing; all referenced UI IDs and action routes resolve.
+
+## Not verified
+
+- Actual browser/WebGL visual output was not screenshot-tested in this session.
+- The game was not personally played on the user's Android phone.
+- Real remote multiplayer is not implemented.
+- Human fun, control comfort, fair difficulty and mode replay value need user playtesting.
+- CDN availability and mobile GPU performance may vary by device/network.
