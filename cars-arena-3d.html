@@ -651,10 +651,10 @@ function startMode(modeId){
 }
 const DEV_UNLOCK_ALL=true; // Nur für Entwicklungs- und Testbuilds. Für Release auf false setzen.
 function updateModeDetails(){
- const m=MODE_BY_ID[selectedMode]||MODE_LIST[0];
+ const m=MODE_BY_ID[selectedMode]||MODE_LIST[0],unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);
  $("modeDetailName").textContent=m.name;$("modeDetailText").textContent=m.desc;$("modeGoal").textContent="ZIEL · "+m.goal.toUpperCase();
- $("modeUnlockInfo").textContent=DEV_UNLOCK_ALL?"DEV-MODUS · FREI":"KARRIERE · FREI";
- $("playSelected").disabled=false;$("playSelected").textContent="CHALLENGE STARTEN";
+ $("modeUnlockInfo").textContent=DEV_UNLOCK_ALL?"DEV-MODUS · FREI":unlocked?"FREIGESCHALTET":"NOCH "+left+" SIEG"+(left===1?"":"E");
+ $("playSelected").disabled=!unlocked;$("playSelected").textContent=unlocked?"CHALLENGE STARTEN":"NOCH "+left+" SIEG"+(left===1?"":"E");
 }
 function updateCareerUI(){
  $("credits").textContent="◈ "+saveData.credits+" CREDITS";$("shopCredits").textContent="◈ "+saveData.credits;
@@ -690,9 +690,10 @@ function setModeSelection(){
  const host=$("modeGrid");host.innerHTML="";
  if(!MODE_BY_ID[selectedMode])selectedMode="DROP";
  MODE_LIST.forEach((m,i)=>{
-  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"");b.type="button";b.dataset.mode=m.id;
-  b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+" · "+(DEV_UNLOCK_ALL?"DEV · FREI":"FREI")+"</em><strong>"+m.name+"</strong><span>"+m.short+"</span>";
-  b.addEventListener("click",()=>{selectedMode=m.id;setModeSelection();playSfx("select")});
+  const unlocked=DEV_UNLOCK_ALL||m.unlockAt<=saveData.wins,left=Math.max(0,m.unlockAt-saveData.wins);
+  const b=document.createElement("button");b.className="mode-card"+(selectedMode===m.id?" active":"")+(unlocked?"":" locked");b.type="button";b.dataset.mode=m.id;
+  b.innerHTML="<em>"+String(i+1).padStart(2,"0")+" · "+m.tag+" · "+(DEV_UNLOCK_ALL?"DEV · FREI":unlocked?"FREI":"🔒 NOCH "+left+" SIEGE")+"</em><strong>"+m.name+"</strong><span>"+m.short+"</span>";
+  b.addEventListener("click",()=>{if(!unlocked){toast("NOCH "+left+" SIEG"+(left===1?"":"E")+" BIS "+m.name);return}selectedMode=m.id;setModeSelection();playSfx("select")});
   host.appendChild(b);
  });
  updateCareerUI();updateModeDetails();
@@ -929,7 +930,8 @@ function update(dt){
  player.phaseVisual=player.phaseVisual||false;
  const v=currentCar(),mode=selectedMode,road=MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
  if(road){player.yaw=clamp(player.yaw+steer*dt*1.75*turnPower,-.73,.73);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);player.speed=(mode==="CONVOY"?13.4:(14+v.speed*2+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0)))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
- else{player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=Math.sin(modeState.time*2.2)*dt*3.2;player.yaw=steer*.58}
+ else if(mode==="DROP"){player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=Math.sin(modeState.time*2.2)*dt*3.2;player.yaw=steer*.58}
+ else{player.speed=10+(boostTimer>0?5:0);player.root.position.x+=steer*dt*9.5*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;modeState.progress++;modeState.score+=80;playSfx("gate");toast("SAUBER GELANDET · "+modeState.progress+"/3")}}}
  if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
  player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
