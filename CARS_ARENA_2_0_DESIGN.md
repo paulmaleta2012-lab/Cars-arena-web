@@ -67,3 +67,15 @@ Current driving academy explains steering, auto-acceleration, drift, jump and ab
 ## Online
 
 Current Online Lobby is a local preview with a five-slot display. It demonstrates the previous design constraint that rooms contain no more than five cars and empty seats are filled with bots. **There is no deployed WebSocket server; do not call this live multiplayer.** A real implementation needs an authoritative room server, matchmaking, reconnect, latency handling, and synchronized car/mode state.
+
+
+## Iteration 12 — input, ability and pursuit decisions
+
+The Drift District input now exposes a touch DRIFT/SLIDE toggle. It is not a two-finger gesture: steering remains a drag, and the slide state is switched with a separate tap. The physics uses distinct target slip for normal steer and handbrake, with active Grip effects reducing the desired angle.
+
+The active-ability adapter matrix is now explicit for all ten vehicle indices and ten modes. In the five core modes, examples include:
+- City Escape: Raptor lane dash, Titan contact shield, Volt nitro, Badger grip, Apex line bonus, Wraith decoy, Mammoth pickup magnet, Phantom phase, Bruiser ram, Comet hop.
+- Drift: Raptor snap slide, Titan stability, Volt combo nitro, Badger grip, Apex score/boost, Wraith smoke combo, Mammoth heavy line, Phantom hover slide, Bruiser torque slide, Comet downforce.
+- Dozer: Raptor dash, Titan wall buffer, Volt nitro, Badger terrain grip, Apex hop, Wraith/Phantom phase, Mammoth/Bruiser ram, Comet hop.
+
+The City Escape decoy is a separate 3D hologram. Police units lock onto the decoy's projected route for a short commit window before reacquiring the player's predicted line. Police contact is ignored while the player is sufficiently airborne. The Dozer is now a multi-part 3D demolition machine with a blade, tracks, rollers, cab, armor and lights rather than a single orange wall primitive.
