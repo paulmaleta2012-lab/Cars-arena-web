@@ -407,7 +407,7 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 const $=id=>document.getElementById(id);
 const MODE_LIST=[
  {id:"DROP",name:"DROP ARENA",tag:"SURVIVAL",desc:"Hexagon-Felder brechen nacheinander weg. Bleib in Bewegung und halte länger durch als die Bots.",short:"Felder brechen weg",unlockAt:0,goal:"40 Sekunden überleben",kind:"arena",duration:40},
- {id:"CITY",name:"CITY ESCAPE",tag:"CHASE",desc:"Eine wachsende Polizeistaffel liest deine Spur. Täusche an, spring über Sperren und entkomme.",short:"Polizei & Stadtverkehr",unlockAt:1,goal:"65 Sekunden entkommen",kind:"road",duration:65},
+ {id:"CITY",name:"CITY ESCAPE",tag:"CITY PURSUIT",desc:"Überlebe in einem abgesperrten Innenstadtviertel. Polizeiwellen kommen aus mehreren Straßen, während Straßensperren den Suchbezirk Stück für Stück verkleinern. Nutze Gassen, Kreuzungen und Täuschmanöver.",short:"Stadt-Arena & Polizeiwellen",unlockAt:1,goal:"65 Sekunden in der Stadt überleben",kind:"arena",duration:65},
  {id:"DRIFT",name:"DRIFT DISTRICT",tag:"DRIFT",desc:"Kurvige Neon-Strecke, saubere Slides und Präzisions-Gates. Halte den Winkel, nicht nur das Tempo.",short:"Neon-Gates & Drift",unlockAt:2,goal:"1.800 Driftpunkte",kind:"road",duration:55},
  {id:"DOZER",name:"DOZER RUN",tag:"ESCAPE",desc:"Eine riesige Abrissmaschine rückt nach. Durchfahre Schikanen, Sprungpads und wechselnde Oberflächen.",short:"Abrissmaschine entkommen",unlockAt:4,goal:"40 Sekunden vorne bleiben",kind:"road",duration:40},
  {id:"MONEY",name:"MONEY JOB",tag:"COLLECT",desc:"Sammle fünf Lieferpakete und bring sie rechtzeitig zur leuchtenden Drop-Zone.",short:"Pakete ausliefern",unlockAt:6,goal:"5 Pakete abliefern",kind:"road",duration:60},
@@ -563,6 +563,113 @@ function makeCar(id,color,asPolice){
  }
  root.position.y=.12;root.metadata={id:id,wheels:wheels,isPolice:!!asPolice,bodyMat:bodyMat};addShadow(root);return root;
 }
+function createCityBuilding(x,z,w,d,h,index){
+ const colors=["#55545d","#64534d","#52616a","#6a5a58","#485e5c","#65616d"];
+ const facade=material("city facade "+index,colors[index%colors.length],null,.88);
+ const root=new BABYLON.TransformNode("city building block "+index,scene);root.position.set(x,0,z);
+ const shell=box("building volume",w,h,d,0,h/2,0,facade,root);addShadow(shell);
+ box("building roof rim",w+.35,.35,d+.35,0,h+.16,0,material("roof concrete "+index,"#343e47",null,.9),root);
+ box("roof equipment",w*.38,.7,d*.28,0,h+.55,0,material("roof HVAC "+index,"#7e7770",null,.75),root);
+ for(let row=0;row<Math.max(1,Math.floor(h/3.2));row++)for(let col=-1;col<=1;col++){
+  const winMat=material("warm apartment window "+index+" "+row+" "+col,(row+col+index)%4===0?"#f5c77a":"#34515a",(row+col+index)%4===0?"#ffb967":"#162d39",.28);
+  const win=box("front building window",1.65,1.05,.07,col*w*.27,2+row*2.9,d/2+.055,winMat,root);win.isPickable=false;
+  const win2=box("side building window",.07,1.05,1.5,w/2+.055,2+row*2.9,col*d*.26,winMat,root);win2.isPickable=false;
+ }
+ box("shopfront awning",w*.72,.55,.75,0,2.2,d/2+.42,material("shopfront accent "+index,["#bd704e","#c59a52","#4b9b91","#9a7298"][index%4],null,.4),root);
+ box("shop name sign",w*.55,.95,.1,0,3.55,d/2+.13,material("store sign "+index,["#2a9b91","#d07f57","#bd9c4a","#8e78aa"][index%4],"#e6b889",.3),root);
+ for(let sx of [-1,1])box("roof vent",.75,.65,.75,sx*w*.28,h+.72,-d*.2,material("roof vent metal","#71818a"),root);
+ cityBlockers.push({minX:x-w/2-.5,maxX:x+w/2+.5,minZ:z-d/2-.5,maxZ:z+d/2+.5});
+}
+function buildCityBarricades(){
+ cityZoneWalls=[];
+ const barrierMat=material("city barrier orange","#df7d39","#6d2e16",.42),stripeMat=material("reflective barrier white","#f4e4c6","#d1a878",.35),lampRed=material("cordon red light","#ff5260","#ff253b",.25),lampBlue=material("cordon blue light","#5bdfff","#21a8ff",.25);
+ for(const side of ["N","S","E","W"]){
+  const root=new BABYLON.TransformNode("moving city police cordon "+side,scene),horizontal=side==="N"||side==="S";
+  for(let i=-7;i<=7;i++){
+   const along=i*5.6;
+   box("road barricade",horizontal?4.7:.72,1.25,horizontal?.72:4.7,horizontal?along:0,.7,horizontal?0:along,barrierMat,root);
+   box("reflective barricade stripe",horizontal?4.72:.76,.23,horizontal?.74:4.72,horizontal?along:0,.86,horizontal?0:along,stripeMat,root);
+   if(i%2===0){const beacon=BABYLON.MeshBuilder.CreateSphere("cordon warning beacon",{diameter:.48,segments:10},scene);beacon.position.set(horizontal?along:0,1.65,horizontal?0:along);beacon.material=i%4===0?lampRed:lampBlue;beacon.parent=root}
+  }
+  cityZoneWalls.push({root,side});
+ }
+}
+function buildCitySearchLights(){
+ citySpotlights=[];
+ for(let i=0;i<4;i++){
+  const pos=[[-39,20,-39],[39,20,-39],[-39,20,39],[39,20,39]][i];
+  box("searchlight mast",.65,17,.65,pos[0],8.5,pos[2],material("searchlight mast metal","#3d4d56"));
+  box("searchlight housing",2.4,.75,1.2,pos[0],17.3,pos[2],material("searchlight head","#d7a45e","#ffc06a",.35));
+  const light=new BABYLON.SpotLight("police searchlight "+i,new BABYLON.Vector3(pos[0],17,pos[2]),new BABYLON.Vector3((i%2?-.7:.7),-.4,(i<2?.7:-.7)),Math.PI/3.1,3,scene);
+  light.intensity=.7;light.diffuse=new BABYLON.Color3(1,.72,.44);light.range=95;
+  citySpotlights.push({light,i});
+ }
+}
+function buildCityShortcuts(neon){
+ cityShortcuts=[];
+ const positions=[[-21,0],[21,0],[0,-21],[0,21]];
+ positions.forEach((p,i)=>{
+  const root=new BABYLON.TransformNode("alley boost shortcut "+i,scene);root.position.set(p[0],0,p[1]);
+  const archMat=material("alley arch "+i,["#db8a53","#69b7a3","#c18dd6","#d3ae61"][i%4],"#ffb67c",.35);
+  for(let side of [-1,1])box("alley arch post",.32,3.4,.38,side*3,1.7,0,archMat,root);
+  box("alley arch crown",6.4,.3,.45,0,3.35,0,archMat,root);
+  const ring=BABYLON.MeshBuilder.CreateTorus("alley shortcut ring",{diameter:2.6,thickness:.1,tessellation:24},scene);ring.position.set(p[0],1.3,p[1]);ring.material=neon;
+  cityShortcuts.push({x:p[0],z:p[1],root,ring,used:false});
+ });
+}
+function buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat){
+ cityBlockers=[];cityZoneWalls=[];cityShortcuts=[];citySpotlights=[];
+ const base=ground("city island base",108,108,0,0,material("city island paving","#5b625e","#151c1c",.9));base.position.y=-.28;
+ const roadMat=material("city street asphalt","#303b40","#080e12",.86),lineMat=material("street lane cream","#f4e0b7","#9c7951",.5);
+ const roadNS=ground("north south avenue",17,108,0,0,roadMat);roadNS.position.y=-.205;
+ const roadEW=ground("east west avenue",108,17,0,0,roadMat);roadEW.position.y=-.205;
+ [-22,22].forEach(x=>{const r=ground("parallel city lane",8,108,x,0,roadMat);r.position.y=-.202});
+ [-22,22].forEach(z=>{const r=ground("cross city lane",108,8,0,z,roadMat);r.position.y=-.202});
+ for(const x of [-7,7])for(let z=-49;z<50;z+=9)box("vertical lane dash",.14,.026,3.8,x,-.16,z,lineMat);
+ for(const z of [-7,7])for(let x=-49;x<50;x+=9)box("horizontal lane dash",3.8,.026,.14,x,-.16,z,lineMat);
+ for(const cross of [-22,0,22])for(let i=-4;i<=4;i++){
+  box("crosswalk stripe",1.15,.035,3.8,i*1.65,-.14,cross-9,lineMat);
+  box("crosswalk stripe",1.15,.035,3.8,i*1.65,-.14,cross+9,lineMat);
+ }
+ const blocks=[[-33,-33,17,17,23],[33,-33,17,17,18],[-33,33,17,17,19],[33,33,17,17,26],[-33,0,13,16,15],[33,0,13,16,21],[0,-33,16,13,16],[0,33,16,13,20]];
+ blocks.forEach((b,i)=>createCityBuilding(b[0],b[1],b[2],b[3],b[4],i));
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,x=Math.cos(a)*43,z=Math.sin(a)*43;
+  box("city street lamp",.18,6,.18,x,3,z,material("city lamp post","#7e8580"));
+  box("city lamp head",1.25,.16,.35,x,6.1,z,material("street lamp warm","#f3c477","#ffc46f",.2));
+  if(i%3===0){const sign=box("street direction sign",.15,1.6,2.3,x,4.4,z,material("street sign "+i,["#3f9f8c","#b76d55","#b29a55","#8677a8"][i%4],"#f5bb82",.35));sign.rotation.y=-a}
+ }
+ buildCityBarricades();buildCitySearchLights();buildCityShortcuts(neon);
+}
+function updateCityArena(dt){
+ if(selectedMode!=="CITY"||!modeState||!player)return;
+ const t=modeState.time;let target=44,stage=0;
+ if(t>=18){target=35;stage=1}if(t>=39){target=26;stage=2}if(t>=54){target=18;stage=3}
+ if(stage>modeState.zoneStage){modeState.zoneStage=stage;toast(["","POLIZEI-KORDON ZIEHT SICH ZUSAMMEN!","INNENSTADT WIRD ABGERIEGELT!","LETZTER SUCHRING · HALTE DURCH!"][stage]);playSfx("siren")}
+ modeState.cityHalf+=(target-modeState.cityHalf)*Math.min(1,dt*.7);
+ for(const w of cityZoneWalls){
+  const s=w.root,shrink=modeState.cityHalf/44;
+  if(w.side==="N"){s.position.set(0,0,-modeState.cityHalf);s.scaling.set(shrink,1,1)}
+  if(w.side==="S"){s.position.set(0,0,modeState.cityHalf);s.scaling.set(shrink,1,1)}
+  if(w.side==="E"){s.position.set(modeState.cityHalf,0,0);s.scaling.set(1,1,shrink)}
+  if(w.side==="W"){s.position.set(-modeState.cityHalf,0,0);s.scaling.set(1,1,shrink)}
+ }
+ for(const spot of citySpotlights){const a=t*.22+spot.i*Math.PI/2;spot.light.direction=new BABYLON.Vector3(Math.cos(a)*.75,-.42,Math.sin(a)*.75)}
+ const p=player.root.position,limit=modeState.cityHalf-2.5;
+ if(Math.abs(p.x)>limit||Math.abs(p.z)>limit){modeState.zoneOutside+=dt;if(modeState.zoneOutside>1.8){modeState.health+=dt*1.2;player.slowTimer=Math.max(player.slowTimer,.2)}if(modeState.zoneOutside>3.7)toast("DU BIST AUSSERHALB DES KORDONS!")}
+ else modeState.zoneOutside=Math.max(0,modeState.zoneOutside-dt*1.8);
+ for(const shortcut of cityShortcuts){
+  shortcut.ring.rotation.y+=dt*1.8;
+  if(!shortcut.used&&collision({x:p.x,z:p.z},{x:shortcut.x,z:shortcut.z},3.6)){shortcut.used=true;boostTimer=Math.max(boostTimer,2.3);modeState.score+=125;playSfx("pickup");toast("GASSEN-ABKÜRZUNG · +125 & BOOST")}
+ }
+ if(modeState.decoyTimer>0){modeState.decoyTimer=Math.max(0,modeState.decoyTimer-dt);if(cityDecoyMesh){cityDecoyMesh.position.set(modeState.decoyX,player.groundY,modeState.decoyZ);cityDecoyMesh.setEnabled(true);cityDecoyMesh.getChildMeshes().forEach(m=>{m.visibility=.42})}}
+ else if(cityDecoyMesh&&cityDecoyMesh.isEnabled())cityDecoyMesh.setEnabled(false);
+}
+function spawnCityPolice(wave){
+ const spawns=[[[0,-43],[0,43]],[[-43,0],[43,0]],[[-43,-21],[43,21]],[[43,-21],[-43,21]]];
+ const row=spawns[Math.min(wave,spawns.length-1)],models=[["BLITZ","RAPTOR"],["VORTEX","FROST"],["BASTION","NOVA"],["TITAN","PHANTOM"]];
+ row.forEach((p,i)=>{const id=models[Math.min(wave,models.length-1)][i%2];spawnBot(id,p[0],p[1],true);const bot=bots[bots.length-1];bot.policeWave=wave;bot.policeSpeed=wave>=2?9.3:8.1});
+}
 function setupScene(mode,menuOnly){
  if(scene){scene.dispose();scene=null}clouds=[];scene=new BABYLON.Scene(engine);
  scene.clearColor=new BABYLON.Color4(.025,.055,.075,1);
@@ -590,6 +697,16 @@ function setupScene(mode,menuOnly){
   const rim=BABYLON.MeshBuilder.CreateTorus("arena rim",{diameter:49,thickness:.48,tessellation:64},scene);rim.position.y=.42;rim.material=neon;addShadow(rim);
   for(let i=0;i<5;i++)addArenaLight(i,neon,gold);
   spawnPickup("SHIELD",8,-8,gold,neon);spawnPickup("BOOST",-7,7,gold,neon);
+ }else if(mode==="CITY"){
+  buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat);
+  spawnPickup("SHIELD",18,-18,gold,neon);spawnPickup("BOOST",-18,18,gold,neon);
+ }else if(mode==="TUTORIAL"){
+  const pad=ground("wide training platform",100,620,0,285,material("training pad surface","#475d5b","#182622",.88));pad.position.y=-.23;
+  const track=ground("tutorial practice lane",30,600,0,285,roadMatSafe());track.position.y=-.18;
+  for(let z=8;z<580;z+=16){box("training lane marker",.16,.025,4,0,-.12,z,lineMat);box("training shoulder marker",.14,.025,3,-14,-.12,z,gold);box("training shoulder marker",.14,.025,3,14,-.12,z,gold)}
+  for(let i=0;i<8;i++){const side=i%2?1:-1,z=16+i*20,x=side*(7+(i%3)*2);const cone=BABYLON.MeshBuilder.CreateCylinder("training cone",{height:1.55,diameterTop:.12,diameterBottom:.95,tessellation:8},scene);cone.position.set(x,.5,z);cone.material=material("training cone orange","#ea8b51","#8c341a",.4);box("training cone stripe",.58,.12,.58,x,.72,z,material("training cone stripe","#f4ead5"),null)}
+  [45,105,165].forEach((z,i)=>spawnPickup("TUT_COIN",z,[0,-6,6][i],gold,neon));
+  [70,140].forEach(z=>buildRamp(z,neon,gold));
  }else{
   const roadBase=ground("road base",70,920,0,330,floorMat);roadBase.position.y=-.23;
   const raceRoad=ground("race road",22,820,0,330,asphalt);raceRoad.position.y=-.18;
@@ -615,7 +732,7 @@ function setupScene(mode,menuOnly){
   if(mode==="RELAY"){[40,105,170].forEach((z,i)=>spawnPickup("CORE_"+(i+1),z,[-4,4,0][i],gold,neon))}
   if(mode==="STUNT"){for(let z=28;z<210;z+=55)buildRamp(z,neon,gold)}
   if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,-.16,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
-  if(mode==="CITY"){buildCity(neon,gold);buildTraffic(neon,gold);spawnPickup("SHIELD",88,-4,gold,neon);spawnPickup("BOOST",190,4,gold,neon)}
+  if(mode==="CITY"){/* bounded city arena is built in its dedicated scene branch */}
   if(mode==="DRIFT"){spawnPickup("BOOST",125,-5,gold,neon);spawnPickup("BOOST",285,5,gold,neon)}
   if(mode==="DOZER"){spawnPickup("SHIELD",90,5,gold,neon);spawnPickup("BOOST",210,-5,gold,neon)}
   if(mode==="CHECK"){spawnPickup("BOOST",95,4,gold,neon);spawnPickup("REPAIR",185,-4,gold,neon)}
@@ -629,6 +746,7 @@ function setupScene(mode,menuOnly){
  camera.attachControl(engine.getRenderingCanvas(),false);camera.inputs.removeByType("ArcRotateCameraPointersInput");scene.activeCamera=camera;
  return {asphalt,neon,gold,stone};
 }
+function roadMatSafe(){return material("training road","#4d5b5c","#101a1b",.9)}
 function metalSafe(){return material("street metal","#7c9aa8",null,.4)}
 function createHexField(neon,gold,stone){
  tiles=[];const hexMat=material("hex ceramic","#25485a","#061a28",.74),warnMat=material("warning amber","#aa6920","#ff8a28",.42);
@@ -673,7 +791,8 @@ function spawnPickup(kind,z,x,gold,neon){
 }
 function createScenarioCars(mode){
  bots=[];
- if(mode==="CITY"){spawnBot("BLITZ",0,26,true);return}
+ if(mode==="CITY"){spawnCityPolice(0);return}
+ if(mode==="TUTORIAL")return;
  if(mode==="CONVOY"){for(let i=0;i<2;i++)spawnBot("RAPTOR",(i?4:-4),36+i*17,false);return}
  const count=mode==="DROP"||mode==="BUMPER"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"||mode==="BUMPER"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
@@ -964,7 +1083,7 @@ function updateGates(){
 function updateMode(dt){
  const p=player.root.position,mode=selectedMode;
  if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>17||p.z>35||p.z<-24)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
- if(mode==="CITY"){if(modeState.health>=4){finishRun(false,"ZU VIELE VERKEHRSKONTAKTE");return}modeState.heat=Math.min(3,modeState.time/24);if(modeState.time>11&&bots.length<2)spawnBot("VORTEX",p.x+8,p.z+24,true);if(modeState.time>23&&bots.length<3)spawnBot("RAPTOR",p.x-8,p.z+32,true);if(modeState.time>38&&bots.length<4)spawnBot("TITAN",p.x+10,p.z+40,true);if(modeState.time>52&&bots.length<5)spawnBot("ECHO",p.x-9,p.z+45,true);if(modeState.time>=65)finishRun(true,"VERFOLGUNG ABGESCHÜTTELT")}
+ if(mode==="CITY"){updateCityArena(dt);modeState.heat=Math.min(4,modeState.time/15);if(modeState.time>=14&&modeState.cityWave<1){modeState.cityWave=1;spawnCityPolice(1)}if(modeState.time>=30&&modeState.cityWave<2){modeState.cityWave=2;spawnCityPolice(2)}if(modeState.time>=46&&modeState.cityWave<3){modeState.cityWave=3;spawnCityPolice(3)}if(modeState.zoneOutside>5.5)finishRun(false,"AUSSERHALB DES POLIZEI-KORDONS");if(modeState.time>=65)finishRun(true,"65 SEKUNDEN IN DER INNENSTADT ÜBERLEBT")}
  if(mode==="DRIFT"){const amount=Math.abs(steer)*(driftOn?2.1:1)*p.z; if(driftOn&&player.speed>8){modeState.score+=dt*(34+Math.abs(steer)*62);if(Math.random()<dt*.8)playSfx("drift")}if(modeState.time>=55&&modeState.score>=1800)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<1800)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
  if(mode==="DOZER"){if(dozerRoot){modeState.wallZ+=dt*(boostTimer>0?15.7:17.2);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
  if(mode==="MONEY"){if(pickups.length===0||modeState.progress>=5&&p.z>235)finishRun(modeState.progress>=5,modeState.progress>=5?"ALLE PAKETE ABGELIEFERT":"LIEFERUNG UNVOLLSTÄNDIG");if(modeState.time>=60)finishRun(false,"LIEFERZEIT ABGELAUFEN")}
