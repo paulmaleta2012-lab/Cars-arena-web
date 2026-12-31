@@ -258,6 +258,7 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 body.tutorial-active .hud-mission{display:none}
 body.tutorial-active .metric:nth-child(3){display:none}
 body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#practiceExit{position:absolute;right:2px;top:-25px;border:1px solid #77a6b8;border-radius:8px;background:#10293a;color:#d9f6ff;padding:4px 8px;font-size:8px;font-weight:950;pointer-events:auto}
 
 .mode-category{grid-column:1/-1;margin:7px 0 0;padding:7px 10px;border-left:3px solid var(--cyan);background:linear-gradient(90deg,#174056aa,transparent);color:#9fe9f0;font-size:10px;font-weight:1000;letter-spacing:.18em;text-transform:uppercase}
 .mode-card{min-height:132px;padding:8px;gap:4px}
@@ -349,7 +350,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
      <path d="M82 91 Q90 99 98 91" fill="none" stroke="#b8775c" stroke-width="3" stroke-linecap="round"/>
      <path d="M76 107 Q90 118 105 106" fill="none" stroke="#8e4d44" stroke-width="4" stroke-linecap="round"/>
      <path d="M64 126 L55 144 L77 153 L90 137 L103 153 L125 144 L116 126" fill="#f0b887" stroke="#8c5947" stroke-width="4"/>
-     <path d="M38 81 Q27 87 30 104 L43 114 L54 102 M142 81 Q153 87 150 104 L137 114 L126 102" fill="none" stroke="#f0b887" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M48 124 Q40 132 48 145 L62 151 M132 124 Q140 132 132 145 L118 151" fill="none" stroke="#f0b887" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
      <circle cx="90" cy="151" r="9" fill="#ffd47a" stroke="#815c38" stroke-width="3"/>
      <path d="M84 151 L90 145 L96 151 L90 157Z" fill="#fff4d8"/>
     </svg>
@@ -405,6 +406,7 @@ body.tutorial-active .hud-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 </div>
 <div id="controlTip">WISCHE LINKS/RECHTS · HOP · SKILL</div>
 <div id="tutorialPracticeHud">
+ <button id="practiceExit" type="button" aria-label="Training verlassen">MENÜ ×</button>
  <div class="practice-rudi"><span class="practice-rudi-face" aria-hidden="true">🏁</span><div><small>RUDI COACH</small><strong id="practicePrompt">Zieh über den Bildschirm nach links und rechts!</strong></div></div>
  <div class="practice-progress-row"><span id="practiceClock">00:00</span><span id="practiceTaskLabel">TRAINING · 0/4</span></div>
  <div class="practice-task-line"><span id="practiceTaskOne">← LINKS</span><span id="practiceTaskTwo">TIPPEN = HOP</span><span id="practiceTaskThree">SKILL</span><span id="practiceTaskFour">0/3 COINS</span></div>
@@ -1303,7 +1305,7 @@ function frame(){
 function init(){
  if(!window.BABYLON){$("engineError").style.display="grid";$("engineErrorText").textContent="Babylon.js 9.40.0 konnte nicht geladen werden. Internetverbindung prüfen und Seite neu laden.";return}
  try{
-  const canvas=$("renderCanvas");engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(.7,Math.min(1,1/(window.devicePixelRatio||1))));setupScene("SHOWROOM",true);updateHomeCar();setModeSelection();renderShop();if(!saveData.tutorialDone){tutorialStep=0;showTutorial();renderTutorialStep()}else showScreen("homeScreen");requestAnimationFrame(frame);
+  const canvas=$("renderCanvas");engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(.7,Math.min(1,1/(window.devicePixelRatio||1))));setupScene("SHOWROOM",true);updateHomeCar();setModeSelection();renderShop();if(!sessionStorage.getItem("carsArenaTutorialShown")){sessionStorage.setItem("carsArenaTutorialShown","1");showTutorial()}else showScreen("homeScreen");requestAnimationFrame(frame);
   window.addEventListener("resize",()=>{engine.resize();engine.setHardwareScalingLevel(Math.max(.7,Math.min(1,1/(window.devicePixelRatio||1))))});
  }catch(e){$("engineError").style.display="grid";$("engineErrorText").textContent="Engine-Start fehlgeschlagen: "+e.message}
 }
@@ -1329,6 +1331,7 @@ $("buyCar").onclick=()=>{const v=currentCar();if(saveData.ownedCars.includes(v.i
 $("shopVehicles").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buyVehicle(b.dataset.buy)});
 $("shopUpgrades").addEventListener("click",e=>{const b=e.target.closest("[data-up]");if(b)buyUpgrade(b.dataset.up)});
 $("refreshLobby").onclick=renderLobby;
+$("practiceExit").onclick=()=>{gameActive=false;tutorialPracticeActive=false;paused=false;document.body.classList.remove("tutorial-active");$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");stopEngineAudio();showScreen("homeScreen");setupScene("SHOWROOM",true);updateHomeCar()};
 $("exportSave").onclick=()=>{const blob=new Blob([JSON.stringify({format:"CarsArenaSave",version:1,profile:saveData},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="cars-arena-save.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);toast("SPIELSTAND ALS BACKUP EXPORTIERT")};
 $("importSaveBtn").onclick=()=>$("importSaveFile").click();
 $("importSaveFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),p=data.profile;if(data.format!=="CarsArenaSave"||!p||!Array.isArray(p.ownedCars)||!p.upgrades)throw new Error("Ungültige Sicherung");saveData={...saveData,...p,upgrades:{...saveData.upgrades,...p.upgrades}};persist();updateCareerUI();renderShop();updateHomeCar();toast("SPIELSTAND WIEDERHERGESTELLT")}catch(err){toast("BACKUP KANN NICHT GELESEN WERDEN")}};reader.readAsText(file);e.target.value=""});
