@@ -124,3 +124,27 @@ After the eleventh implementation pass, a separate 36-assertion static QA run pa
 - Real remote multiplayer is not implemented.
 - Human fun, control comfort, fair difficulty and mode replay value need user playtesting.
 - CDN availability and mobile GPU performance may vary by device/network.
+
+
+## Iteration 12 — driving, police feints and Dozer presentation
+
+Changes added after the initial 11 prototype passes:
+
+- **Code Architect:** Added a dedicated touch drift toggle while preserving keyboard F handbrake; added explicit per-vehicle/per-mode ability tables; the inline JavaScript parses after the changes.
+- **Graphics Reviewer:** Replaced the flat Dozer wall block with an assembled 3D demolition machine: wide steel blade, alternating hazard stripes, crawler tracks, rollers, cab glass, armor and headlights. Added side avenues in City Escape for more than one route choice.
+- **Gameplay Designer:** Drift now uses separate target-slip values for normal steering and handbrake input. Grip abilities reduce target slip. Vehicle abilities are mapped per car and mode; examples include Wraith decoy in City, Smoke Combo in Drift, Titan's Dozer buffer and Mammoth pickup magnet.
+- **Bug Hunter:** Police units can lock onto a projected fake route for a short window. Police contact checks the player's jump height so a properly cleared jump does not count as a hit. Dozer impact can consume a limited wall buffer where equipped. Pickup magnet attraction now moves nearby pickups toward the player.
+
+### Embedded 30-cycle QA runner
+
+The main menu now exposes a QA runner with four named review suites: Code Architect, Graphics Reviewer, Gameplay Designer and Bug Hunter. One run repeats each suite 30 times, giving 120 in-game assertions. The report lists any failed assertions and is shown in the diagnostic panel.
+
+This is a deterministic in-game test runner, not four independent autonomous LLM agents. Its graphics suite verifies scene/mesh structure, not subjective visual quality. It does not replace real browser testing or human playtesting.
+
+### Source validation for this iteration
+
+- JavaScript parser: passed after the 2.0.0 changes.
+- The latest index.html was fetched back from GitHub after commit and matched the committed file.
+- The GitHub Pages workflow for the main gameplay commit completed successfully; a later pickup/grip commit triggers a further deployment.
+- Not yet verified in this session: full rendered appearance, actual sound on the user's Samsung phone, touch comfort, 60 FPS, true fun/replay value and real multiplayer.
+
