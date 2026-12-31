@@ -1196,7 +1196,7 @@ function updateBots(dt){
     if(selectedMode==="CITY")moveCityPoliceOnStreets(b,targetX,targetZ,dt,pursuit);
     else{const dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||1;p.x+=dx/dist*dt*pursuit;p.z+=dz/dist*dt*(3.5+modeState.heat*.55);b.root.rotation.y=Math.atan2(dx,dz)}
    }else if(selectedMode==="BUMPER"||selectedMode==="DROP"){
-    const target=selectedMode==="BUMPER"?bots.find(q=>q!==b&&q.alive)||player:player;
+    const target=selectedMode==="BUMPER"?(b.side>0?player:(bots.find(q=>q!==b&&q.alive)||player)):player;
     const tx=target.root?target.root.position.x:target.x,tz=target.root?target.root.position.z:target.z;
     const dx=tx-p.x,dz=tz-p.z,dist=Math.hypot(dx,dz)||1,lead=selectedMode==="BUMPER"?b.side*4:0;
     const aimX=dx/dist,aimZ=dz/dist;p.x+=aimX*dt*(selectedMode==="BUMPER"?6.2:2.4);p.z+=(aimZ*1.4+lead*.08)*dt*(selectedMode==="BUMPER"?5.8:1.9);b.root.rotation.y=Math.atan2(aimX,aimZ);
@@ -1209,7 +1209,7 @@ function updateBots(dt){
    if(dist<3.05&&b.bumpCooldown<=0&&player.hitCD<=0){
     const nx=dx/dist,nz=dz/dist,force=(player.ram>0||shieldTimer>0)?13.5:8.2;
     b.vx+=nx*force;b.vz+=nz*force;b.stun=Math.max(b.stun,.22);b.bumpCooldown=.52;player.hitCD=.28;
-    player.root.position.x-=nx*(force>10?.34:.18);
+    player.root.position.x-=nx*(force>10?.34:.18);player.root.position.z-=nz*(force>10?.34:.18);
     if(force>10)playSfx("ability");else playSfx("hit");
     toast(force>10?"POWER-RAMMSTOSS · RIVALE WEGGEDRÜCKT":"REMPLER · RIVALE ZURÜCKGESTOSSEN");
    }
@@ -1262,7 +1262,7 @@ function updateMode(dt){
  if(mode==="CITY"){updateCityArena(dt);modeState.heat=Math.min(4,modeState.time/15);if(modeState.time>=14&&modeState.cityWave<1){modeState.cityWave=1;spawnCityPolice(1)}if(modeState.time>=30&&modeState.cityWave<2){modeState.cityWave=2;spawnCityPolice(2)}if(modeState.time>=46&&modeState.cityWave<3){modeState.cityWave=3;spawnCityPolice(3)}if(modeState.zoneOutside>5.5)finishRun(false,"AUSSERHALB DES POLIZEI-KORDONS");if(modeState.time>=65)finishRun(true,"65 SEKUNDEN IN DER INNENSTADT ÜBERLEBT")}
  if(mode==="DRIFT"){if(driftOn&&player.speed>8&&Math.random()<dt*.45)playSfx("drift");if(modeState.time>=55&&modeState.score>=1800)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<1800)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
  if(mode==="DOZER"){if(dozerRoot){const pressure=20.8+Math.min(4,modeState.time*.08);modeState.wallZ+=dt*(boostTimer>0?pressure-2:pressure);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
- if(mode==="MONEY"){if(modeState.progress>=5&&p.z>210&&Math.abs(p.x)<9)finishRun(true,"ALLE 5 PAKETE AN DER DEPOT-ZONE ABGELIEFERT");else if(modeState.progress>=5&&p.z>210&&Math.abs(p.x)>=9&&!modeState.dropHint){modeState.dropHint=true;toast("DEPOT LIEGT MITTIG · LENKE IN DIE GRÜNE ZONE")}if(modeState.time>=60)finishRun(false,"LIEFERZEIT ABGELAUFEN")}
+ if(mode==="MONEY"){if(modeState.progress>=5&&p.z>242&&Math.abs(p.x)<9)finishRun(true,"ALLE 5 PAKETE AN DER DEPOT-ZONE ABGELIEFERT");else if(modeState.progress>=5&&p.z>210&&Math.abs(p.x)>=9&&!modeState.dropHint){modeState.dropHint=true;toast("DEPOT LIEGT MITTIG · LENKE IN DIE GRÜNE ZONE")}if(modeState.time>=60)finishRun(false,"LIEFERZEIT ABGELAUFEN")}
  if(mode==="CHECK"){if(modeState.progress>=8)finishRun(true,"8/8 CHECKPOINTS");if(modeState.time>=48)finishRun(false,"ZEIT ABGELAUFEN")}
  if(mode==="CONVOY"){if(convoy){convoy.position.z+=dt*15.5;const distance=Math.hypot(p.x-convoy.position.x,p.z-convoy.position.z);if(distance<15)modeState.convoyHealth=Math.min(100,modeState.convoyHealth+dt*(distance<9?2.8:1.5));else modeState.convoyHealth-=dt*2.7;if(distance>24){modeState.health+=dt;if(modeState.health>4)modeState.convoyHealth-=dt*5}if(modeState.convoyHealth<=0)finishRun(false,"KONVOI VERLOREN")}if(modeState.time>=50)finishRun(true,"KONVOI SICHER ANGEKOMMEN")}
  if(mode==="STUNT"){for(const o of worldObjects){if(o.kind==="ramp"&&!o.used&&Math.abs(p.z-o.z)<3&&Math.abs(p.x-o.x)<4&&player.jumpY>1.2){o.used=true;modeState.landingReady=true;modeState.targetLandingX=o.x;modeState.airCombo=(modeState.airCombo||0)+1;modeState.score+=170;boostTimer=1.0;playSfx("gate");toast("RAMPE GENOMMEN · LANDE AUF DEM LEUCHTFELD")}}if(modeState.progress>=3)finishRun(true,"3 SAUBERE LANDUNGEN");if(modeState.time>=55)finishRun(false,"ZU WENIGE LANDUNGEN")}
