@@ -755,12 +755,12 @@ function buildModeShowpieces(mode,neon,gold,stone,asphalt,laneMat){
   const trailer=box("convoy trailer cargo module",3.6,2.6,6.8,0,1.35,4,material("convoy trailer paint","#bd9c60"));worldObjects.push({kind:"convoyTrailer",mesh:trailer});
  }else if(mode==="STUNT"){
   for(let i=0;i<6;i++){const x=0,z=85+i*150;const pad=ground("stunt landing pad",12,15,x,z,material("stunt landing pad "+i,i%2?"#7551a4":"#3f8e93","#8cecff",.35));pad.position.y=-.12;ring("stunt landing halo "+i,x,.2,z,9,neon)}
-  for(let z=25;z<240;z+=54){const arrow=box("stunt jump direction arrow",7,.15,1,0,.1,z,gold);arrow.rotation.y=.05}
+  for(let i=0;i<6;i++){const z=60+i*150,arrow=box("stunt jump direction arrow",7,.15,1,0,.1,z,gold);arrow.rotation.y=.05}
  }else if(mode==="BUMPER"){
   for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*21,z=Math.sin(a)*21;const bumper=BABYLON.MeshBuilder.CreateCylinder("bumper arena spring post",{height:2.5,diameter:2.1,tessellation:16},scene);bumper.position.set(x,1.1,z);bumper.material=material("bumper post "+i,i%2?"#e96e69":"#e7b65f",null,.3);spin(bumper,.45)}
   ring("bumper arena inner ring",0,.15,0,31,neon);ring("bumper arena outer ring",0,.15,0,47,gold);
  }else if(mode==="RELAY"){
-  for(let i=0;i<3;i++){const x=[-7,7,0][i],z=40+i*65;const beam=box("relay data beam",.22,7,.22,x,3.5,z,i%2?neon:gold);spin(beam,.8);ring("relay core halo "+i,x,1.5,z,4.2,i%2?gold:neon)}
+  for(let i=0;i<3;i++){const x=[-7,7,0][i],z=[140,430,720][i];const beam=box("relay data beam",.22,7,.22,x,3.5,z,i%2?neon:gold);spin(beam,.8);ring("relay core halo "+i,x,1.5,z,4.2,i%2?gold:neon)}
   const exit=box("relay extraction beacon",10,8,1,0,4,1110,neon);box("relay exit roof",13,.35,2,0,8.2,1110,gold);
  }
 }
@@ -1298,7 +1298,7 @@ function update(dt){
  else if(selectedMode==="STUNT")$("hudProgress").textContent=modeState.progress+" / 3";
  else if(selectedMode==="BUMPER")$("hudProgress").textContent=bots.filter(b=>b.alive).length+" übrig";
  else if(selectedMode==="CONVOY")$("hudProgress").textContent=Math.round(modeState.convoyHealth)+"%";
- else if(selectedMode==="DRIFT")$("hudProgress").textContent=Math.floor(modeState.score)+" / 1800";
+ else if(selectedMode==="DRIFT")$("hudProgress").textContent=Math.floor(modeState.score)+" / 3200";
  else if(selectedMode==="CITY")$("hudProgress").textContent=Math.max(0,65-Math.floor(modeState.time))+" s · "+bots.filter(b=>b.police&&b.alive).length+" COPS";
  else if(selectedMode==="TUTORIAL")$("hudProgress").textContent=Math.max(0,30-Math.floor(modeState.time))+" s";
  else $("hudProgress").textContent=Math.max(0,40-Math.floor(modeState.time))+" s";
