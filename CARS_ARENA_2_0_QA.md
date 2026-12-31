@@ -76,6 +76,7 @@ The following are real implementation/review passes performed in this session. T
 8. Added optional Slipstream Surge and Clean Landing Bonus.
 9. Pinned Babylon.js 9.40.0 and revalidated DOM references, action routes, car and mode counts, and JavaScript syntax.
 10. Added original procedural ambient synth loop and a music setting.
+11. Added showroom rotation, jump-gated stunt rings and convoy-attacker bot behavior.
 
 ## 30-point static QA matrix
 
@@ -111,6 +112,10 @@ The matrix is a set of concrete assertions, not 30 gameplay sessions:
 28. Local room preview shows five slots and clearly says local preview.
 29. Startup/runtime/WebGL error diagnostics exist.
 30. All inline JavaScript passes syntax parsing; all referenced UI IDs and action routes resolve.
+
+## Final source-level verification
+
+After the eleventh implementation pass, a separate 36-assertion static QA run passed **36/36**. This covered engine loading configuration, 10 car and 10 mode definitions, mode objectives, ability variants, delivery conditions, jump controls, local-save wiring, diagnostics, and DOM/action-handler references. This does not substitute for visual browser or hands-on device tests.
 
 ## Not verified
 
