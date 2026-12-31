@@ -229,7 +229,7 @@ h1{font-size:clamp(28px,8vw,42px);line-height:1;margin:0 0 8px;letter-spacing:.0
    <div class="unlock-item"><strong>01 · LENKEN</strong>Ziehe auf dem Spielfeld nach links oder rechts.</div>
    <div class="unlock-item"><strong>02 · SPRINGEN</strong>Tippe kurz aufs Spielfeld oder drücke Leertaste.</div>
    <div class="unlock-item"><strong>03 · FÄHIGKEIT</strong>Tippe auf SCHOCK, sobald der Hinweis erscheint.</div>
-   <div class="unlock-item"><strong>04 · POWER-UP</strong>Fahre durch das leuchtende Power-up.</div>
+   <div class="unlock-item"><strong>04 · POWER-UP</strong>Fahre in das leuchtende Power-up direkt vor dir.</div><div class="unlock-item"><strong>05 · KONTROLLE</strong>Bleib vier Sekunden sicher auf der Arena.</div>
   </div>
   <div class="actions"><button id="tutorialStart" class="btn primary">TUTORIAL STARTEN</button><button id="tutorialClose" class="btn">ZURÜCK</button></div>
  </div>
@@ -303,7 +303,7 @@ function loadProfile(){
  ['nitro','grip','shield'].forEach(k=>base.upgrades[k]=Math.max(0,Math.min(3,Math.floor(Number(base.upgrades[k])||0))));
  base.tutorialComplete=!!base.tutorialComplete;base.tutorialRewardGiven=!!base.tutorialRewardGiven;return base;
 }
-let profile=loadProfile(),garagePreviewIndex=selectedVehicleIndex,tutorialActive=false,tutorialStep=0,tutorialHold=0,tutorialAge=0,tutorialFlags={jump:false,ability:false,pickup:false},tutorialPickupSpawned=false,prismOverdriveUsed=false;
+let profile=loadProfile(),garagePreviewIndex=selectedVehicleIndex,tutorialActive=false,tutorialStep=0,tutorialHold=0,tutorialAge=0,tutorialFlags={jump:false,ability:false,pickup:false},tutorialPickupSpawned=false,tutorialPreviousExtras=false,prismOverdriveUsed=false;
 try{const savedCar=Number(localStorage.getItem('ca_vehicle'));if(Number.isInteger(savedCar)&&savedCar>=0&&savedCar<vehicleCatalog.length)selectedVehicleIndex=savedCar}catch(_e){}
 if(!profile.unlockedCars.includes((vehicleCatalog[selectedVehicleIndex]||vehicleCatalog[0]).id))selectedVehicleIndex=0;
 function saveProfile(){try{localStorage.setItem('ca_profile_underground',JSON.stringify(profile))}catch(_e){}}
@@ -347,7 +347,7 @@ function showTutorialPrompt(){
  $('tutorialCoachTitle').textContent='TUTORIAL · '+titles[tutorialStep];$('tutorialCoachText').textContent=texts[tutorialStep];$('tutorialProgressFill').style.width=(tutorialStep/5*100)+'%';
 }
 function launchTutorial(){
- hideProgressScreens();activeMode='SURVIVAL';ai='EASY';extrasEnabled=false;tutorialActive=true;tutorialStep=0;tutorialHold=0;tutorialAge=0;tutorialFlags={jump:false,ability:false,pickup:false};tutorialPickupSpawned=false;
+ hideProgressScreens();activeMode='SURVIVAL';ai='EASY';tutorialPreviousExtras=extrasEnabled;extrasEnabled=false;tutorialActive=true;tutorialStep=0;tutorialHold=0;tutorialAge=0;tutorialFlags={jump:false,ability:false,pickup:false};tutorialPickupSpawned=false;
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='SURVIVAL'));if(audioEnabled)ensureAudio();reset();
  if(player){bots=[]}
  $('tutorialCoach').style.display='block';showTutorialPrompt();toast('TUTORIAL GESTARTET · LOS GEHT’S');
@@ -359,7 +359,7 @@ function updateTutorialCoach(dt){
  else if(tutorialStep===2&&tutorialFlags.ability){tutorialStep=3;if(!tutorialPickupSpawned){const q={x:player.x+Math.sin(player.yaw)*1.5,z:player.z+Math.cos(player.yaw)*8};pickups.push({kind:'FLAME',x:q.x,z:q.z,t:0,life:80});tutorialPickupSpawned=true}playSfx('gate');showTutorialPrompt()}
  else if(tutorialStep===3&&tutorialFlags.pickup){tutorialStep=4;tutorialAge=0;playSfx('gate');showTutorialPrompt()}
  else if(tutorialStep===4&&tutorialAge>=4){
-  tutorialActive=false;$('tutorialCoach').style.display='none';profile.tutorialComplete=true;
+  tutorialActive=false;extrasEnabled=tutorialPreviousExtras;$('tutorialCoach').style.display='none';profile.tutorialComplete=true;
   if(!profile.tutorialRewardGiven){profile.credits+=350;profile.tutorialRewardGiven=true}
   saveProfile();refreshHomeProgress();toast('TUTORIAL ABGESCHLOSSEN · +350 CREDITS');finish(true,'Du kennst jetzt die Grundlagen. Dein erstes Event wartet!');return;
  }
@@ -1422,7 +1422,7 @@ $('homeShop').onclick=()=>{playSfx('select');showShop()};
 $('homeCareer').onclick=()=>{playSfx('select');showCareer()};
 $('shopClose').onclick=()=>showHome();$('careerClose').onclick=()=>showHome();$('tutorialClose').onclick=()=>showHome();
 $('tutorialStart').onclick=()=>launchTutorial();
-$('tutorialSkip').onclick=()=>{tutorialActive=false;$('tutorialCoach').style.display='none';toast('TUTORIAL ÜBERSPRUNGEN · RUNDE LÄUFT WEITER')};
+$('tutorialSkip').onclick=()=>{tutorialActive=false;extrasEnabled=tutorialPreviousExtras;$('tutorialCoach').style.display='none';toast('TUTORIAL ÜBERSPRUNGEN · RUNDE LÄUFT WEITER')};
 $('shopItems').addEventListener('click',e=>{const car=e.target.closest('[data-buy-car]'),up=e.target.closest('[data-buy-upgrade]');if(car)buyCar(car.dataset.buyCar);if(up)buyUpgrade(up.dataset.buyUpgrade)});
 $('garageChoose').onclick=()=>{
  const v=vehicleCatalog[garagePreviewIndex]||currentVehicle();
