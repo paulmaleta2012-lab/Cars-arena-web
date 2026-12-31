@@ -117,6 +117,7 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
     <span class="credit-pill" id="credits">◈ 350 CREDITS</span>
     <span id="saveNote">PROFIL LOKAL GESPEICHERT</span>
     <button class="btn" id="audioToggle">TON: AN</button>
+    <button class="btn" id="audioToggle">TON: AN</button>
     <button class="btn" id="openLobby">ROOM LOBBY</button>
     <button class="btn" id="openTutorial">TUTORIAL</button>
     <button class="btn" id="runQA">4 QA-REVIEWS</button>
@@ -487,7 +488,7 @@ function updateGates(){
 function updateMode(dt){
  const p=player.root.position,mode=selectedMode;
  if(mode==="DROP"){updateTiles(dt);if(Math.abs(p.x)>17||p.z>35||p.z<-24)finishRun(false,"ARENA VERLASSEN");if(modeState.time>=40)finishRun(true,"HEX-ARENA ÜBERLEBT")}
- if(mode==="CITY"){modeState.heat=Math.min(3,modeState.time/24);if(modeState.time>11&&bots.length<2)spawnBot("VORTEX",p.x+8,p.z+24,true);if(modeState.time>23&&bots.length<3)spawnBot("RAPTOR",p.x-8,p.z+32,true);if(modeState.time>38&&bots.length<4)spawnBot("TITAN",p.x+10,p.z+40,true);if(modeState.time>52&&bots.length<5)spawnBot("ECHO",p.x-9,p.z+45,true);if(modeState.time>=65)finishRun(true,"VERFOLGUNG ABGESCHÜTTELT")}
+ if(mode==="CITY"){if(modeState.health>=4){finishRun(false,"ZU VIELE VERKEHRSKONTAKTE");return}modeState.heat=Math.min(3,modeState.time/24);if(modeState.time>11&&bots.length<2)spawnBot("VORTEX",p.x+8,p.z+24,true);if(modeState.time>23&&bots.length<3)spawnBot("RAPTOR",p.x-8,p.z+32,true);if(modeState.time>38&&bots.length<4)spawnBot("TITAN",p.x+10,p.z+40,true);if(modeState.time>52&&bots.length<5)spawnBot("ECHO",p.x-9,p.z+45,true);if(modeState.time>=65)finishRun(true,"VERFOLGUNG ABGESCHÜTTELT")}
  if(mode==="DRIFT"){const amount=Math.abs(steer)*(driftOn?2.1:1)*p.z; if(driftOn&&player.speed>8){modeState.score+=dt*(34+Math.abs(steer)*62);if(Math.random()<dt*.8)playSfx("drift")}if(modeState.time>=55&&modeState.score>=1800)finishRun(true,"DRIFT-ZIEL ERREICHT");if(modeState.time>=55&&modeState.score<1800)finishRun(false,"ZU WENIG DRIFT-PUNKTE");if(modeState.progress>=8)finishRun(true,"ALLE DRIFT-GATES GETROFFEN")}
  if(mode==="DOZER"){if(dozerRoot){modeState.wallZ+=dt*(boostTimer>0?15.7:17.2);dozerRoot.position.z=modeState.wallZ;if(p.z-modeState.wallZ<9)finishRun(false,"ABRISSWAND HAT DICH EINGEHOLT")}if(modeState.time>=40)finishRun(true,"BAUSTELLENRUN GESCHAFFT")}
  if(mode==="MONEY"){if(pickups.length===0||modeState.progress>=5&&p.z>235)finishRun(modeState.progress>=5,modeState.progress>=5?"ALLE PAKETE ABGELIEFERT":"LIEFERUNG UNVOLLSTÄNDIG");if(modeState.time>=60)finishRun(false,"LIEFERZEIT ABGELAUFEN")}
@@ -560,14 +561,15 @@ bindHold("leftBtn",-1);bindHold("rightBtn",1);
 $("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();jumpPlayer()});
 $("abilityBtn").addEventListener("pointerdown",e=>{e.preventDefault();activateAbility()});
 $("slideBtn").addEventListener("pointerdown",e=>{e.preventDefault();driftOn=!driftOn;$("slideBtn").classList.toggle("special",driftOn);toast(driftOn?"SLIDE AKTIV":"SLIDE AUS")});
-$("pauseBtn").addEventListener("click",()=>{if(!gameActive)return;paused=!paused;$("pauseBtn").innerHTML=paused?"▶ WEITER<small>FAHRT</small>":"Ⅱ PAUSE<small>MENÜ</small>";if(paused)toast("PAUSE · ERNEUT TIPPEN ZUM WEITERSPIELEN")});
+$("pauseBtn").addEventListener("click",()=>{if(!gameActive)return;paused=!paused;if(paused)stopEngineAudio();else startEngineAudio();$("pauseBtn").innerHTML=paused?"▶ WEITER<small>FAHRT</small>":"Ⅱ PAUSE<small>MENÜ</small>";if(paused)toast("PAUSE · ERNEUT TIPPEN ZUM WEITERSPIELEN")});
 $("renderCanvas").addEventListener("pointerdown",e=>{if(!gameActive||e.target.closest("button"))return;drag={x:e.clientX,base:steer};$("renderCanvas").setPointerCapture(e.pointerId)});
 $("renderCanvas").addEventListener("pointermove",e=>{if(!drag||!gameActive)return;const dx=e.clientX-drag.x;steer=clamp(dx/(innerWidth*.22),-1,1)});
 function releaseDrag(){if(drag){drag=null;steer=0}}$("renderCanvas").addEventListener("pointerup",releaseDrag);$("renderCanvas").addEventListener("pointercancel",releaseDrag);
 window.addEventListener("keydown",e=>{keyboard[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();jumpPlayer()}if(e.key.toLowerCase()==="q")activateAbility();if(e.key.toLowerCase()==="p"&&gameActive)paused=!paused});
 window.addEventListener("keyup",e=>{delete keyboard[e.key.toLowerCase()]});
 $("playSelected").onclick=()=>{if(!saveData.tutorialDone){showScreen("tutorialScreen");return}beginPlay(selectedMode)};
-$("openGarage").onclick=openGarage;$("openShop").onclick=openShop;$("openTutorial").onclick=()=>showScreen("tutorialScreen");$("openLobby").onclick=openLobby;$("runQA").onclick=showQA;$("closeQA").onclick=()=>$("qaPanel").style.display="none";
+$("audioToggle").onclick=()=>{audioOn=!audioOn;$("audioToggle").textContent=audioOn?"TON: AN":"TON: AUS";if(!audioOn)stopEngineAudio();else if(gameActive&&!paused)startEngineAudio()};
+ $("openGarage").onclick=openGarage;$("openShop").onclick=openShop;$("openTutorial").onclick=()=>showScreen("tutorialScreen");$("openLobby").onclick=openLobby;$("runQA").onclick=showQA;$("closeQA").onclick=()=>$("qaPanel").style.display="none";
 $("carPrev").onclick=()=>cycleCar(-1);$("carNext").onclick=()=>cycleCar(1);$("garagePrev").onclick=()=>cycleCar(-1);$("garageNext").onclick=()=>cycleCar(1);
 $("selectCar").onclick=()=>{if(saveData.ownedCars.includes(saveData.selectedCar)){toast(currentCar().name+" AUSGEWÄHLT");showScreen("homeScreen")}else toast("DIESES AUTO MUSS ERST GEKAUFT WERDEN")};
 $("buyCar").onclick=()=>{const v=currentCar();if(saveData.ownedCars.includes(v.id)){toast("BEREITS FREIGESCHALTET");return}buyVehicle(v.id);showScreen("homeScreen")};
