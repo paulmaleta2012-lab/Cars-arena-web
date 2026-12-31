@@ -100,10 +100,28 @@ This is not 30 complete play sessions, not 30 iterations of code modification, a
 
 The original 36-assertion source-level QA run passed **36/36** before the latest garage/industrial changes. The JavaScript parser was rerun after every subsequent code commit, including the final clamp fix. The 30-scenario in-game QA runner is included for a full runtime pass on the target browser, but its results have not been executed in this session. This covered engine loading configuration, 10 car and 10 mode definitions, mode objectives, ability variants, delivery conditions, jump controls, local-save wiring, diagnostics, and DOM/action-handler references. This does not substitute for visual browser or hands-on device tests.
 
+## Iteration 13 — showroom and environment art
+
+- Built a complete 3D garage room with lit turntable, floor rings, display panels, support pillars and rim/key lighting.
+- Added more detailed city storefront/building faces, street signage, side avenues and industrial scenery including a procedural tower crane, tire stacks, scaffolding, flashing police lights, animated Dozer beacons and dust.
+- The 3D world remains procedurally modelled and still needs real screenshot/device visual review.
+
+## Iteration 14 — guided tutorial and career path
+
+- Replaced the tutorial's one-click time-trial launch with four guided steps: steering, active ability, jump/landing and three checkpoints. Completion is saved only after the final step.
+- Added four reputation-unlocked career events with distinct crews, districts and mode assignments: Neon Vultures, Quarry Kings, Skybreak and Afterglow.
+- Added local progress normalization for older saved settings and progression objects.
+
+## Iteration 15 — objective-based event results
+
+- Win status now depends on the objective for each mode, not merely on the round ending. Timeouts without enough checkpoints, rings, deliveries or eliminations are losses.
+- Added an explicit missing helper check for the dash ability's coordinate clamp.
+- Revalidated JavaScript syntax after these changes.
+
 ## Not verified
 
 - Actual browser/WebGL visual output was not screenshot-tested in this session.
-- The game was not personally played on the user's Android phone, and the 120 in-game scenario assertions were not executed here because this session did not have a live Babylon.js browser runtime.
+- The game was not personally played on the user's Android phone, and the in-game 120-assertion runner was not executed here because this session did not have a live Babylon.js browser runtime. The runner is available from the main menu for an in-browser check.
 - Real remote multiplayer is not implemented.
 - Human fun, control comfort, fair difficulty and mode replay value need user playtesting.
 - CDN availability and mobile GPU performance may vary by device/network.
@@ -120,7 +138,7 @@ Changes added after the initial 11 prototype passes:
 
 ### Embedded 30-cycle QA runner
 
-The main menu now exposes a QA runner with four named review suites: Code Architect, Graphics Reviewer, Gameplay Designer and Bug Hunter. One run repeats each suite 30 times, giving 120 in-game assertions. The report lists any failed assertions and is shown in the diagnostic panel.
+The main menu exposes a QA runner with four named review suites: Code Architect, Graphics Reviewer, Gameplay Designer and Bug Hunter. One run executes 30 distinct car/mode/steering scenarios, and all four roles inspect each scenario, producing up to 120 deterministic assertions. The report lists failed assertions, appears in the diagnostic panel, can be copied, and is saved locally.
 
 This is a deterministic in-game test runner, not four independent autonomous LLM agents. Its graphics suite verifies scene/mesh structure, not subjective visual quality. It does not replace real browser testing or human playtesting.
 
