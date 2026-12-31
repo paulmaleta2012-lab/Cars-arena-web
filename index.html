@@ -315,6 +315,8 @@ function buildDozerWall(){
   for(let k=0;k<5;k++)cylinder("dozer track roller",new B.Vector3(side*15.45,.98,-3.3+k*1.55),1.25,.36,mats.white,root,new B.Vector3(0,0,Math.PI/2));
   box("dozer side armor",new B.Vector3(side*10.4,2.35,-.3),[1.2,3.1,6.2],mats.orange,root);
   sphere("dozer headlight",new B.Vector3(side*12.2,3.35,5.05),1.05,mats.gold,root);
+  sphere("dozer beacon red",new B.Vector3(side*2.7,6.83,-1.35),.52,mats.policeRed,root);
+  sphere("dozer beacon blue",new B.Vector3(side*3.6,6.83,-1.35),.52,mats.policeBlue,root);
   box("dozer warning bar",new B.Vector3(side*5.2,6.8,-1.4),[.45,.22,1.2],mats.red,root);
  }
  for(let x=-15;x<=15;x+=5)box("dozer blade tooth",new B.Vector3(x,1.78,5.15),[1.3,.55,.8],mats.white,root);
@@ -334,7 +336,7 @@ function startGame(mode){
  camera.position.set(0,7,-16);camera.setTarget(new B.Vector3(0,1,7));$("panelModes").classList.add("hidden");document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$("hud").style.display="block";$("brand").classList.add("hidden");$("modeLabel").innerHTML=modes.find(m=>m[0]===mode)[1]+" <b>LIVE</b>";$("objectiveTitle").textContent=modes.find(m=>m[0]===mode)[1];$("objectiveText").textContent=modeObjective(mode);$("abilityButton").style.display="block";$("jumpButton").style.display=["drift","money","relay","bumper"].includes(mode)?"none":"block";$("driftButton").style.display=mode==="drift"?"block":"none";$("touchHint").style.display="block";sound("button");showToast("3 · 2 · 1 · GO");}
 function modeObjective(mode){return ({drop:"Bleib auf den Tiles und überlebe die Runde.",city:"Täusche die Polizei und halte Abstand.",drift:"Baue saubere Drift-Kombos auf.",dozer:"Bleib vor der Abrisswand und weiche Hindernissen aus.",money:"Sammle 8 Geldpakete und erreiche die Lieferzone.",rush:"Fahre durch alle Checkpoints.",convoy:"Halte den Konvoi zusammen.",stunt:"Triff die Trick-Ringe und lande sauber.",bumper:"Schiebe vier Rivalen aus der Plattform.",relay:"Hole das Paket und liefere es am Ziel ab."})[mode]}
 function spawnPolice(){police=[];spawnPoliceUnit(0,-6,-18)}
-function spawnPoliceUnit(i,x,z){let root=makeCar(8,null,.9);root.position.set(x,0,z);addShadow(root);police.push({root,x:x,z:z,speed:25+i*1.6,stun:0,side:i%2?1:-1,id:i,lockX:x,lockZ:z,lockTime:0,decoyLocked:false})}
+function spawnPoliceUnit(i,x,z){let root=makeCar(8,null,.9);root.position.set(x,0,z);let redLight=box("police red lightbar",new B.Vector3(-.25,1.42,-.22),[.34,.16,.3],mats.policeRed,root);let blueLight=box("police blue lightbar",new B.Vector3(.25,1.42,-.22),[.34,.16,.3],mats.policeBlue,root);box("police push bumper",new B.Vector3(0,.35,1.38),[1.45,.24,.22],mats.white,root);addShadow(root);police.push({root,x:x,z:z,speed:25+i*1.6,stun:0,side:i%2?1:-1,id:i,lockX:x,lockZ:z,lockTime:0,decoyLocked:false,redLight,blueLight})}
 function showToast(t){let el=$("toast");el.textContent=t;el.style.opacity=1;clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.style.opacity=0,1100)}
 function jumpCar(){if(!gameActive||paused||!player||player.air>0)return;if(activeMode==="drift"||activeMode==="money"||activeMode==="relay"||activeMode==="bumper")return;player.air=1.15;player.speed=Math.max(player.speed,activeMode==="stunt"?32:18);sound("jump");showToast("AIR TIME");}
 function startCityDecoy(){
@@ -425,6 +427,9 @@ function updatePolice(dt){
  if(modeData.nextPoliceSpawn===undefined)modeData.nextPoliceSpawn=10;
  if(gameTime>=modeData.nextPoliceSpawn&&police.length<6){spawnPoliceUnit(police.length,(police.length%2?1:-1)*10,player.z-45);modeData.nextPoliceSpawn=gameTime+Math.max(8,16-police.length);}
  police.forEach((p,i)=>{
+  let flash=Math.sin(gameTime*15+i*.7)>0;
+  p.redLight.material.emissiveColor=flash?new B.Color3(1,.02,.02):new B.Color3(.015,0,0);
+  p.blueLight.material.emissiveColor=flash?new B.Color3(.01,.02,.18):new B.Color3(.03,.25,1);
   if(p.stun>0){p.stun-=dt;return}
   let targetX,targetZ;
   if(cityDecoyTime>0&&cityDecoyRoot){
@@ -444,6 +449,8 @@ function updatePolice(dt){
 function updateHazards(dt){hazards.forEach(h=>{if(h.used)return;if(Math.abs(player.x-h.x)<h.r+1.3&&Math.abs(player.z-h.z)<h.r+2){h.used=true;if(h.type==="boost"){boostTime=2.5;score+=100;sound("ability")}else if(h.type==="jump"){player.air=1.2;sound("jump");score+=50}else if(h.type==="mud"||h.type==="oil"){player.speed*=.68;player.slip+=.18;sound("hit")}else{player.speed*=.74;modeData.damage+=9;sound("hit")}}});
  if(activeMode==="dozer"&&modeData.wall){
   modeData.wall.z+=modeData.wall.speed*dt;modeData.wall.mesh.position.z=modeData.wall.z;
+  modeData.wall.mesh.getChildMeshes().forEach((m,i)=>{if(m.name.includes("dozer beacon"))m.material.emissiveColor=Math.sin(gameTime*13+i)>0?new B.Color3(1,.12,.02):new B.Color3(.025,.003,.001)});
+  modeData.wall.dustTimer=(modeData.wall.dustTimer||0)-dt;if(modeData.wall.dustTimer<=0){modeData.wall.dustTimer=.17;for(let n=0;n<3;n++){let dust=sphere("dozer dust",new B.Vector3((Math.random()-.5)*27,.2+Math.random()*.7,modeData.wall.z-4-Math.random()*2),.55+Math.random()*.9,mats.concrete,modeRootNode);setTimeout(()=>{if(dust&&!dust.isDisposed())dust.dispose()},720)}}
   if(modeData.wall.z>player.z-12){
    if(player.wallBuffer>0){player.wallBuffer=0;modeData.wall.z=player.z-27;modeData.wall.mesh.position.z=modeData.wall.z;player.speed=Math.max(player.speed,27);showToast("PANZER-PUFFER · DU HAST NOCH EINE CHANCE");sound("hit");}
    else{player.health=0;finishGame(true)}
