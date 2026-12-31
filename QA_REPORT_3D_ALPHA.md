@@ -9,10 +9,10 @@
 
 | Prüfrolle | Tests | Ergebnis |
 |---|---:|---:|
-| Code Architect | 4 | PASS |
+| Code Architect | 5 | PASS |
 | Graphics Reviewer | 5 | PASS |
 | Gameplay Designer | 9 | PASS |
-| Bug Hunter | 6 | PASS |
+| Bug Hunter | 5 | PASS |
 | **Gesamt** | **24** | **24/24 PASS** |
 
 ### Code Architect
