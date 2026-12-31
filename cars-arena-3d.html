@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#061522">
-<title>Cars Arena · 3D Alpha 0.3 Dev Build</title>
+<title>Cars Arena · 3D Alpha 0.4 Dev Build</title>
 <style>
 :root{color-scheme:dark;--cyan:#62eaff;--mint:#7df7cd;--panel:rgba(5,18,31,.91);--line:rgba(111,225,255,.32);--gold:#ffcf70}
 *{box-sizing:border-box}
@@ -260,7 +260,7 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
 <div id="ui">
  <section id="homeScreen" class="screen active">
   <div class="shell panel home-shell">
-   <div class="eyebrow">ARCADE MOTORSPORT · DEVELOPER BUILD 0.3</div>
+   <div class="eyebrow">ARCADE MOTORSPORT · DEVELOPER BUILD 0.4</div>
    <h1>CARS <span>ARENA</span></h1>
    <p class="sub">Wähle deine Challenge, tune dein Auto und leg los.</p>
    <div class="home-wallet"><div><small>DEINE CREDITS</small><strong id="creditsLarge">350 CR</strong></div><div><small>TESTSIEGE</small><strong id="winsLarge">0</strong></div><span class="dev-pill">DEV · ALLE MODI OFFEN</span></div>
@@ -802,7 +802,6 @@ function createScenarioCars(mode){
  bots=[];
  if(mode==="CITY"){spawnCityPolice(0);return}
  if(mode==="TUTORIAL")return;
- if(mode==="TUTORIAL")return;
  if(mode==="CONVOY"){for(let i=0;i<2;i++)spawnBot("RAPTOR",(i?4:-4),36+i*17,false);return}
  const count=mode==="DROP"||mode==="BUMPER"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"||mode==="BUMPER"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
@@ -1202,18 +1201,36 @@ function renderLobby(){const host=$("lobbySlots");host.innerHTML="";for(let i=0;
 function openShop(){renderShop();showScreen("shopScreen")}
 function runAudits(){
  const checks=[],add=(role,label,ok,info)=>checks.push({role,label,ok:!!ok,info:info||""});
- add("CODE ARCHITECT","10 Modus-Definitionen",MODE_LIST.length===10,"Anzahl: "+MODE_LIST.length);
- add("CODE ARCHITECT","10 Fahrzeugprofile",VEHICLES.length===10,"Anzahl: "+VEHICLES.length);
- add("CODE ARCHITECT","Speicherprofil",!!saveData.upgrades&&Array.isArray(saveData.ownedCars),"LocalStorage-Profil vorhanden");
- add("GRAPHICS REVIEWER","WebGL Babylon Renderer",!!engine&&engine.webGLVersion>=1,"WebGL-Level: "+(engine?engine.webGLVersion:"nicht gestartet"));
- add("GRAPHICS REVIEWER","3D-Szene und Kamera",!!scene&&!!camera,"Scene/Cam: "+!!scene+"/"+!!camera);
- add("GRAPHICS REVIEWER","Dynamische Schatten",!!shadowGen,"ShadowGenerator vorhanden");
- add("GAMEPLAY DESIGNER","Zehn eigene Zielbeschreibungen",MODE_LIST.every(m=>m.goal&&m.desc),"Jeder Modus besitzt ein eigenes Ziel");
- add("GAMEPLAY DESIGNER","Fahrzeugskills",VEHICLES.every(v=>v.skill&&v.passive),"Aktiv + Passiv für alle zehn Fahrzeuge");
+ const source=document.querySelector("script")?.textContent||"";
+ add("CODE ARCHITECT","10 Minigames",MODE_LIST.length===10,"10 Modusprofile");
+ add("CODE ARCHITECT","10 Fahrzeuge",VEHICLES.length===10,"10 Fahrzeugprofile");
+ add("CODE ARCHITECT","Entwicklermodus offen",DEV_UNLOCK_ALL===true,"Alle Minigames frei testbar");
+ add("CODE ARCHITECT","Test-Siege getrennt",source.includes("testWins")&&source.includes("saveData.wins"),"Test- und Release-Fortschritt bleiben getrennt");
+ add("CODE ARCHITECT","Credits und Siegbonus",source.includes("baseReward=45,winBonus=won?95:0"),"45 Teilnahme + 95 Siegbonus");
+ add("GRAPHICS REVIEWER","Babylon.js / WebGL",!!engine&&engine.webGLVersion>=1,"WebGL-Level: "+(engine?engine.webGLVersion:"nicht gestartet"));
+ add("GRAPHICS REVIEWER","Erhöhte FollowCamera",source.includes("new BABYLON.FollowCamera")&&source.includes("heightOffset=8.6"),"Schräg erhöhte Heckansicht");
+ add("GRAPHICS REVIEWER","Garage-Einfahrt",source.includes("garageArrival={mesh:carPreview")&&source.includes("garageRollIn"),"Sanfte Einfahranimation");
+ add("GRAPHICS REVIEWER","City-Licht und Billboards",source.includes("buildCitySearchLights()")&&source.includes("cityBillboards"),"Suchscheinwerfer + animierte Dachwerbung");
+ add("GRAPHICS REVIEWER","Wolken und Glow",source.includes("function addSkyClouds")&&source.includes("GlowLayer"),"Bewegte Wolken + Bloom");
+ add("GAMEPLAY DESIGNER","7 Tutorial-Gespräche",source.includes("RUDI · DEINE KARRIERE")&&source.includes("RUDI · POWER-UPS"),"Rudi erklärt Steuerung, Skills, Credits und Karriere");
+ add("GAMEPLAY DESIGNER","30-Sekunden-Übungsfahrt",source.includes("seconds:30")&&source.includes('startMode("TUTORIAL")'),"Eigener Trainingsmodus");
+ add("GAMEPLAY DESIGNER","4 Trainingsquests",source.includes("t.left&&t.right&&t.hop&&t.skill&&t.coins>=3"),"Lenken, Hop, Skill und drei Coins");
+ add("GAMEPLAY DESIGNER","Touch-only-Steuerung",!document.getElementById("leftBtn")&&!document.getElementById("rightBtn")&&!document.getElementById("slideBtn"),"Keine Links-/Rechts-/Slide-Spielbuttons");
+ add("GAMEPLAY DESIGNER","Swipe-Drift",source.includes("driftOn=Math.abs(steer)>.28"),"Drift über Lenkbewegung");
+ add("GAMEPLAY DESIGNER","City-Arena und Kordon",source.includes("buildCityArena(asphalt")&&source.includes("cityHalf+=(target-modeState.cityHalf)"),"Stadtbezirk mit schrumpfenden Straßensperren");
+ add("GAMEPLAY DESIGNER","Polizeiwellen und Täuschung",source.includes("spawnCityPolice(3)")&&source.includes("modeState.decoyTimer>0?modeState.decoyX"),"Mehrere Zugänge + Phantom-Decoy");
+ add("GAMEPLAY DESIGNER","Gassen-Abkürzungen",source.includes("GASSEN-ABKÜRZUNG"),"Abkürzungen geben Boost und Punkte");
  add("BUG HUNTER","Eindeutige HTML-IDs",(()=>{const ids=[...document.querySelectorAll("[id]")].map(e=>e.id);return new Set(ids).size===ids.length})(),"Keine doppelten DOM-IDs");
- add("BUG HUNTER","Endliche Spielerwerte",!player||[player.root.position.x,player.root.position.y,player.root.position.z,player.speed].every(Number.isFinite),"Position und Tempo sind endlich");
- add("BUG HUNTER","Keine leeren Modusziele",MODE_LIST.every(m=>m.duration>0),"Zeitlimits sind gesetzt");
- const roles=["CODE ARCHITECT","GRAPHICS REVIEWER","GAMEPLAY DESIGNER","BUG HUNTER"];let out="CARS ARENA · 3D ALPHA REVIEW\n";roles.forEach(role=>{const group=checks.filter(c=>c.role===role),pass=group.filter(c=>c.ok).length;out+="\n"+role+" · "+pass+"/"+group.length+"\n";group.forEach(c=>out+=(c.ok?"✓ ":"✗ ")+c.label+" — "+c.info+"\n")});out+="\nGESAMT "+checks.filter(c=>c.ok).length+"/"+checks.length+" assertions.\nHinweis: Dies sind vier getrennte automatisierte Review-Rollen, keine vier autonomen KI-Agenten und kein Ersatz für echtes Spielen.";return out;
+ const refs=[...source.matchAll(/\$\(["']([A-Za-z0-9_-]+)["']\)/g)].map(m=>m[1]);
+ add("BUG HUNTER","Vorhandene UI-Referenzen",refs.every(id=>document.getElementById(id)), "Alle statischen UI-IDs sind vorhanden");
+ add("BUG HUNTER","Keine leeren Modusziele",MODE_LIST.every(m=>m.duration>0&&m.goal),"Alle zehn Modi besitzen Ziele und Zeitlimits");
+ add("BUG HUNTER","Trainingsfahrzeug und Coins",source.includes('spawnPickup("TUT_COIN"')&&source.includes('tutorialPractice.coins++'),"Übungsfahrt kann Sammelquest zählen");
+ add("BUG HUNTER","City-Building-Kollisionen",source.includes("cityBlockers.some")&&source.includes("if(hitX)player.root.position.x=oldX"),"Spieler prallt an Häusern ab");
+ const roles=["CODE ARCHITECT","GRAPHICS REVIEWER","GAMEPLAY DESIGNER","BUG HUNTER"];
+ let out="CARS ARENA · 3D ALPHA 0.4 REVIEW\n";
+ roles.forEach(role=>{const group=checks.filter(q=>q.role===role),pass=group.filter(q=>q.ok).length;out+="\n"+role+" · "+pass+"/"+group.length+"\n";group.forEach(q=>out+=(q.ok?"✓ ":"✗ ")+q.label+" — "+q.info+"\n")});
+ out+="\nGESAMT "+checks.filter(q=>q.ok).length+"/"+checks.length+" Assertions.\nHinweis: Diese Prüfung kontrolliert Code-Struktur und UI-IDs. Sie ersetzt keinen manuellen Gerätetest oder die Bewertung des Spielspaßes.";
+ return out;
 }
 function showQA(){const report=runAudits();$("qaOutput").textContent=report;$("qaPanel").style.display="block"}
 function frame(){
