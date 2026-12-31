@@ -25,19 +25,19 @@
 
 - 10 procedural 3D vehicle silhouettes: Raptor, Titan, Volt, Badger, Apex, Wraith, Mammoth, Phantom, Bruiser and Comet.
 - Garage with car-by-car stats, active ability and passive trait, set inside a 3D showroom with turntable, neon rings, display screens, columns and lighting.
-- Career/story introduction: Rise of the Underground.
-- Driving academy / training entry.
+- Career/story introduction: Rise of the Underground, with four reputation-unlocked crew missions across Downtown, the Industrial Zone, Rooftops and Harbor.
+- Guided four-step driving academy: steering, active ability, jump/landing and checkpoint driving. Completion is saved after all steps.
 - Ten selectable mode prototypes: Drop Arena, City Escape, Drift District, Dozer Run, Money Job, Checkpoint Rush, Convoy Guard, Stunt Lab, Bumper Arena and Relay Heist.
 - Per-mode handling and active-ability variants.
 - Two optional gameplay extras in Settings: Slipstream Surge and Clean Landing Bonus.
 - Synthesized sound effects, generated ambient music, adaptive engine tone, animated police sirens, Dozer warning beacons/dust and a copyable startup/runtime diagnostic report.
-- A 30-scenario QA runner: 30 different car/mode/steering combinations checked by four named QA roles (up to 120 assertions).
+- A 30-scenario QA runner: 30 different car/mode/steering combinations checked by four named QA roles (up to 120 deterministic assertions); the runner is available from the main menu and saves a copyable report.
 
 ## Important limitations (read before testing)
 
 - **Online multiplayer is not live yet.** The Online Lobby currently demonstrates a local five-slot room preview with bot-filled slots. This static GitHub Pages build has no WebSocket game server and does not connect real remote players. The UI labels this as a local preview.
-- The story is currently an introductory narrative screen, not a fully animated branching campaign.
-- The tutorial currently provides concise instructions and starts a checkpoint-training session. It is not yet a complete step-by-step tutorial with guided triggers.
+- The story has an introductory narrative and four reputation-unlocked crew missions, but no branching dialogue or full cinematic cutscenes yet.
+- The tutorial has four guided steps and saves completion after the checkpoint exercise. Voice guidance and more advanced driving lessons are not implemented yet.
 - All ten modes have an entry point and core objective logic, but several are early prototypes and need further playtesting, balancing, level design and unique feedback. In particular Convoy Guard, Stunt Lab and Relay Heist need deeper mission scripting.
 - Vehicle and environment meshes are generated procedurally. They are genuine Babylon.js 3D objects, but they are not yet detailed production assets or imported artist-made models.
 - The build has passed source-level syntax and configuration checks. It has **not** been validated by a full human playtest on the user's Samsung phone in this session. No claim is made that the game is already polished or guaranteed fun.
