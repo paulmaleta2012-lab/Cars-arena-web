@@ -348,7 +348,7 @@ h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
     <p id="tutorialText" aria-live="polite">Hey! Schön, dass du da bist. Ich zeige dir kurz, wie Cars Arena funktioniert.</p>
    </div>
    <div class="tutorial-footer">
-    <button class="btn" id="tutorialSkip">SPÄTER</button>
+    <button class="btn" id="tutorialSkip">DIREKT ÜBEN</button>
     <button class="btn primary" id="tutorialNext">WEITER ›</button>
    </div>
   </div>
@@ -631,7 +631,7 @@ function buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat){
   box("crosswalk stripe",1.15,.035,3.8,i*1.65,-.14,cross-9,lineMat);
   box("crosswalk stripe",1.15,.035,3.8,i*1.65,-.14,cross+9,lineMat);
  }
- const blocks=[[-33,-33,17,17,23],[33,-33,17,17,18],[-33,33,17,17,19],[33,33,17,17,26],[-33,0,13,16,15],[33,0,13,16,21],[0,-33,16,13,16],[0,33,16,13,20]];
+ const blocks=[[-33,-33,17,17,23],[33,-33,17,17,18],[-33,33,17,17,19],[33,33,17,17,26]];
  blocks.forEach((b,i)=>createCityBuilding(b[0],b[1],b[2],b[3],b[4],i));
  for(let i=0;i<12;i++){
   const a=i*Math.PI/6,x=Math.cos(a)*43,z=Math.sin(a)*43;
@@ -677,7 +677,7 @@ function updateCityArena(dt){
 function spawnCityPolice(wave){
  const spawns=[[[0,-43],[0,43]],[[-43,0],[43,0]],[[-43,-21],[43,21]],[[43,-21],[-43,21]]];
  const row=spawns[Math.min(wave,spawns.length-1)],models=[["BLITZ","RAPTOR"],["VORTEX","FROST"],["BASTION","NOVA"],["TITAN","PHANTOM"]];
- row.forEach((p,i)=>{const id=models[Math.min(wave,models.length-1)][i%2];spawnBot(id,p[0],p[1],true);const bot=bots[bots.length-1];bot.policeWave=wave;bot.policeSpeed=wave>=2?9.3:8.1});
+ row.forEach((p,i)=>{const id=models[Math.min(wave,models.length-1)][i%2];spawnBot(id,p[0],p[1],true);const bot=bots[bots.length-1];bot.policeWave=wave;bot.policeSpeed=wave>=2?12.4:10.1});
 }
 function setupScene(mode,menuOnly){
  if(scene){scene.dispose();scene=null}clouds=[];scene=new BABYLON.Scene(engine);
@@ -711,7 +711,7 @@ function setupScene(mode,menuOnly){
   spawnPickup("SHIELD",18,-18,gold,neon);spawnPickup("BOOST",-18,18,gold,neon);
  }else if(mode==="TUTORIAL"){
   const pad=ground("wide training platform",100,620,0,285,material("training pad surface","#475d5b","#182622",.88));pad.position.y=-.23;
-  const track=ground("tutorial practice lane",30,600,0,285,roadMatSafe());track.position.y=-.18;
+  const track=ground("tutorial practice lane",78,600,0,285,roadMatSafe());track.position.y=-.18;
   for(let z=8;z<580;z+=16){box("training lane marker",.16,.025,4,0,-.12,z,laneMat);box("training shoulder marker",.14,.025,3,-14,-.12,z,gold);box("training shoulder marker",.14,.025,3,14,-.12,z,gold)}
   for(let i=0;i<8;i++){const side=i%2?1:-1,z=16+i*20,x=side*(7+(i%3)*2);const cone=BABYLON.MeshBuilder.CreateCylinder("training cone",{height:1.55,diameterTop:.12,diameterBottom:.95,tessellation:8},scene);cone.position.set(x,.5,z);cone.material=material("training cone orange","#ea8b51","#8c341a",.4);box("training cone stripe",.58,.12,.58,x,.72,z,material("training cone stripe","#f4ead5"),null)}
   [45,105,165].forEach((z,i)=>spawnPickup("TUT_COIN",z,[0,-6,6][i],gold,neon));
