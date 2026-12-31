@@ -4,36 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071728">
-<title>Cars Arena Web 0.9</title>
-<style>html,body{margin:0;width:100%;height:100%;background:#061322;color:#eefaff;font:16px system-ui}#loading{height:100%;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style>
+<title>Cars Arena Web 1.1</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:#061322;color:#eefaff;font:16px system-ui}
+#loading{height:100%;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
+</style>
 </head>
 <body>
-<div id="loading">CARS ARENA WEB 0.9<br>Spiel wird geladen …</div>
+<div id="loading">CARS ARENA WEB 1.1<br>Spiel wird geladen …</div>
 <script>
 (async()=>{
  try{
-  const names=[
-   "game09p01.txt","game09p02.txt","game09p03.txt","game09p04.txt",
-   "game09p05.txt","game09p06.txt","game09p07.txt","game09p08.txt",
-   "game09p09.txt","game09p10.txt","game09p11.txt","game09p11tail.txt",
-   "game09p12.txt","game09p13.txt","game09p14.txt","game09p15.txt",
-   "game09p16.txt"
-  ];
+  const names=["v11p01.txt","v11p02.txt","v11p03.txt","v11p04.txt","v11p05.txt","v11p06.txt","v11p07.txt","v11p08.txt","v11p09.txt","v11p10.txt","v11p11.txt","v11p12.txt","v11p13.txt"];
   const parts=await Promise.all(names.map(async name=>{
-   const r=await fetch("./"+name+"?v=09b",{cache:"no-store"});
+   const r=await fetch("./"+name+"?v=11",{cache:"no-store"});
    if(!r.ok) throw new Error("Spieldatei "+name+" nicht erreichbar ("+r.status+")");
    return (await r.text()).trim();
   }));
   const encoded=parts.join("");
-  if(encoded.length!==42696) throw new Error("Spieldaten unvollständig: "+encoded.length+" Zeichen");
+  if(encoded.length!==60932) throw new Error("Spieldaten unvollständig: "+encoded.length+" Zeichen");
   const binary=atob(encoded),bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
   if(!("DecompressionStream" in window)) throw new Error("Dein Browser unterstützt das benötigte Komprimierungsformat nicht.");
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const html=await new Response(stream).text();
-  document.open();document.write(html);document.close();
+  const game=await new Response(stream).text();
+  if(!game.includes("Cars Arena")||!game.includes("</html>")) throw new Error("Die Spieldatei ist beschädigt.");
+  document.open();document.write(game);document.close();
  }catch(error){
-  document.getElementById("loading").textContent="Cars Arena konnte nicht geladen werden: "+error.message;
+  const el=document.getElementById("loading");
+  if(el) el.textContent="Cars Arena 1.1 konnte nicht geladen werden: "+error.message;
  }
 })();
 </script>
