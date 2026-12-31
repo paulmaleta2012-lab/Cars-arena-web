@@ -326,7 +326,7 @@ let saveData={credits:350,wins:0,unlockedModes:["DROP"],ownedCars:["BLITZ"],sele
 try{const old=JSON.parse(localStorage.getItem("carsArena3DProfile")||"null");if(old)saveData={...saveData,...old,upgrades:{...saveData.upgrades,...(old.upgrades||{})}}}catch(e){}
 function persist(){try{localStorage.setItem("carsArena3DProfile",JSON.stringify(saveData))}catch(e){toast("SPEICHER NICHT VERFÜGBAR")}}
 function currentCar(){return CAR_BY_ID[saveData.selectedCar]||VEHICLES[0]}
-let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],modeState=null;
+let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],clouds=[],modeState=null;
 let selectedMode="DROP",carPreview=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,audioOn=true,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(msg){const el=$("hudToast");el.textContent=msg;el.style.opacity="1";toastTimer=1.55}
@@ -341,6 +341,17 @@ function createLightRig(){
  const key=new BABYLON.DirectionalLight("stadium key",new BABYLON.Vector3(-.45,-1,.3),scene);key.position=new BABYLON.Vector3(-25,38,-20);key.intensity=1.22;
  shadowGen=new BABYLON.ShadowGenerator(1024,key);shadowGen.useBlurExponentialShadowMap=true;shadowGen.blurKernel=12;shadowGen.setDarkness(.32);
  const fill=new BABYLON.PointLight("cyan fill",new BABYLON.Vector3(0,9,8),scene);fill.diffuse=new BABYLON.Color3(.12,.58,.82);fill.intensity=.38;fill.range=55;
+}
+function addSkyClouds(){
+ const cloudMat=new BABYLON.StandardMaterial("soft cloud material",scene);cloudMat.diffuseColor=new BABYLON.Color3(.72,.83,.88);cloudMat.emissiveColor=new BABYLON.Color3(.12,.19,.23);cloudMat.alpha=.19;cloudMat.disableDepthWrite=true;cloudMat.backFaceCulling=false;
+ for(let i=0;i<7;i++){
+  const root=new BABYLON.TransformNode("drifting cloud cluster "+i,scene);root.position.set(-54+i*18,16+(i%3)*3,42+(i%2)*30);
+  for(let j=0;j<4;j++){const puff=BABYLON.MeshBuilder.CreateSphere("cloud puff",{diameter:1,segments:8},scene);puff.scaling.set(4.5+(j%2)*1.5,1.5+(j%3)*.35,2.1+(j%2)*.5);puff.position.set((j-1.5)*2.5,(j%2)*.45,(j%3)*.65);puff.material=cloudMat;puff.parent=root;puff.isPickable=false}
+  clouds.push(root);
+ }
+}
+function updateSkyClouds(dt){
+ for(const cloud of clouds){cloud.position.x+=dt*1.25;if(cloud.position.x>70)cloud.position.x=-70}
 }
 function makeCar(id,color,asPolice){
  const v=CAR_BY_ID[id]||VEHICLES[0],root=new BABYLON.TransformNode("car-"+id+"-"+Math.random().toString(36).slice(2),scene),bodyMat=material(id+" paint",color||v.color,null,.32),dark=material(id+" dark","#142634"),glass=material(id+" glass","#386a82","#123044",.18),metal=material(id+" alloy","#aabcc7",null,.25),rubber=material(id+" tyre","#0c1218"),lamp=material(id+" lamps","#d9fbff","#8ceeff",.24),red=material(id+" rear lamps","#ff435b","#ff183a",.28);
@@ -370,27 +381,49 @@ function makeCar(id,color,asPolice){
  root.position.y=.12;root.metadata={id:id,wheels:wheels,isPolice:!!asPolice,bodyMat:bodyMat};addShadow(root);return root;
 }
 function setupScene(mode,menuOnly){
- if(scene){scene.dispose();scene=null}scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.018,.052,.085,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0037;scene.fogColor=new BABYLON.Color3(.035,.105,.15);scene.skipPointerMovePicking=true;
- createLightRig();
- const sky=BABYLON.MeshBuilder.CreateSphere("sky dome",{diameter:700,segments:16},scene);sky.isPickable=false;const skyMat=new BABYLON.StandardMaterial("sky material",scene);skyMat.backFaceCulling=false;skyMat.disableLighting=true;skyMat.emissiveColor=new BABYLON.Color3(.025,.075,.13);sky.material=skyMat;
- const floorMat=material("deep ground","#102a3b","#03101d",.9);ground("world ground",280,900,0,300,floorMat);
- const asphalt=material("asphalt","#243b48","#07131b",.85),laneMat=material("lane paint","#d5e9d8","#8bbdba",.6),neon=material("neon cyan","#0d6884","#27dfff",.35),gold=material("signal amber","#8c5a19","#ffb33f",.35),stone=material("concrete","#344d59",null,.88),windowMat=material("window glass","#315b70","#204b61",.34);
- if(mode==="DROP"||mode==="BUMPER"||menuOnly){
-  if(mode==="BUMPER"){const disc=BABYLON.MeshBuilder.CreateCylinder("bumper bowl",{height:.9,diameter:48,tessellation:64},scene);disc.position.y=-.12;disc.material=asphalt;const rim=BABYLON.MeshBuilder.CreateTorus("arena rim",{diameter:49,thickness:.48,tessellation:64},scene);rim.position.y=.42;rim.material=neon;addShadow(rim)}
-  else if(mode==="DROP"){ground("arena substrate",52,88,0,17,asphalt);createHexField(neon,gold,stone)}
-  else {ground("showroom",38,54,0,4,asphalt);const pad=BABYLON.MeshBuilder.CreateCylinder("showroom turntable",{height:.36,diameter:16,tessellation:64},scene);pad.position.set(0,.1,3);pad.material=neon;const ring=BABYLON.MeshBuilder.CreateTorus("turntable trim",{diameter:17,thickness:.12,tessellation:64},scene);ring.position.set(0,.34,3);ring.material=gold;addShadow(pad)}
-  if(!menuOnly){for(let i=0;i<5;i++)addArenaLight(i,neon,gold)}
+ if(scene){scene.dispose();scene=null}clouds=[];scene=new BABYLON.Scene(engine);
+ scene.clearColor=new BABYLON.Color4(.025,.055,.075,1);
+ scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.00325;scene.fogColor=new BABYLON.Color3(.07,.105,.12);scene.skipPointerMovePicking=true;
+ createLightRig();addSkyClouds();
+ try{const glow=new BABYLON.GlowLayer("soft neon glow",scene,{blurKernelSize:48});glow.intensity=.32}catch(e){}
+ const sky=BABYLON.MeshBuilder.CreateSphere("sky dome",{diameter:700,segments:16},scene);sky.isPickable=false;
+ const skyMat=new BABYLON.StandardMaterial("sky material",scene);skyMat.backFaceCulling=false;skyMat.disableLighting=true;skyMat.emissiveColor=new BABYLON.Color3(.045,.075,.105);sky.material=skyMat;
+ const floorMat=material("deep ground","#1b2a32","#060f15",.92);
+ ground("world ground",280,900,0,300,floorMat);
+ const asphalt=material("asphalt","#34444a","#0b1518",.86),laneMat=material("lane paint","#e6e1ca","#aaa18a",.55),neon=material("neon aqua","#0d6876","#31dfe0",.3),gold=material("signal amber","#9b5b28","#ffae54",.32),stone=material("concrete","#43535a",null,.9),windowMat=material("window glass","#435f67","#23444b",.3);
+ if(menuOnly){
+  const showroom=ground("showroom floor",46,58,0,0,material("showroom terrazzo","#30383b","#10191a",.8));showroom.position.y=-.25;
+  const pad=BABYLON.MeshBuilder.CreateCylinder("showroom turntable",{height:.42,diameter:13.6,tessellation:64},scene);pad.position.set(0,.015,0);pad.material=material("warm showroom plinth","#776044","#332115",.38);addShadow(pad);
+  const ring=BABYLON.MeshBuilder.CreateTorus("showroom outer halo",{diameter:14.2,thickness:.13,tessellation:64},scene);ring.position.set(0,.245,0);ring.material=gold;
+  const inner=BABYLON.MeshBuilder.CreateTorus("showroom aqua halo",{diameter:11.2,thickness:.055,tessellation:64},scene);inner.position.set(0,.25,0);inner.material=neon;
+  const spot=new BABYLON.SpotLight("showroom key spot",new BABYLON.Vector3(-5,17,-8),new BABYLON.Vector3(.25,-1,.38),Math.PI/2.5,2,scene);spot.intensity=1.5;spot.diffuse=new BABYLON.Color3(1,.72,.5);
+  const pink=new BABYLON.PointLight("showroom rose fill",new BABYLON.Vector3(7,4,0),scene);pink.diffuse=new BABYLON.Color3(1,.28,.35);pink.intensity=.35;pink.range=28;
+ }else if(mode==="DROP"){
+  const substrate=ground("arena substrate",52,88,0,17,asphalt);substrate.position.y=-.22;createHexField(neon,gold,stone);
+  for(let i=0;i<5;i++)addArenaLight(i,neon,gold);
+  spawnPickup("SHIELD",17,-7,gold,neon);spawnPickup("BOOST",5,7,gold,neon);spawnPickup("REPAIR",-9,0,gold,neon);
+ }else if(mode==="BUMPER"){
+  const disc=BABYLON.MeshBuilder.CreateCylinder("bumper bowl",{height:.9,diameter:48,tessellation:64},scene);disc.position.y=-.12;disc.material=asphalt;addShadow(disc);
+  const rim=BABYLON.MeshBuilder.CreateTorus("arena rim",{diameter:49,thickness:.48,tessellation:64},scene);rim.position.y=.42;rim.material=neon;addShadow(rim);
+  for(let i=0;i<5;i++)addArenaLight(i,neon,gold);
+  spawnPickup("SHIELD",8,-8,gold,neon);spawnPickup("BOOST",-7,7,gold,neon);
  }else{
-  ground("road base",70,920,0,330,floorMat);ground("race road",22,820,0,330,asphalt);
+  const roadBase=ground("road base",70,920,0,330,floorMat);roadBase.position.y=-.23;
+  const raceRoad=ground("race road",22,820,0,330,asphalt);raceRoad.position.y=-.18;
   for(let z=-20;z<760;z+=12){
    box("road dash",.16,.025,5,0,-.12,z,laneMat);
    box("road edge",.23,.035,6,-10.65,-.11,z,neon);box("road edge",.23,.035,6,10.65,-.11,z,neon);
   }
   for(let side of [-1,1])for(let i=0;i<26;i++){
    const z=-5+i*29+(side===1?10:0),x=side*(17+(i%3)*3),h=10+(i*7%16),w=8+(i%3)*2,d=13+(i%4)*2;
-   const b=box("city block",w,h,d,x,h/2-.2,z,stone);b.isPickable=false;
-   for(let floor=1;floor<Math.floor(h/2.5);floor++)for(let col=-1;col<=1;col++){const win=box("opaque lit window",.78,.85,.06,x+col*1.8,h-floor*2.15,z+d/2+.035,windowMat);win.isPickable=false}
+   const facade=material("building facade "+side+" "+i,["#3b4548","#47505a","#5a4b47","#394d4d"][i%4],null,.92);
+   const b=box("city block",w,h,d,x,h/2-.2,z,facade);b.isPickable=false;addShadow(b);
+   for(let floor=1;floor<Math.floor(h/2.5);floor++)for(let col=-1;col<=1;col++){
+    const win=box("opaque lit window",.78,.85,.06,x+col*1.8,h-floor*2.15,z+d/2+.035,windowMat);win.isPickable=false;
+    if((i+floor+col)%4===0)win.material=gold;
+   }
    if(i%3===0){const lampPost=box("street lamp post",.12,5,.12,x-side*4,2.5,z,metalSafe());box("street lamp head",1.3,.12,.25,x-side*4,5,z+0.45,gold)}
+   if(i%5===1){const sign=box("warm city sign",.12,1.2,3.8,x-side*4,h*.58,z,material("coral sign","#a94f4d","#eb806e",.6));sign.rotation.y=side*.16}
   }
   if(mode==="DOZER")buildDozer(neon,gold,stone);
   if(mode==="DRIFT"){for(let z=32;z<500;z+=27)buildGate(z,neon,gold)}
@@ -398,15 +431,14 @@ function setupScene(mode,menuOnly){
   if(mode==="MONEY"){for(let z=25;z<145;z+=24)spawnPickup("PACKAGE",z,((z/24)%2?4.5:-4.5),gold,neon)}
   if(mode==="RELAY"){[40,105,170].forEach((z,i)=>spawnPickup("CORE_"+(i+1),z,[-4,4,0][i],gold,neon))}
   if(mode==="STUNT"){for(let z=28;z<210;z+=55)buildRamp(z,neon,gold)}
-  if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,.12,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
+  if(mode==="CONVOY"){convoy=makeCar("TITAN","#d3a247",false);convoy.position.set(0,-.23,12);convoy.scaling.set(1.3,1.3,1.3);addShadow(convoy)}
   if(mode==="CITY"){buildCity(neon,gold);buildTraffic(neon,gold)}
   if(mode==="DOZER")buildWorksite(neon,gold);
  }
- if(mode==="BUMPER"||mode==="DROP"){for(let i=0;i<5;i++)addArenaLight(i,neon,gold)}
- const camTarget=new BABYLON.Vector3(0,1,12);
- camera=new BABYLON.ArcRotateCamera("chase camera",-Math.PI/2,1.17,menuOnly?24:19,camTarget,scene);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=28;camera.wheelPrecision=100;camera.fov=.88;camera.panningSensibility=0;camera.attachControl(engine.getRenderingCanvas(),false);
- camera.inputs.removeByType("ArcRotateCameraPointersInput");
- scene.activeCamera=camera;
+ const camTarget=new BABYLON.Vector3(0,1.25,0);
+ camera=new BABYLON.ArcRotateCamera("showroom orbit camera",-Math.PI/2,1.12,menuOnly?18:20,camTarget,scene);
+ camera.lowerRadiusLimit=menuOnly?9:13;camera.upperRadiusLimit=menuOnly?24:29;camera.wheelPrecision=100;camera.fov=.88;camera.panningSensibility=0;
+ camera.attachControl(engine.getRenderingCanvas(),false);camera.inputs.removeByType("ArcRotateCameraPointersInput");scene.activeCamera=camera;
  return {asphalt,neon,gold,stone};
 }
 function metalSafe(){return material("street metal","#7c9aa8",null,.4)}
