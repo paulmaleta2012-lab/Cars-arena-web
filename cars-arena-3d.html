@@ -90,6 +90,72 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
 #engineError .panel{max-width:440px;padding:20px}
 @media(max-width:390px){.hero-actions{grid-template-columns:1fr 1fr}.hero-actions .primary{grid-column:1/-1}.mode-grid{gap:6px}.mode-card{padding:10px;min-height:106px}.hud-shell{padding:6px}.metric{padding:6px}.metric strong{font-size:13px}.control{min-height:58px}}
 @media(min-width:700px){.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#controls{grid-template-columns:130px 130px 130px;justify-content:center}.screen{background:linear-gradient(180deg,#03101b28,#020b17a2)}}
+
+/* 3D Alpha readability and warm visual pass */
+:root{--cyan:#65e8f4;--mint:#85f0c4;--gold:#ffca72;--panel:rgba(9,20,31,.94)}
+body{background:#10141d}
+.screen{background:linear-gradient(180deg,rgba(8,14,24,.12),rgba(8,14,24,.42))}
+.panel{background:linear-gradient(145deg,rgba(14,26,38,.96),rgba(8,15,24,.97));border-color:#6adbe955}
+.btn{background:linear-gradient(135deg,#20394a,#142a39);border-color:#75c8d588}
+.btn.primary{background:linear-gradient(135deg,#10a8bd,#197d93);border-color:#a1f7f5}
+.btn.gold{background:linear-gradient(135deg,#9a651f,#65410e);border-color:#f7d58a}
+.eyebrow{color:#8ceee5}
+h1 span{color:#ffb5a4;text-shadow:0 0 25px #ff967a5c}
+.career-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 5px}
+.career-strip>div{min-width:0;border:1px solid #6c9eac66;border-radius:12px;padding:8px 10px;background:linear-gradient(145deg,#172e3b,#211f2a)}
+.career-strip small{display:block;color:#a6c4ce;font-size:9px;letter-spacing:.12em;font-weight:900}
+.career-strip strong{display:block;margin-top:3px;color:#ffe0a2;font-size:clamp(13px,3.8vw,18px);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.earning-note{font-size:10px;line-height:1.35;color:#a9c1c9;margin:6px 0 10px}
+.earning-note b{color:#ffdb91}
+.mode-grid{gap:7px}
+.mode-card{min-height:74px;padding:9px 11px;gap:4px;background:linear-gradient(145deg,#162d3a,#151d2b);border-color:#6a929f66}
+.mode-card strong{font-size:12px;letter-spacing:.055em}
+.mode-card span{font-size:9px;line-height:1.2;color:#9eb5bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-card em{font-size:8px;color:#9fe9df;letter-spacing:.1em}
+.mode-card.locked{opacity:.64;border-style:dashed;background:linear-gradient(145deg,#1d2730,#171c28)}
+.mode-card.locked em{color:#ffcb83}
+.mode-card.active{border-color:#ffb59d;box-shadow:0 0 0 1px #ffb59d55,0 0 18px #ffad8930}
+.mode-detail{margin-top:9px;padding:11px 13px;border:1px solid #d59a7777;border-radius:14px;background:linear-gradient(120deg,#302b2a,#1e2732)}
+.mode-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mode-detail-head small{display:block;color:#f0bb9d;font-size:8px;font-weight:950;letter-spacing:.15em}
+.mode-detail-head strong{display:block;margin-top:3px;font-size:13px;letter-spacing:.07em}
+.mode-detail-head>span{font-size:9px;color:#ffe1a5;font-weight:950}
+#modeDetailText{font-size:10px;line-height:1.4;color:#c0d0d5;margin:7px 0}
+.mode-detail-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#ffc98a;font-size:8px;font-weight:900;letter-spacing:.08em}
+.menu-footer{margin-top:10px}
+.garage-stage{flex:1 1 auto;min-height:30vh;width:min(720px,100%);position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 12px;pointer-events:none}
+.garage-stage-label{font-size:9px;letter-spacing:.18em;color:#d4ede9;background:#152b35c9;border:1px solid #9de8d577;border-radius:30px;padding:7px 11px}
+.garage-stage-caption{font-size:13px;letter-spacing:.17em;font-weight:950;color:#fff0d6;text-shadow:0 2px 10px #000;background:#25242b99;border:1px solid #edc39266;border-radius:30px;padding:7px 14px}
+#garageScreen{flex-direction:column;justify-content:flex-end;gap:5px}
+#garageScreen .shell{width:min(660px,100%);max-height:56vh;flex:0 1 auto;padding:14px 16px}
+#garageScreen .sub{font-size:11px;line-height:1.4;margin:8px 0}
+#garageScreen .vehicle-strip{margin-top:4px}
+#garageScreen .vehicle-info strong{font-size:16px}
+#garageScreen .vehicle-info small{font-size:8px}
+#garageScreen .row .btn{min-height:45px}
+#controlTip{display:none!important}
+#controls{bottom:calc(env(safe-area-inset-bottom) + 14px);gap:8px}
+.control{min-height:clamp(55px,8vh,70px)}
+#gameHud{max-width:760px}
+.hud-shell{background:linear-gradient(145deg,#142c38ef,#171d2bef);border-color:#91c8c655}
+.metric{background:linear-gradient(145deg,#1a3947,#1c2834);border-color:#a0c9d333}
+.metric strong{color:#effaf8}
+.hud-mission{background:#1b2b35df;border-color:#ddac8455}
+.control{background:linear-gradient(145deg,#1b3c4aee,#162b38ef);border-color:#90c9cf99}
+.control.action{background:linear-gradient(145deg,#77501be8,#4c351cef);border-color:#f3c77a}
+.control.special{background:linear-gradient(145deg,#225b4de8,#14372fef);border-color:#a3f4ca}
+.shop-item{background:linear-gradient(145deg,#192f3a,#181f2b);border-color:#799ca266}
+.step{background:#192c38;border-color:#7ea4a666}
+@media(max-width:390px){
+ .hero-actions{margin:11px 0}
+ .section-head{margin:11px 0 7px}
+ .mode-card{min-height:68px;padding:8px}
+ .mode-card span{font-size:8px}
+ .mode-detail{padding:9px 10px}
+ .garage-stage{min-height:27vh}
+ #garageScreen .shell{max-height:60vh}
+}
+@media(min-width:700px){#garageScreen{justify-content:center}.garage-stage{flex:0 0 34vh;min-height:220px}#garageScreen .shell{max-height:50vh}}
 </style>
 </head>
 <body>
@@ -99,7 +165,13 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
   <div class="shell panel">
    <div class="eyebrow">ARCADE MOTORSPORT · 3D PROTOTYPE</div>
    <h1>CARS <span>ARENA</span></h1>
-   <p class="sub">Zehn Fahrzeuge. Zehn unterschiedliche Challenges. Eine Garage, ein Shop und eine Karriere. Dies ist der neue echte 3D-Unterbau mit WebGL statt Canvas-Projektion.</p>
+   <p class="sub">Dein Auto. Deine Arena. Zehn Challenges, die du dir Sieg für Sieg freischaltest.</p>
+   <div class="career-strip">
+    <div><small>CREDITS</small><strong id="creditsLarge">350 CR</strong></div>
+    <div><small>SIEGE</small><strong id="winsLarge">0</strong></div>
+    <div><small>NÄCHSTER MODUS</small><strong id="nextUnlock">1 SIEG</strong></div>
+   </div>
+   <p class="earning-note">Credits verdienen: <b>+45</b> für jeden beendeten Lauf · <b>+95</b> für einen Sieg · <b>+350</b> einmalig fürs Tutorial.</p>
    <div class="hero-actions">
     <button class="btn primary" id="playSelected">SPIEL STARTEN</button>
     <button class="btn" id="openGarage">GARAGE</button>
@@ -107,6 +179,11 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
    </div>
    <div class="section-head"><h2>MINIGAMES</h2><small id="progressLabel">KARRIERE · 0 SIEGE</small></div>
    <div class="mode-grid" id="modeGrid"></div>
+   <div class="mode-detail" id="modeDetail">
+    <div class="mode-detail-head"><div><small>GEWÄHLTER MODUS</small><strong id="modeDetailName">DROP ARENA</strong></div><span id="modeUnlockInfo">FREI</span></div>
+    <p id="modeDetailText">Überlebe die Hexagon-Arena.</p>
+    <div class="mode-detail-foot"><span id="modeGoal">ZIEL · 40 SEKUNDEN ÜBERLEBEN</span><span>3D CHALLENGE</span></div>
+   </div>
    <div class="section-head"><h2>FAHRZEUG</h2><small>10 MODELLE · EIGENE SKILLS</small></div>
    <div class="vehicle-strip">
     <button class="arrow" id="carPrev" aria-label="Vorheriges Fahrzeug">‹</button>
@@ -125,6 +202,10 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
  </section>
 
  <section id="garageScreen" class="screen">
+  <div class="garage-stage">
+   <div class="garage-stage-label">LIVE SHOWROOM · 360° FAHRZEUGMODELL</div>
+   <div class="garage-stage-caption" id="garageModelCaption">BLITZ · SPORT</div>
+  </div>
   <div class="shell panel">
    <div class="modal-head"><div><div class="eyebrow">SHOWROOM · 3D MODEL</div><h2>GARAGE</h2></div><button class="close" data-close="garageScreen">×</button></div>
    <div class="vehicle-strip">
@@ -152,15 +233,17 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
  <section id="tutorialScreen" class="screen">
   <div class="shell panel">
    <div class="modal-head"><div><div class="eyebrow">GEFÜHRTER EINSTIEG</div><h2>TUTORIAL</h2></div><button class="close" data-close="tutorialScreen">×</button></div>
-   <p class="sub">Lerne die drei wichtigsten Aktionen in einer kurzen, sicheren Übungsrunde. Du kannst das Tutorial jederzeit überspringen.</p>
+   <p class="sub">Willkommen im Fahrerlager! Hier erfährst du einmalig, wie Rennen, Credits und Freischaltungen funktionieren. Danach kannst du alle offenen Modi ohne Extra-Tutorial spielen.</p>
    <div class="steps">
     <div class="step"><b>1</b><div><strong>LENKEN</strong><span>Halte LINKS oder RECHTS. Auf dem Spielfeld kannst du alternativ horizontal ziehen.</span></div></div>
     <div class="step"><b>2</b><div><strong>SPRINGEN</strong><span>Tippe HOP, um Rampen, niedrige Hindernisse und Kollisionen zu überwinden.</span></div></div>
     <div class="step"><b>3</b><div><strong>FAHRZEUG-SKILL</strong><span>Die Spezialfähigkeit hat einen Cooldown. Jede Karre hat einen eigenen Effekt.</span></div></div>
-    <div class="step"><b>4</b><div><strong>DRIFT DISTRICT</strong><span>Im Drift-Modus kannst du SLIDE einschalten und durch die Neon-Gates driften.</span></div></div>
-    <div class="step"><b>5</b><div><strong>KARRIERE</strong><span>Verdiene Credits für Läufe, kaufe Fahrzeuge und verbessere Tempo, Grip und Panzerung.</span></div></div>
+    <div class="step"><b>4</b><div><strong>CREDITS VERDIENEN</strong><span>Jeder beendete Lauf bringt 45 Credits. Ein Sieg gibt weitere 95 Credits. Das Tutorial schenkt dir einmalig 350 Credits.</span></div></div>
+    <div class="step"><b>5</b><div><strong>NEUE MODI FREISCHALTEN</strong><span>Der nächste Modus wird durch Siege geöffnet. Später brauchst du für weitere Modi zwei oder drei zusätzliche Siege. Die Sperre steht direkt auf jeder Moduskarte.</span></div></div>
+    <div class="step"><b>6</b><div><strong>GARAGE & SHOP</strong><span>Credits reichen für neue Autos und Upgrades. Jedes Auto hat einen eigenen Skill. Tippe im Rennen auf SKILL, um ihn einzusetzen.</span></div></div>
    </div>
-   <div class="row"><button class="btn" data-close="tutorialScreen">SPÄTER</button><button class="btn primary" id="finishTutorial">TUTORIAL ABSCHLIESSEN</button></div>
+   <div class="notice">STARTBONUS: Du bekommst 350 Credits nur beim ersten Tutorial-Abschluss. Credits bleiben in diesem Browser gespeichert.</div>
+   <div class="row"><button class="btn" data-close="tutorialScreen">ÜBERSPRINGEN</button><button class="btn primary" id="finishTutorial">VERSTANDEN · +350 CR</button></div>
   </div>
  </section>
 
@@ -214,16 +297,16 @@ h2{font-size:clamp(19px,5vw,25px);margin:0;letter-spacing:.04em}
 "use strict";
 const $=id=>document.getElementById(id);
 const MODE_LIST=[
- {id:"DROP",name:"DROP ARENA",tag:"SURVIVAL",desc:"Hexagon-Felder brechen nacheinander weg. Bleib in Bewegung und halte länger durch als die Bots.",goal:"40 Sekunden überleben",kind:"arena",duration:40},
- {id:"CITY",name:"CITY ESCAPE",tag:"CHASE",desc:"Eine wachsende Polizeistaffel liest deine Spur. Täusche an, spring über Sperren und entkomme.",goal:"65 Sekunden entkommen",kind:"road",duration:65},
- {id:"DRIFT",name:"DRIFT DISTRICT",tag:"DRIFT",desc:"Kurvige Neon-Strecke, saubere Slides und Präzisions-Gates. Halte den Winkel, nicht nur das Tempo.",goal:"1.800 Driftpunkte",kind:"road",duration:55},
- {id:"DOZER",name:"DOZER RUN",tag:"ESCAPE",desc:"Eine riesige Abrissmaschine rückt nach. Durchfahre Schikanen, Sprungpads und wechselnde Oberflächen.",goal:"40 Sekunden vorne bleiben",kind:"road",duration:40},
- {id:"MONEY",name:"MONEY JOB",tag:"COLLECT",desc:"Sammle fünf Lieferpakete und bring sie rechtzeitig zur leuchtenden Drop-Zone.",goal:"5 Pakete abliefern",kind:"road",duration:60},
- {id:"CHECK",name:"CHECKPOINT RUSH",tag:"TIME TRIAL",desc:"Acht 3D-Tore, enge Linien und ein Countdown. Jeder verpasste Checkpoint kostet Zeit.",goal:"8 Checkpoints treffen",kind:"road",duration:48},
- {id:"CONVOY",name:"CONVOY GUARD",tag:"ESCORT",desc:"Bleib beim Transporter, schütze ihn vor Remplern und halte die Formation zusammen.",goal:"50 Sekunden eskortieren",kind:"road",duration:50},
- {id:"STUNT",name:"STUNT LAB",tag:"AIR TIME",desc:"Nimm die Rampen, triff die Landeflächen und baue mit sauberen Sprüngen deine Kombokette auf.",goal:"3 saubere Landungen",kind:"road",duration:55},
- {id:"BUMPER",name:"BUMPER ARENA",tag:"BATTLE",desc:"Eine runde Arena, vier Rivalen und eine einfache Regel: Wer zuerst herausgeschoben wird, verliert.",goal:"4 Rivalen ausschalten",kind:"arena",duration:60},
- {id:"RELAY",name:"RELAY HEIST",tag:"RELAY",desc:"Sammle drei Datenkerne in der richtigen Reihenfolge und erreiche danach den Extraktionspunkt.",goal:"3 Kerne + Exit",kind:"road",duration:65}
+ {id:"DROP",name:"DROP ARENA",tag:"SURVIVAL",desc:"Hexagon-Felder brechen nacheinander weg. Bleib in Bewegung und halte länger durch als die Bots.",short:"Felder brechen weg",unlockAt:0,goal:"40 Sekunden überleben",kind:"arena",duration:40},
+ {id:"CITY",name:"CITY ESCAPE",tag:"CHASE",desc:"Eine wachsende Polizeistaffel liest deine Spur. Täusche an, spring über Sperren und entkomme.",short:"Polizei & Stadtverkehr",unlockAt:1,goal:"65 Sekunden entkommen",kind:"road",duration:65},
+ {id:"DRIFT",name:"DRIFT DISTRICT",tag:"DRIFT",desc:"Kurvige Neon-Strecke, saubere Slides und Präzisions-Gates. Halte den Winkel, nicht nur das Tempo.",short:"Neon-Gates & Drift",unlockAt:2,goal:"1.800 Driftpunkte",kind:"road",duration:55},
+ {id:"DOZER",name:"DOZER RUN",tag:"ESCAPE",desc:"Eine riesige Abrissmaschine rückt nach. Durchfahre Schikanen, Sprungpads und wechselnde Oberflächen.",short:"Abrissmaschine entkommen",unlockAt:4,goal:"40 Sekunden vorne bleiben",kind:"road",duration:40},
+ {id:"MONEY",name:"MONEY JOB",tag:"COLLECT",desc:"Sammle fünf Lieferpakete und bring sie rechtzeitig zur leuchtenden Drop-Zone.",short:"Pakete ausliefern",unlockAt:6,goal:"5 Pakete abliefern",kind:"road",duration:60},
+ {id:"CHECK",name:"CHECKPOINT RUSH",tag:"TIME TRIAL",desc:"Acht 3D-Tore, enge Linien und ein Countdown. Jeder verpasste Checkpoint kostet Zeit.",short:"8 Tore im Zeitlimit",unlockAt:8,goal:"8 Checkpoints treffen",kind:"road",duration:48},
+ {id:"CONVOY",name:"CONVOY GUARD",tag:"ESCORT",desc:"Bleib beim Transporter, schütze ihn vor Remplern und halte die Formation zusammen.",short:"Transporter beschützen",unlockAt:10,goal:"50 Sekunden eskortieren",kind:"road",duration:50},
+ {id:"STUNT",name:"STUNT LAB",tag:"AIR TIME",desc:"Nimm die Rampen, triff die Landeflächen und baue mit sauberen Sprüngen deine Kombokette auf.",short:"Rampen & Landungen",unlockAt:12,goal:"3 saubere Landungen",kind:"road",duration:55},
+ {id:"BUMPER",name:"BUMPER ARENA",tag:"BATTLE",desc:"Eine runde Arena, vier Rivalen und eine einfache Regel: Wer zuerst herausgeschoben wird, verliert.",short:"Rivalen rausschieben",unlockAt:15,goal:"4 Rivalen ausschalten",kind:"arena",duration:60},
+ {id:"RELAY",name:"RELAY HEIST",tag:"RELAY",desc:"Sammle drei Datenkerne in der richtigen Reihenfolge und erreiche danach den Extraktionspunkt.",short:"Kerne in richtiger Reihenfolge",unlockAt:18,goal:"3 Kerne + Exit",kind:"road",duration:65}
 ];
 const VEHICLES=[
  {id:"BLITZ",name:"BLITZ",className:"SPORT",color:"#20c7ff",skill:"NITRO",passive:"Kurzer Tempo-Boost nach sauberem Gate.",price:0,speed:1.05,grip:1.02,mass:0.92,shape:"sport"},
