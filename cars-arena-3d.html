@@ -560,12 +560,12 @@ function updateHomeCar(){
  $("buyCar").style.display=saveData.ownedCars.includes(v.id)?"none":"block";$("buyCar").textContent="KAUFEN · "+v.price+" CR";
  updateCareerUI();
  if(carPreview){try{carPreview.dispose()}catch(e){}carPreview=null}
- if(scene&&camera){carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.30,0);camera.target=new BABYLON.Vector3(0,1.35,0);camera.radius=13}
+ if(scene&&camera){carPreview=makeCar(v.id,v.color,false);carPreview.position.set(0,.30,0);const garageVisible=$("garageScreen").classList.contains("active");camera.target=new BABYLON.Vector3(0,garageVisible?.38:1.35,0);camera.radius=garageVisible?12:13}
 }
 function cycleCar(dir){let idx=VEHICLES.findIndex(v=>v.id===saveData.selectedCar);idx=(idx+dir+VEHICLES.length)%VEHICLES.length;saveData.selectedCar=VEHICLES[idx].id;persist();updateHomeCar();playSfx("select")}
 function openGarage(){
  carPreview=null;setupScene("SHOWROOM",true);showScreen("garageScreen");updateHomeCar();
- if(camera){camera.target=new BABYLON.Vector3(0,1.35,0);camera.radius=12;camera.beta=1.02}
+ if(camera){camera.target=new BABYLON.Vector3(0,.38,0);camera.radius=12;camera.beta=1.02}
 }
 function buyVehicle(id){const v=CAR_BY_ID[id];if(!v||saveData.ownedCars.includes(id))return; if(saveData.credits<v.price){toast("ZU WENIG CREDITS");return}saveData.credits-=v.price;saveData.ownedCars.push(id);saveData.selectedCar=id;persist();renderShop();updateHomeCar();toast(v.name+" FREIGESCHALTET!");playSfx("pickup")}
 function renderShop(){
@@ -794,8 +794,8 @@ $("playSelected").onclick=()=>{if(!saveData.tutorialDone){showScreen("tutorialSc
 $("audioToggle").onclick=()=>{audioOn=!audioOn;$("audioToggle").textContent=audioOn?"TON: AN":"TON: AUS";if(!audioOn)stopEngineAudio();else if(gameActive&&!paused)startEngineAudio()};
  $("openGarage").onclick=openGarage;$("openShop").onclick=openShop;$("openTutorial").onclick=()=>showScreen("tutorialScreen");$("openLobby").onclick=openLobby;$("runQA").onclick=showQA;$("closeQA").onclick=()=>$("qaPanel").style.display="none";
 $("carPrev").onclick=()=>cycleCar(-1);$("carNext").onclick=()=>cycleCar(1);$("garagePrev").onclick=()=>cycleCar(-1);$("garageNext").onclick=()=>cycleCar(1);
-$("selectCar").onclick=()=>{if(saveData.ownedCars.includes(saveData.selectedCar)){toast(currentCar().name+" AUSGEWÄHLT");showScreen("homeScreen")}else toast("DIESES AUTO MUSS ERST GEKAUFT WERDEN")};
-$("buyCar").onclick=()=>{const v=currentCar();if(saveData.ownedCars.includes(v.id)){toast("BEREITS FREIGESCHALTET");return}buyVehicle(v.id);showScreen("homeScreen")};
+$("selectCar").onclick=()=>{if(saveData.ownedCars.includes(saveData.selectedCar)){toast(currentCar().name+" AUSGEWÄHLT");showScreen("homeScreen");updateHomeCar()}else toast("DIESES AUTO MUSS ERST GEKAUFT WERDEN")};
+$("buyCar").onclick=()=>{const v=currentCar();if(saveData.ownedCars.includes(v.id)){toast("BEREITS FREIGESCHALTET");return}buyVehicle(v.id);showScreen("homeScreen");updateHomeCar()};
 $("shopVehicles").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(b)buyVehicle(b.dataset.buy)});
 $("shopUpgrades").addEventListener("click",e=>{const b=e.target.closest("[data-up]");if(b)buyUpgrade(b.dataset.up)});
 $("refreshLobby").onclick=renderLobby;$("finishTutorial").onclick=completeTutorial;
