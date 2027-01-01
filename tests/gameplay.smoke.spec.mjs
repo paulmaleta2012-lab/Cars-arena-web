@@ -121,6 +121,30 @@ test("City Escape police use planned road routes, respect building colliders and
   expect(pageErrors).toEqual([]);
 });
 
+test("every minigame initializes its own objective systems", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const expectations = {
+    DROP: s => s.objectives.tiles >= 300 && s.objectives.dropSafe,
+    CITY: s => s.cityGraphReady && s.objectives.traffic >= 6 && s.bots.filter(b => b.alive).length >= 2,
+    DRIFT: s => s.objectives.gates >= 10 && s.objectives.pickups.filter(k => k === "BOOST").length >= 2,
+    DOZER: s => s.objectives.hasDozer && s.objectives.obstacles >= 10,
+    MONEY: s => s.objectives.pickups.filter(k => k === "PACKAGE").length === 5 && s.objectives.pickups.includes("BONUS_PACKAGE"),
+    CHECK: s => s.objectives.gates === 8,
+    CONVOY: s => s.objectives.hasConvoy && s.bots.filter(b => b.alive).length === 3,
+    STUNT: s => s.objectives.ramps >= 6 && s.objectives.stuntHoops === 6,
+    BUMPER: s => s.bots.filter(b => b.alive).length === 4,
+    RELAY: s => s.objectives.pickups.filter(k => k.startsWith("CORE_")).length === 3 && s.objectives.relayLasers >= 4
+  };
+  for (const mode of modeIds) {
+    const state = await page.evaluate(id => window.__CARS_ARENA_QA__.startMode(id), mode);
+    expect(state.objectives, `${mode} objective diagnostics should exist`).toBeTruthy();
+    expect(expectations[mode](state), `${mode} should initialize its own objective objects`).toBeTruthy();
+    await page.evaluate(() => window.__CARS_ARENA_QA__.exitToHome());
+  }
+  expect(pageErrors).toEqual([]);
+});
+
 test("mobile mode menu fits the viewport without horizontal overflow", async ({ page }) => {
   const pageErrors = [];
   await openGame(page, pageErrors);
