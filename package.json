@@ -1,0 +1,11 @@
+{
+  "name": "cars-arena-browser-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:qa": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
