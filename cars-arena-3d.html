@@ -495,7 +495,7 @@ let saveData={credits:350,wins:0,testWins:0,unlockedModes:["DROP"],ownedCars:["B
 try{const old=JSON.parse(localStorage.getItem("carsArena3DProfile")||"null");if(old)saveData={...saveData,...old,upgrades:{...saveData.upgrades,...(old.upgrades||{})}}}catch(e){}
 function persist(){try{localStorage.setItem("carsArena3DProfile",JSON.stringify(saveData))}catch(e){toast("SPEICHER NICHT VERFÜGBAR")}}
 function currentCar(){return CAR_BY_ID[saveData.selectedCar]||VEHICLES[0]}
-let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],clouds=[],modeState=null,garageDemoTimer=0,showroomSweepLight=null,modeAudioNodes=[],modeAudioMode="";
+let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],clouds=[],modeState=null,garageDemoTimer=0,showroomSweepLight=null,modeAudioNodes=[],modeAudioMode="",arenaThrottle=0;
 let selectedMode="DROP",carPreview=null,garageArrival=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,musicOn=true,musicTimer=null,musicMaster=null,musicStep=0,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0,tutorialStep=0,tutorialTimer=null,tutorialPractice=null,tutorialPracticeActive=false,cityZoneWalls=[],cityBlockers=[],cityShortcuts=[],citySpotlights=[],cityBillboards=[],cityDecoyMesh=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(msg){const el=$("hudToast");el.textContent=msg;el.style.opacity="1";toastTimer=1.55}
@@ -630,7 +630,13 @@ function makeCar(id,color,asPolice){
   const blue=material("police blue light","#2878ff","#145cff"),bar=box("lightbar",1.2,.12,.22,0,2.04,-.15,metal,root);
   const l1=box("police beacon left",.3,.16,.25,-.36,2.13,-.15,blue,root),l2=box("police beacon right",.3,.16,.25,.36,2.13,-.15,red,root);l1.metadata={blink:0};l2.metadata={blink:Math.PI};
  }
- root.position.y=.12;root.metadata={id:id,wheels:wheels,isPolice:!!asPolice,bodyMat:bodyMat};addShadow(root);return root;
+ root.position.y=.12;
+ root.metadata={id:id,wheels:wheels,isPolice:!!asPolice,bodyMat:bodyMat,halfWidth:Math.max(bodyWidth/2,Math.max(...wheelX.map(Math.abs))+.25),halfLength:bodyLength/2+.28};
+ if(new URLSearchParams(location.search).has("hitboxes")){
+  const collider=BABYLON.MeshBuilder.CreateBox("debug hitbox "+id,{width:root.metadata.halfWidth*2,height:.12,depth:root.metadata.halfLength*2},scene);
+  const colliderMat=new BABYLON.StandardMaterial("debug hitbox material "+id,scene);colliderMat.wireframe=true;colliderMat.emissiveColor=asPolice?new BABYLON.Color3(1,.2,.2):new BABYLON.Color3(.15,1,.65);colliderMat.alpha=.85;collider.material=colliderMat;collider.position.y=bodyY+.12;collider.parent=root;collider.isPickable=false;root.metadata.colliderMesh=collider;
+ }
+ addShadow(root);return root;
 }
 function createCityBuilding(x,z,w,d,h,index){
  const colors=["#55545d","#64534d","#52616a","#6a5a58","#485e5c","#65616d"];
