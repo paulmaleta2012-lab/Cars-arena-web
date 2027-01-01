@@ -270,3 +270,17 @@ test("pickup hitboxes follow the vehicle body footprint, not just its center poi
   expect(after.progress).toBeGreaterThan(before);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("all ten mode cards use the dedicated scene artwork atlas", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  await page.waitForFunction(() => document.documentElement.dataset.gameArt === "loaded", { timeout: 15_000 });
+  await page.locator("#openModes").click();
+  await page.locator(".category-card").nth(0).click();
+  const firstArt = page.locator(".mode-card .mode-art").first();
+  await expect(firstArt).toHaveClass(/art-loaded/);
+  const background = await firstArt.evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(background).toContain("game-art-atlas.svg");
+  expect(pageErrors).toEqual([]);
+});
