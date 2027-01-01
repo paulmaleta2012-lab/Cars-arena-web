@@ -145,6 +145,24 @@ test("every minigame initializes its own objective systems", async ({ page }) =>
   expect(pageErrors).toEqual([]);
 });
 
+test("road-mode vehicle contact uses oriented bodies and separates mass-weighted collisions", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startMode("DRIFT"));
+  expect(started.bots.filter(bot => bot.alive).length).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.setBotsDisabled(true);
+    qa.setCarPose("player", 0, 0, 0, 0);
+    qa.setCarPose("bot", 0, 0, 0, Math.PI);
+    qa.advance(.12);
+  });
+  const result = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(result.bumpCount).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__CARS_ARENA_QA__.overlaps())).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
 test("mobile mode menu fits the viewport without horizontal overflow", async ({ page }) => {
   const pageErrors = [];
   await openGame(page, pageErrors);
