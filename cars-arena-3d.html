@@ -954,8 +954,8 @@ function setupScene(mode,menuOnly){
    if(i%5===1){const sign=box("warm city sign",.12,1.2,3.8,x-side*4,h*.58,z,material("coral sign","#a94f4d","#eb806e",.6));sign.rotation.y=side*.16}
   }
   if(mode==="DOZER")buildDozer(neon,gold,stone);
-  if(mode==="DRIFT"){for(let z=32;z<500;z+=27)buildGate(z,neon,gold)}
-  if(mode==="CHECK"){for(let z=55;z<1100;z+=135)buildGate(z,neon,gold)}
+  if(mode==="DRIFT"){for(let z=32;z<500;z+=27)createGate(z,neon,gold)}
+  if(mode==="CHECK"){for(let z=55;z<1100;z+=135)createGate(z,neon,gold)}
   if(mode==="MONEY"){for(let z=25;z<145;z+=24)spawnPickup("PACKAGE",z,((z/24)%2?4.5:-4.5),gold,neon);spawnPickup("BONUS_PACKAGE",178,0,gold,neon)}
   if(mode==="RELAY"){[140,430,720].forEach((z,i)=>spawnPickup("CORE_"+(i+1),z,[-7,7,0][i],gold,neon))}
   if(mode==="STUNT"){for(let z=60;z<900;z+=150)buildRamp(z,neon,gold)}
@@ -1466,7 +1466,7 @@ function resolveBumperCollisions(dt){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j],contact=bumperContact(a,b);if(!contact)continue;
   const invA=1/Math.max(.65,Math.min(2.4,a.mass||1)),invB=1/Math.max(.65,Math.min(2.4,b.mass||1)),sum=invA+invB;
-  const correction=Math.max(0,contact.depth-.025)*.84/sum;
+  const correction=Math.max(0,contact.depth+.012)*.98/sum;
   a.root.position.x-=contact.nx*correction*invA;a.root.position.z-=contact.nz*correction*invA;
   b.root.position.x+=contact.nx*correction*invB;b.root.position.z+=contact.nz*correction*invB;
   const avx=a.vx||0,avz=a.vz||0,bvx=b.vx||0,bvz=b.vz||0,relative=(bvx-avx)*contact.nx+(bvz-avz)*contact.nz;
