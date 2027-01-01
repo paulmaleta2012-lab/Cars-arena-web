@@ -1813,7 +1813,7 @@ if(new URLSearchParams(location.search).get("qa")==="1"){
    const screen=document.querySelector(".screen.active");
    const cameraInfo=scene&&scene.activeCamera?{name:scene.activeCamera.name,type:scene.activeCamera.getClassName()}:null;
    const carState=o=>({x:Number(o.root.position.x.toFixed(3)),z:Number(o.root.position.z.toFixed(3)),yaw:Number(o.root.rotation.y.toFixed(3)),vx:Number((o.vx||0).toFixed(3)),vz:Number((o.vz||0).toFixed(3)),mass:o.mass||1,halfWidth:o.root.metadata?.halfWidth||0,halfLength:o.root.metadata?.halfLength||0,alive:o.alive!==false});
-   return {mode:selectedMode,screen:screen?screen.id:null,gameActive,paused,engineReady:!!engine&&!engine.isDisposed,sceneReady:!!scene,camera:cameraInfo,meshCount:scene?scene.meshes.length:0,player:player?carState(player):null,bots:bots.map(carState),time:modeState?Number(modeState.time.toFixed(2)):0,bumpCount:modeState?.bumpCount||0,progress:modeState?.progress||0,engineError:$("engineError").style.display!=="none"};
+   return {mode:selectedMode,screen:screen?screen.id:null,gameActive,paused,engineReady:!!engine&&!engine.isDisposed,sceneReady:!!scene,camera:cameraInfo,meshCount:scene?scene.meshes.length:0,player:player?carState(player):null,bots:bots.map(carState),time:modeState?Number(modeState.time.toFixed(2)):0,bumpCount:modeState?.bumpCount||0,progress:modeState?.progress||0,cityGraphReady:cityRoadGraphReady,cityGraphNodes:cityRoadGraph.length,cityFeintTime:modeState?.decoyTimer||0,policeRoutes:bots.filter(b=>b.police).map(b=>({length:b.route?.length||0,index:b.routeIndex||0,speed:Number((b.roadSpeed||0).toFixed(2)),x:Number(b.root.position.x.toFixed(2)),z:Number(b.root.position.z.toFixed(2))})),engineError:$("engineError").style.display!=="none"};
   },
   startMode(mode){beginPlay(mode);return this.snapshot()},
   setInput(x=0,y=0){steer=clamp(Number(x)||0,-1,1);arenaThrottle=clamp(Number(y)||0,-1,1)},
@@ -1830,7 +1830,8 @@ if(new URLSearchParams(location.search).get("qa")==="1"){
    return out;
   },
   exitToHome(){gameActive=false;paused=false;steer=0;arenaThrottle=0;stopEngineAudio();$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");showScreen("homeScreen");return this.snapshot()},
-  setHitboxesVisible(visible){if(!scene)return 0;let count=0;for(const root of scene.transformNodes){const cm=root.metadata?.colliderMesh;if(cm){cm.isVisible=!!visible;if(visible)count++}}return count}
+  setHitboxesVisible(visible){if(!scene)return 0;let count=0;for(const root of scene.transformNodes){const cm=root.metadata?.colliderMesh;if(cm){cm.isVisible=!!visible;if(visible)count++}}return count},
+  cityColliderAudit(){return bots.filter(b=>b.police&&cityVehicleBlocked(b.root,b.root.position.x,b.root.position.z,b.root.rotation.y)).map(b=>({x:b.root.position.x,z:b.root.position.z}))}
  };
 }
 
