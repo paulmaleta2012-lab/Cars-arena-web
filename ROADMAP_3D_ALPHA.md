@@ -1,9 +1,10 @@
 # Cars Arena — Roadmap nach Alpha 0.7 Quality Foundation
 
-## Alpha 0.7 — Qualitätsfundament (Browser-Runtime geprüft)
-**Getesteter Commit:** `bffead8c6aa55576c00bdc5417c3424db4ef3f05`  
+## Alpha 0.7 — Qualitätsfundament (öffentlich und Browser-Runtime geprüft)
+**Main-Commit:** `80c2e87afa7bd93f29df67c84a393561f75addd8`  
+**Live:** https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?v=0.7  
 **Browser-QA:** 7/7 Playwright-Tests bestanden.  
-[QA-Bericht](QA_REPORT_ALPHA_0_7.md) · [Workflow](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384) · [Testartefakte](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384/artifacts/18369137948)
+[QA-Bericht](QA_REPORT_ALPHA_0_7.md) · [Workflow](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53062618652) · [Testartefakte](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53062618652/artifacts/18370163315)
 
 Umgesetzt:
 - Playwright/Chromium-Browserautomation mit Testserver und GitHub Actions.
@@ -18,7 +19,7 @@ Nicht erledigt / nicht behauptet:
 - Keine vollständigen Sieg-/Niederlagen-Durchläufe der zehn Modi.
 - Kein echter Samsung-Gerätetest, keine FPS-/Temperaturmessung.
 - Kein subjektiver Spielspaßnachweis.
-- Kein vollständiger Navmesh-Routenplaner.
+- Kein vollständiges dynamisches Navmesh.
 - Keine vollständigen konvexen Modell-Collider.
 - Generierte Bildassets noch nicht integriert.
 - Kein Cloud-Save und kein echter Online-Multiplayer.
