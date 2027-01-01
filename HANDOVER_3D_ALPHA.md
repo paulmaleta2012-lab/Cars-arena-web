@@ -1,108 +1,113 @@
-# Cars Arena — 3D Alpha 0.6 Developer Build · Projektübergabe
+# Cars Arena — Projektübergabe · 3D Alpha 0.7 Quality Foundation
 
-**Stand:** 31. Dezember 2026  
-**Quellcode:** `cars-arena-3d.html` auf `main`  
-**Live-Test:** https://paulmaleta2012-lab.github.io/Cars-arena-web/cars-arena-3d.html?v=0.6-dev  
+**Datum:** 1. Januar 2027  
+**Arbeitsbranch:** `alpha-0.7-quality-foundation`  
+**Getesteter Stand:** `bffead8c6aa55576c00bdc5417c3424db4ef3f05`  
 **Repository:** https://github.com/paulmaleta2012-lab/Cars-arena-web  
-**ZIP:** https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/main.zip  
-**Alte Underground Edition:** https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=underground
+**Arbeitsbranch-Code:** https://github.com/paulmaleta2012-lab/Cars-arena-web/blob/alpha-0.7-quality-foundation/cars-arena-3d.html  
+**Arbeitsbranch-ZIP:** https://github.com/paulmaleta2012-lab/Cars-arena-web/archive/refs/heads/alpha-0.7-quality-foundation.zip  
+**Aktuell öffentlich live:** Alpha 0.6, bis der 0.7-Kandidat in den Hauptbranch übernommen wurde.
 
-## Was Alpha 0.6 ändert
+## 1. Ziel der 0.7-Phase
 
-0.6 ist eine große Überarbeitung der Trainingswelt, der Modusnavigation, der Arena-Übersicht, der Fahrzeugidentität, der KI und des Sounds. Es wurden nicht nur die vom Spieler direkt angesprochenen Screens korrigiert: Alle zehn Modi erhielten einen eigenen zweiten 3D-Dekorationspass und neue Gameplay-Elemente. Die genaue Zuordnung von zwei Grafik- und zwei Gameplay-Add-ons je Modus steht in [FEATURE_MATRIX_0_6.md](FEATURE_MATRIX_0_6.md).
+Die Entwicklung wurde von Feature-Menge auf Qualitätsfundament umgestellt. Der Nutzer soll nicht zehn Minigames einzeln testen müssen, um grundlegende Probleme wie fehlende Ziele, Kameraausfälle, überlappende Autos oder kaputte Hitboxen zu finden.
 
-## 1. Steuerung und Onboarding
+Alpha 0.7 ergänzt deshalb vor allem:
+- reproduzierbare Browser-Laufzeittests,
+- eine getrennte Steuerungs- und Kameralogik für Bumper Arena,
+- orientierte Fahrzeugkollisionen,
+- Straßenrouten und kollisionsbewusste Bewegung für City Escape,
+- objektbezogene Initialisierungstests aller zehn Modi.
 
-- Auto beschleunigt in Fahrmodi automatisch.
-- Wischen auf der Spielfläche lenkt.
-- Ein Tap auf die freie Spielfläche löst HOP aus. Kein separater HOP-Button.
-- SKILL bleibt ein eigener Aktionsbutton.
-- Neue Browser-Sitzung zeigt automatisch Rudi; Überspringen steht oben links.
-- Das Tutorial führt in eine lange Trainingsstadt und endet nicht nach 30 Sekunden.
+## 2. Bumper Arena
 
-## 2. Trainingsstadt und Rudi
+- Eigene 2-Achsen-Touch-Steuerung: horizontal drehen, vertikal vorwärts/rückwärts fahren.
+- Keine automatische Vorwärtsbewegung.
+- Feste erhöhte Übersichtskamera statt Follow-Camera.
+- Spieler plus vier Rivalen starten auf getrennten Punkten rund um die Kreisfläche.
+- Fahrzeugkörper haben sicht-/debugbare Collider-Dimensionen `halfWidth` und `halfLength`.
+- SAT auf den lokalen Achsen beider Fahrzeuge prüft orientierte Rechteck-Kollisionen.
+- Auflösung trennt die Fahrzeuge massengewichtet und gibt einen Impuls entlang der Kollisionsnormalen.
+- Bumper-KI kann Ziele wechseln, auf Randnähe reagieren und wieder zur Arena-Mitte zurückfahren.
 
-Die Trainingsfläche besteht nicht mehr nur aus einem glatten Block. Sie hat einen langen Asphalt-Boulevard, Seitenstreifen, Kreuzungen, Zebrastreifen, Ladenfronten, Fenster, Bäume, Straßenlaternen, Zäune, Slalomkegel, Timing-Gates, Rampen, Tribünen und einen Skid-Pad-Bereich. Die Kamera steht weiter hinten und höher, damit Auto und Umgebung besser im Blick bleiben.
+## 3. Gemeinsame Fahrzeug-Hitboxen
 
-Rudi hat einen klareren menschlichen Portrait-Fallback und deutlich kürzere Tutorialtexte. Ein generierter 12-Motiv-Artbogen wurde erstellt, ist aber noch nicht als Rasterdatei im GitHub-Repository eingebunden. Deshalb werden derzeit die Vektor-Fallbacks verwendet; die Integration der finalen Rasterdatei bleibt ein offener Grafikschritt.
+- Spieler- und Bot-Fahrzeuge erhalten Collider-Metadaten aus ihren Karosserie-/Radabmessungen.
+- Normale Fahrmodi nutzen orientierte Karosserie-Rechtecke statt des bisherigen pauschalen Kreisabstands.
+- Bumper Arena nutzt denselben SAT-Grundbaustein mit eigenem Impuls-/Massenmodell.
+- City Escape prüft Polizeiautos gegen den Spieler ebenfalls über Karosserie-Rechtecke.
+- Gebäudekollisionen in City Escape testen die volle Fahrzeugkontur gegen die Gebäudefläche.
+- Debug-Overlay für Fahrzeug-Hitboxen ist über `?hitboxes=1` sichtbar.
 
-## 3. Modusnavigation
+**Grenze:** Die Collider sind orientierte Rechtecke, keine vollständigen konvexen Polygon-Hüllen für jede einzelne Karosserie. Gebäude-/Weltkollisionen sind für City Escape verbessert, aber noch nicht für jedes Minigame mit einem vollständigen Physik-Engine-System vereinheitlicht.
 
-Die Modusauswahl startet mit drei Bereichen:
-- **Arena & Pursuit:** Drop Arena, City Escape, Bumper Arena.
-- **Racing & Skill:** Drift District, Checkpoint Rush, Stunt Lab.
-- **Missions:** Dozer Run, Money Job, Convoy Guard, Relay Heist.
+## 4. City Escape
 
-Erst nach Auswahl des Bereichs erscheinen seine Minigames. Die Auswahlseiten zeigen kürzere Beschriftungen und mehr Platz für die Bildmotive. Die lange Liste aus zehn Karten auf einer Seite ist entfernt.
+- Stadtstraßennetz als Knoten-/Kanten-Graph an mehreren Kreuzungen.
+- A*-ähnliche Routenplanung über ein kleines Wegpunktnetz.
+- Polizeiautos folgen Wegpunkten, statt ihre Position direkt zum Spieler zu teleportieren.
+- Kurvenwinkel reduzieren Zieltempo; Bremsung ist getrennt von Beschleunigung.
+- Nächste Fahrposition wird gegen Gebäude-Collider geprüft.
+- Flank-/Intercept-/Block-Rollen behalten unterschiedliche Zielpunkte bei.
+- Richtungs-Feints erzeugen einen Decoy-Zustand, auf den nahe Verfolger kurzfristig reagieren.
 
-## 4. Kamera und Arena-Größe
+**Grenze:** Das Netz ist ein einfaches festes 5×5-Kreuzungsraster und noch kein vollständiges Navmesh mit dynamischen Sperren, Einbahnstraßen oder Verkehrsplanung. Der neue Test prüft eine kurze reproduzierbare Verfolgung, keine komplette lange Polizeijagd.
 
-- Follow-Kamera weiter hinten und höher, größere Sichtweite.
-- Drop Arena mit breiterem Spielfeld und mehr Hex-Kacheln.
-- Bumper Arena mit breiterem Außenring, größeren Abständen und mehr Platz für Manöver.
-- Die Arena-Grenzen und KI-Grenzen wurden an die neuen Abmessungen angepasst.
+## 5. Browser-QA und Testinfrastruktur
 
-## 5. Alle zehn Minigames
+Dateien:
+- `package.json`: Playwright 1.66.1 gepinnt.
+- `playwright.config.mjs`: Chromium, ein Worker, 390×844 Viewport.
+- `scripts/qa-server.mjs`: lokale statische Testseite.
+- `tests/gameplay.smoke.spec.mjs`: sieben Laufzeittests.
+- `.github/workflows/gameplay-qa.yml`: GitHub-Actions-Workflow.
 
-Die Datei [FEATURE_MATRIX_0_6.md](FEATURE_MATRIX_0_6.md) listet exakt zwei neue Grafik- und zwei neue Gameplay-Add-ons je Minigame.
+Die QA-Schnittstelle `window.__CARS_ARENA_QA__` wird nur bei `?qa=1` freigeschaltet. Die normale Spielseite zeigt keine Teststeuerung.
 
-- **Drop Arena:** Kristall-Landmarks, Warnpylonen, größere Tile-Fläche, periodische Hex-Schockwellen und Safe-Zone.
-- **City Escape:** mehr Straßen- und Skyline-Details, Verkehr, unterschiedliche Polizeirollen und Richtungs-Feints, die eine Phantomspur erzeugen.
-- **Drift District:** zusätzliche Reifensperren und Banner, Drift-Combo und Apex-Nitro-Belohnung.
-- **Dozer Run:** Kräne, Zäune, Baustellenlicht, eskalierender Abrissdruck und hörbare Abstandswarnung.
-- **Money Job:** Ladenfronten, Paket-Schließfächer, Bonus-Express-Paket, Lieferkette und Depotabgabe.
-- **Checkpoint Rush:** Scoreboards, Straßen-Chevrons, Zeitbonus für saubere Tore und Zeitstrafe bei Fehlern.
-- **Convoy Guard:** Guardrails, Tunnel, Angreifer- und Blocker-Rollen sowie Formation-/Nähe-Reparatur.
-- **Stunt Lab:** Flutlicht, Tribünen, Air-Gates, Präzisionslandung und Air-Combo.
-- **Bumper Arena:** Zuschauertribünen, Traktions-Pads, Gegner-Target-Switching und kräftiger gerichteter Rückstoß.
-- **Relay Heist:** Laser-Gates, Vault-Paneele, geordnete Kerne, Laserfallen und Extraktion.
+## 6. Tatsächlicher Testlauf
 
-## 6. Garage und Fahrzeuge
+- Workflow: https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384
+- Resultat: **7/7 bestanden**
+- Dauer: 51,6 Sekunden Testlauf, Chromium Headless.
+- Artefakte (Screenshots der zehn Modusstarts, Traces, Playwright-Bericht): https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384/artifacts/18369137948
 
-- Raptor ist nun ein niedrigerer, breiterer Rally-Buggy mit Frontsplitter, Cockpit, Seitenpods, Heckflügel und Heckdiffusor.
-- Tempo, Grip und Gewicht haben Balken für den schnelleren Vergleich.
-- Skill-Demo und Fahrzeugvergleich bleiben erhalten.
-- Der 3D-Showroom besitzt weiter Roll-In und bewegliches Licht.
+Details in [QA_REPORT_ALPHA_0_7.md](QA_REPORT_ALPHA_0_7.md).
 
-## 7. Karriere, Shop, Lobby und Ergebnis
+## 7. Was diese Tests wirklich beweisen
 
-- Karriereübersicht zeigt Siege, Fahrzeugbesitz und Upgrade-Anzahl.
-- Die fünf Lobby-Plätze werden als Room-Fill angezeigt: ein Spieler-Slot plus vier lokale Bot-Slots.
-- Die Lobby bleibt eine lokale Vorschau und wird nicht als echter Online-Modus ausgegeben.
-- Ergebnisbildschirm zeigt Artwork-Slot, Sterne, Credits-Aufschlüsselung, Wiederholen und nächste Challenge.
-- JSON-Export und -Import des lokalen Spielstands sind weiterhin im Shop verfügbar.
+- WebGL-Showroom startet mit aktiver Kamera.
+- Alle zehn Minigames initialisieren Szene, Kamera und Spieler.
+- Jedes Minigame erzeugt seine erwarteten Grundobjekte (z. B. Hex-Kacheln, Drift-Gates, Bulldozer, Pakete, Checkpoints, Transporter, Rampen, Rivalen oder Relay-Kerne).
+- Bumper Arena startet mit vier getrennten Rivalen, fährt nicht von selbst, reagiert auf 2-Achsen-Eingabe und trennt absichtlich überlappende Karosserien.
+- City Escape baut ein Straßennetz, plant mehrstufige Polizeirouten, hält Verfolger aus Gebäude-Collidern und reagiert auf einen schnellen Richtungswechsel.
+- Normale Fahrmodi trennen zwei absichtlich überlappende Fahrzeugkörper massengewichtet.
+- Modusauswahl hat auf 390×844 Pixeln keinen horizontalen Overflow.
 
-## 8. Sound
+## 8. Was NICHT bewiesen ist
 
-Synthetisierte Sounds für UI-Auswahl, Öffnen/Zurück, Bestätigen, Start, Kauf, Fahrzeugwechsel, Coins, Pakete, Kerne, Treffer, Bruch, Landung, Rampe, Gates, Nitro und Warnungen. City Escape hat Sirenen-Ambience; Dozer Run, Drift District und Convoy Guard besitzen eigene Hintergrund-Layer.
+- Kein echter Samsung-/Android-Gerätetest.
+- Keine FPS-, GPU- oder Temperaturmessung.
+- Kein Test der Audioqualität oder aller Soundzustände.
+- Kein vollständiger erfolgreicher Missionsdurchlauf aller zehn Modi.
+- Kein Beweis für subjektiven Spielspaß oder gutes Balancing über längere Runden.
+- Kein visueller Designabnahmetest für alle Asset-Screens.
+- Kein echter Online-Server, keine Cloud-Speicherung und keine geräteübergreifende Synchronisation.
 
-## 9. Online und Cloud Save
+## 9. Nächste Qualitätsaufgaben
 
-Noch nicht implementiert:
-- Cloud-Konto und Synchronisation auf mehreren Geräten.
-- Echte WebSocket-Räume.
-- Serverseitige Kollisionen, Siege, Credits und Freischaltungen.
-- Fünf Slots mit Bot-Fill und echter Bot-Ersetzung bei Spielerbeitritt.
+1. Missionserfolg/-fehlschlag für alle zehn Modi als reproduzierbare Browser-Szenarien prüfen.
+2. City Escape mit längeren Polizeiverfolgungen, mehreren Routen und nachvollziehbaren Überhol-/Abfangsituationen testen.
+3. Bumper Arena mit verschiedenen Fahrzeugmassen, Randnähe, Anlaufwinkeln und mehreren aufeinanderfolgenden Remplern testen.
+4. Collider für Gebäude, Rampen, Pickups, Hindernisse und Power-ups modeübergreifend prüfen.
+5. Die acht anderen Modi nicht nur auf Initialisierung, sondern auch auf lösbare Missionsabläufe und faire Schwierigkeitskurven testen.
+6. Generated image assets müssen noch wirklich ins Repository integriert werden; derzeitige Vektor-/SVG-Fallbacks sind keine fertige Grafikabnahme.
+7. Realen Samsung-Gerätetest, FPS und Thermik durchführen, sobald ein echter Gerätetest verfügbar ist.
 
-Die technische Zielarchitektur steht in [ONLINE_SAVE_ARCHITECTURE.md](ONLINE_SAVE_ARCHITECTURE.md). Der Browser-Stand speichert weiterhin lokal und kann manuell gesichert werden.
+## 10. Projekt- und Entwicklungsregeln
 
-## 10. QA und Grenzen
-
-- Eingebettetes JavaScript muss zusätzlich per Build-/Syntaxprüfung validiert werden.
-- Ein Code-Review kann DOM-IDs, Referenzen, Funktionsstruktur und Feature-Präsenz prüfen.
-- Diese Prüfungen sind keine echten Spielrunden.
-- Kein bestätigter Samsung-Gerätetest, kein FPS-/Temperaturprotokoll und kein vollständiger manueller Test aller zehn Minigames.
-- Keine echte Online- oder Cloud-Implementierung.
-- Die generierte Rasterbildtafel ist noch nicht ins Repository eingebunden; Vektor- und Portrait-Fallbacks bleiben aktiv.
-
-## Entwicklungsregeln
-- Jedes Minigame erhält pro Update genau zwei Grafik- und zwei Gameplay-Add-ons.
-- Jedes Menü, Garage, Tutorial und Karriere/Shop erhält gezielte Grafik- und Inhaltsverbesserungen.
-- KI- und Missionslogik muss wie ein spielbares Spiel bewertet werden, nicht nur auf syntaktische Korrektheit.
-- Sounds gehören zu Menüaktionen, Fahrzeugen, Missionen, Treffern, Power-ups und Verfolgung.
-- Strukturtests nicht als manuelle Spielabnahme ausgeben.
-- Underground Edition als Rückfallebene behalten.
-
-
-## Neue verbindliche Arbeitsweise ab Alpha 0.7
-Die nächste Phase ist kein weiteres Feature-Sammeln. Der Fokus liegt auf gemeinsamer Physik-/Collision-Grundlage, automatisierter Browser-QA und der vollständigen Korrektur von Bumper Arena und City Escape. Der Nutzer soll nicht alle zehn Modi manuell testen müssen. Details und Abnahmekriterien: [DEVELOPMENT_METHOD_0_7.md](DEVELOPMENT_METHOD_0_7.md).
+- Hauptbuild nur nach grünem Browser-QA in den Live-Branch übernehmen.
+- Branch-/Testbuild nicht als Live-Version bezeichnen.
+- Statische Syntaxchecks, Browser-Runtime-Tests, Geräteprüfungen und Spielspaß-Review getrennt ausweisen.
+- Nutzer muss nicht alle zehn Modi einzeln vorab testen.
+- Jede weitere Änderung an Physik oder KI bekommt ein reproduzierbares Browser-Szenario.
+- Cloud Saves und Multiplayer bleiben eigene Backend-Arbeitspakete; die statische GitHub-Pages-Seite ist kein Multiplayer-Server.

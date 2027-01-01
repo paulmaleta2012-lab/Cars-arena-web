@@ -1,65 +1,61 @@
-# Cars Arena — 3D Alpha 0.6 Developer Roadmap
+# Cars Arena — Roadmap nach Alpha 0.7 Quality Foundation
 
-## Phase 1 — 3D-Unterbau, Garage und Menü
-- Babylon.js/WebGL-3D-Unterbau.
-- Zehn Fahrzeuge und zehn Minigames.
-- Karriere, Credits, Shop, Upgrades und lokales Profil.
+## Alpha 0.7 — Qualitätsfundament (Browser-Runtime geprüft)
+**Getesteter Commit:** `bffead8c6aa55576c00bdc5417c3424db4ef3f05`  
+**Browser-QA:** 7/7 Playwright-Tests bestanden.  
+[QA-Bericht](QA_REPORT_ALPHA_0_7.md) · [Workflow](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384) · [Testartefakte](https://github.com/paulmaleta2012-lab/Cars-arena-web/actions/runs/53061757384/artifacts/18369137948)
 
-## Phase 2 — Tutorial, Touch-Steuerung und Modusauswahl
-- Tutorial beim Start einer neuen Browser-Sitzung.
-- Skip oben links.
-- Tap-to-hop, Wischlenkung, Skill und Pause.
-- Freie Trainingsplattform als Trainingsstadt mit Straßen, Kreuzungen, Bäumen, Gebäuden, Licht, Slalom und Rampen.
-- Drei Kategorie-Seiten statt einer einzigen langen Zehnerliste.
+Umgesetzt:
+- Playwright/Chromium-Browserautomation mit Testserver und GitHub Actions.
+- Alle zehn Minigames starten mit aktiver Kamera und Spieler.
+- Jedes Minigame initialisiert die erwarteten eigenen Missionsobjekte.
+- Bumper Arena: eigene 2-Achsen-Steuerung, feste Übersichtskamera, fünf getrennte Startpositionen, OBB/SAT-Kollision mit massengewichteter Trennung.
+- City Escape: Kreuzungs-/Straßengraph, Wegpunktrouten, Kurvenbremsung, Gebäudekollision, Feint-/Decoy-Test.
+- Fahrmodus-Kollision: orientierte Karosserie-Kontakte und massengewichtete Trennung auch außerhalb von Bumper Arena.
+- Mobile Modusauswahl ohne horizontalen Overflow auf 390×844.
 
-## Phase 3 — Alle zehn Minigames (Alpha 0.6 erweitert)
-- Je Minigame zwei Grafik- und zwei Gameplay-Add-ons. Vollständige Zuordnung in `FEATURE_MATRIX_0_6.md`.
-- Größere Arenen und breitere Kamera.
-- Rollen- und Fake-out-Verhalten bei City Escape.
-- Sound-Cues für UI, Treffer, Missionen, Sammelobjekte und Verfolger.
-- Raptor-Silhouette als Rally-Buggy statt kastenförmiges Fahrzeug.
+Nicht erledigt / nicht behauptet:
+- Keine vollständigen Sieg-/Niederlagen-Durchläufe der zehn Modi.
+- Kein echter Samsung-Gerätetest, keine FPS-/Temperaturmessung.
+- Kein subjektiver Spielspaßnachweis.
+- Kein vollständiger Navmesh-Routenplaner.
+- Keine vollständigen konvexen Modell-Collider.
+- Generierte Bildassets noch nicht integriert.
+- Kein Cloud-Save und kein echter Online-Multiplayer.
 
-## Phase 4 — Nächster Schwerpunkt: manuelles Spieltesten und Balancing
-1. Trainingsstadt vollständig auf dem Handy testen: Kamera, Straßen, Rampen, Slalom und Coins.
-2. Jeden der zehn Modi in mehreren Fahrzeugen durchspielen.
-3. Schwierigkeit, Tempo, Kollisionszonen, Missionsziele und Belohnungen protokollieren.
-4. City Escape: Polizei muss den Spieler abfangen, flankieren und antizipieren, nicht nur hinter ihm herfahren. Straßenwahl und Fake-outs auf echte Spielsituationen abstimmen.
-5. Drop Arena und Bumper Arena auf faire Größe und gute Übersicht prüfen.
-6. Raptor und alle anderen Silhouetten gegen ihre Namen und Fähigkeiten prüfen.
-7. FPS, Temperatur, Speicher und Touch-Reaktionszeit auf dem Zielgerät messen.
+## Nächste Phase — Missionen wirklich durchspielen
+1. Jedes der zehn Minigames bekommt mindestens einen reproduzierbaren vollständigen Siegpfad und einen Fail-/Grenzfall im Browser.
+2. Drift: Tore und Drift-Score erreichbar, Zeitfenster und Kurvenlinien prüfen.
+3. Money Job: alle fünf Pakete einsammeln, Express-Paket optional, Depot tatsächlich erreichen.
+4. Checkpoint Rush: acht Tore in sinnvoller Reihenfolge erreichen, Zeitbonus/Strafe prüfen.
+5. Convoy Guard: Escort-Gesundheit, Raider, Spielerposition und Siegbedingung unter verschiedenen Routen prüfen.
+6. Stunt Lab: Rampen, Airtime, Air-Gates und Landeflächen mit echter Flugkurve prüfen.
+7. Relay Heist: drei Kerne in richtiger Reihenfolge, Laserfallen, Exit und Fehlerpfad testen.
+8. Dozer Run: Verfolgerabstand, erreichbare Geschwindigkeit, Schikanen und Aufholkurve prüfen.
+9. Drop Arena: Schockwellen, Kachel-Kollaps, sichere Zone und Bot-Fairness über längere Runde prüfen.
 
-## Phase 5 — Grafik und Audio
-- Generierte Raster-Illustrationen als echte Repository-Assets integrieren und die Vektor-Fallbacks ersetzen.
-- Hochwertigere GLB/PBR-Fahrzeugmodelle und eigenständige Silhouetten.
-- Bessere Fahrwerks-/Radanimationen, Reifenabrieb, Driftspuren, Rauch, Staub und Funken.
-- Pro Modus eigene Farbpalette, Kulisse, Lichtstimmung und Umgebungsdetails.
-- Professionelle Motor-, Reifen-, Crash- und Umgebungs-Sounds.
+## Nächste Physik-/KI-Aufgaben
+- City Escape: erweitertes Straßennetz, längere Verfolgungen, Routenwechsel, echte Überhol- und Abfangszenarien.
+- Bumper Arena: verschiedene Massen, Anlaufwinkel, seitliche Treffer, Kantenkontakt und mehrere Gegner gleichzeitig.
+- Alle Modi: Gebäude-/Hindernis-/Power-up-Hitboxen an sichtbare Meshes anpassen.
+- Debug-Overlay für alle Colliders und Routen weiter ausbauen.
 
-## Phase 6 — Cloud Save und Online-Multiplayer
-- Cloud-Konto und Spielstand-Synchronisation.
-- Migration lokaler Profile.
+## Grafik und Audio
+- Generierte Rudi-/Modusillustrationen wirklich als Assets ins Repository einbinden.
+- Eigenständige Fahrzeug-Silhouetten und sichtbare Fahrwerks-/Reifenanimationen.
+- Straßen- und Arenen-Details gezielt pro Modus.
+- Motor-, Reifen-, Aufprall-, UI- und Verfolgungs-Sounds qualitativ prüfen.
+- Samsung-Gerätetest, FPS, Speicher und Thermik messen.
+
+## Online / Cloud
+- Cloud-Konto und Spielstandsynchronisation.
 - WebSocket-Server mit serverautoritärer Simulation.
-- Maximal fünf Fahrzeuge pro Raum.
-- Bots füllen freie Slots und werden bei Beitritt echter Spieler ersetzt.
-- Serverseitige Validierung von Kollisionen, Credits, Siegen und Unlocks.
+- Maximal fünf Fahrzeuge pro Raum, Bots füllen freie Slots und werden bei Beitritt echter Spieler ersetzt.
+- Credits, Siege und Unlocks serverseitig validieren.
 
-Details: `ONLINE_SAVE_ARCHITECTURE.md`.
-
-## Update-Regeln
-- Pro Minigame genau zwei Grafik- und zwei Gameplay-Add-ons ergänzen oder deutlich verbessern.
-- Tutorial, Garage und Menüs ebenfalls pro Update gezielt verbessern.
-- KI, Schwierigkeit und Spielspaß müssen in echter Spielsituation bewertet werden.
-- Strukturtests nicht als manuelle Abnahme ausgeben.
-- Preview-Link, Quellcode, ZIP, Übergabe, Feature-Matrix, QA und Roadmap gemeinsam aktuell halten.
-- Underground Edition als Rückfallebene behalten.
-
-
-## Alpha 0.7 — Qualitätsfundament statt Feature-Paket
-1. Kamera-/WebGL-Start stabilisieren.
-2. Gemeinsames Physik- und Kollisionssystem mit Debug-Overlay aufbauen.
-3. Bumper Arena als freie Arena mit vier getrennten Fahrzeugen und echten Karosserie-Kollisionen neu aufsetzen.
-4. City Escape mit Straßen-Graph, Bremsweg, Verzögerung, Flanken und Abfangen verbessern.
-5. Browser-Automation für alle zehn Modi integrieren und Laufzeittests ausführen.
-6. Erst danach weitere Feature-Pakete.
-
-Der Nutzer ist nicht verpflichtet, alle zehn Modi einzeln manuell abzunehmen. Die verbindliche Methodik und Qualitäts-Gates stehen in DEVELOPMENT_METHOD_0_7.md.
+## Entwicklungsregeln
+- Qualität vor Feature-Menge.
+- Nutzer muss nicht jeden Modus einzeln manuell prüfen.
+- Statische Prüfungen, Browser-Runtime, Gerätetest und Spielspaß-Review strikt unterscheiden.
+- Kein Release- oder Device-QA-Label ohne tatsächlichen Nachweis.
+- Vollständige Übergabe und ZIP nach jeder relevanten Änderung aktualisieren.
