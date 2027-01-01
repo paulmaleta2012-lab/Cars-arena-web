@@ -1257,7 +1257,7 @@ function applyGeneratedArt(){
   el.classList.add("art-loaded");
  });
 }
-async async function loadGeneratedArt(){
+async function loadGeneratedArt(){
  try{
   const response=await fetch("assets/game-art-atlas.svg",{cache:"force-cache"});
   if(!response.ok)throw new Error("art atlas HTTP "+response.status);
