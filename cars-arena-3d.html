@@ -496,7 +496,7 @@ try{const old=JSON.parse(localStorage.getItem("carsArena3DProfile")||"null");if(
 function persist(){try{localStorage.setItem("carsArena3DProfile",JSON.stringify(saveData))}catch(e){toast("SPEICHER NICHT VERFÜGBAR")}}
 function currentCar(){return CAR_BY_ID[saveData.selectedCar]||VEHICLES[0]}
 let engine=null,scene=null,camera=null,shadowGen=null,player=null,bots=[],worldObjects=[],gates=[],pickups=[],tiles=[],obstacles=[],particles=[],clouds=[],modeState=null,garageDemoTimer=0,showroomSweepLight=null,modeAudioNodes=[],modeAudioMode="",arenaThrottle=0;
-let selectedMode="DROP",carPreview=null,garageArrival=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,musicOn=true,musicTimer=null,musicMaster=null,musicStep=0,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0,tutorialStep=0,tutorialTimer=null,tutorialPractice=null,tutorialPracticeActive=false,cityZoneWalls=[],cityBlockers=[],cityShortcuts=[],citySpotlights=[],cityBillboards=[],cityDecoyMesh=null;
+let selectedMode="DROP",carPreview=null,garageArrival=null,gameActive=false,paused=false,elapsed=0,steer=0,keyboard={},drag=null,audioCtx=null,musicOn=true,musicTimer=null,musicMaster=null,musicStep=0,engineOsc=null,engineGain=null,skillCooldown=0,boostTimer=0,shieldTimer=0,phaseTimer=0,gripTimer=0,driftOn=false,lastFrame=0,toastTimer=0,tutorialStep=0,tutorialTimer=null,tutorialPractice=null,tutorialPracticeActive=false,cityZoneWalls=[],cityBlockers=[],cityShortcuts=[],citySpotlights=[],cityBillboards=[],cityDecoyMesh=null,cityRoadGraph=[],cityRoadGraphReady=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(msg){const el=$("hudToast");el.textContent=msg;el.style.opacity="1";toastTimer=1.55}
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id))}
@@ -698,6 +698,8 @@ function buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat){
  const roadMat=material("city street asphalt","#303b40","#080e12",.86),lineMat=material("street lane cream","#f4e0b7","#9c7951",.5);
  const roadNS=ground("north south avenue",20,184,0,0,roadMat);roadNS.position.y=-.205;
  const roadEW=ground("east west avenue",184,20,0,0,roadMat);roadEW.position.y=-.205;
+ [-80,80].forEach(z=>{const r=ground("outer north south feeder road",184,8,0,z,roadMat);r.position.y=-.203});
+ [-80,80].forEach(x=>{const r=ground("outer east west feeder road",8,184,x,0,roadMat);r.position.y=-.203});
  [-34,34].forEach(x=>{const r=ground("parallel city lane",10,184,x,0,roadMat);r.position.y=-.202});
  [-34,34].forEach(z=>{const r=ground("cross city lane",184,10,0,z,roadMat);r.position.y=-.202});
  for(const x of [-8,8])for(let z=-88;z<90;z+=10)box("vertical lane dash",.14,.026,3.8,x,-.16,z,lineMat);
@@ -714,7 +716,7 @@ function buildCityArena(asphalt,laneMat,neon,gold,stone,windowMat){
   box("city lamp head",1.25,.16,.35,x,6.1,z,material("street lamp warm","#f3c477","#ffc46f",.2));
   if(i%3===0){const sign=box("street direction sign",.15,1.6,2.3,x,4.4,z,material("street sign "+i,["#3f9f8c","#b76d55","#b29a55","#8677a8"][i%4],"#f5bb82",.35));sign.rotation.y=-a}
  }
- buildCityBarricades();buildCitySearchLights();buildCityShortcuts(neon);
+ buildCityBarricades();buildCitySearchLights();buildCityShortcuts(neon);buildCityRoadGraph();buildCityRoadGraph();
  const adColors=["#e58a5b","#e2bd6d","#65c8b3","#b18ed1"];
  for(let i=0;i<4;i++){
   const side=i%2?1:-1,z=i<2?-35:35,x=side*33;
@@ -752,32 +754,97 @@ function updateCityArena(dt){
 function cityPointBlocked(x,z,pad=1.6){
  return cityBlockers.some(b=>x>b.minX-pad&&x<b.maxX+pad&&z>b.minZ-pad&&z<b.maxZ+pad);
 }
-function moveCityPoliceOnStreets(bot,targetX,targetZ,dt,speed){
- const p=bot.root.position,dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||.001,step=speed*dt;
- const direct={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
- let chosen=direct;
- if(cityPointBlocked(direct.x,direct.z)){
-  const sx=Math.sign(dx),sz=Math.sign(dz);
-  const candidates=[
-   {x:p.x+sx*step,z:p.z},
-   {x:p.x,z:p.z+sz*step},
-   {x:p.x+sz*step,z:p.z-sx*step},
-   {x:p.x-sz*step,z:p.z+sx*step}
-  ].filter(q=>!cityPointBlocked(q.x,q.z));
-  if(candidates.length){
-   candidates.sort((a,b)=>Math.hypot(a.x-targetX,a.z-targetZ)-Math.hypot(b.x-targetX,b.z-targetZ));
-   chosen=candidates[0];
-  }else{
-   const turn=bot.avoidTurn||1;
-   const tangent=[{x:p.x+turn*step,z:p.z},{x:p.x,z:p.z-turn*step}];
-   const safe=tangent.find(q=>!cityPointBlocked(q.x,q.z));
-   if(safe)chosen=safe;else bot.avoidTurn=-turn;
+function citySegmentBlocked(ax,az,bx,bz,pad=.5){
+ const distance=Math.hypot(bx-ax,bz-az),steps=Math.max(2,Math.ceil(distance/2.5));
+ for(let i=0;i<=steps;i++){const t=i/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(cityPointBlocked(x,z,pad))return true}
+ return false;
+}
+function buildCityRoadGraph(){
+ cityRoadGraph=[];cityRoadGraphReady=false;
+ const coords=[-80,-34,0,34,80],lookup=new Map();
+ for(const x of coords)for(const z of coords){
+  if(cityPointBlocked(x,z,1.1))continue;
+  const node={id:cityRoadGraph.length,x,z,edges:[]};cityRoadGraph.push(node);lookup.set(x+","+z,node);
+ }
+ for(const node of cityRoadGraph){
+  for(const [dx,dz] of [[34,0],[-34,0],[46,0],[-46,0],[0,34],[0,-34],[0,46],[0,-46]]){
+   const next=lookup.get((node.x+dx)+","+(node.z+dz));if(!next||next.id<=node.id)continue;
+   if(citySegmentBlocked(node.x,node.z,next.x,next.z,1.25))continue;
+   node.edges.push(next.id);next.edges.push(node.id);
   }
  }
- p.x=clamp(chosen.x,-88,88);p.z=clamp(chosen.z,-88,88);
- const actualX=p.x-(bot.lastX??p.x),actualZ=p.z-(bot.lastZ??p.z);
- if(Math.abs(actualX)+Math.abs(actualZ)>.0001)bot.root.rotation.y=Math.atan2(actualX,actualZ);
- bot.lastX=p.x;bot.lastZ=p.z;
+ cityRoadGraphReady=cityRoadGraph.length>0;
+}
+function nearestCityRoadNode(x,z){
+ if(!cityRoadGraphReady||!cityRoadGraph.length)return null;
+ let best=cityRoadGraph[0],distance=Infinity;
+ for(const node of cityRoadGraph){const d=(node.x-x)*(node.x-x)+(node.z-z)*(node.z-z);if(d<distance){distance=d;best=node}}
+ return best;
+}
+function cityRoute(startX,startZ,targetX,targetZ){
+ const start=nearestCityRoadNode(startX,startZ),goal=nearestCityRoadNode(targetX,targetZ);
+ if(!start||!goal)return [];
+ if(start.id===goal.id)return [start];
+ const open=[start.id],came=new Map(),g=new Map([[start.id,0]]),closed=new Set();
+ const nodes=cityRoadGraph;
+ while(open.length){
+  let bestIndex=0,bestScore=Infinity;
+  for(let i=0;i<open.length;i++){const n=nodes[open[i]],score=(g.get(n.id)||Infinity)+Math.hypot(n.x-goal.x,n.z-goal.z);if(score<bestScore){bestScore=score;bestIndex=i}}
+  const id=open.splice(bestIndex,1)[0];if(id===goal.id)break;if(closed.has(id))continue;closed.add(id);
+  const node=nodes[id];
+  for(const nextId of node.edges){if(closed.has(nextId))continue;const next=nodes[nextId],tentative=(g.get(id)||0)+Math.hypot(next.x-node.x,next.z-node.z);if(tentative<(g.get(nextId)??Infinity)){came.set(nextId,id);g.set(nextId,tentative);if(!open.includes(nextId))open.push(nextId)}}
+ }
+ if(!came.has(goal.id))return [start];
+ const path=[goal];let current=goal.id;
+ while(current!==start.id){current=came.get(current);if(current===undefined)return [start];path.push(nodes[current])}
+ return path.reverse();
+}
+function cityVehicleBlocked(root,x,z,yaw=root.rotation.y||0){
+ const meta=root.metadata||{},halfWidth=meta.halfWidth||1.5,halfLength=meta.halfLength||2.5;
+ const right={x:Math.cos(yaw),z:-Math.sin(yaw)},forward={x:Math.sin(yaw),z:Math.cos(yaw)};
+ for(const block of cityBlockers){
+  const cx=(block.minX+block.maxX)/2,cz=(block.minZ+block.maxZ)/2,bw=(block.maxX-block.minX)/2,bh=(block.maxZ-block.minZ)/2,dx=cx-x,dz=cz-z;
+  const axes=[{x:1,z:0},{x:0,z:1},right,forward];let separated=false;
+  for(const axis of axes){
+   const vehicleRadius=halfWidth*Math.abs(axis.x*right.x+axis.z*right.z)+halfLength*Math.abs(axis.x*forward.x+axis.z*forward.z);
+   const buildingRadius=bw*Math.abs(axis.x)+bh*Math.abs(axis.z);
+   if(Math.abs(dx*axis.x+dz*axis.z)>vehicleRadius+buildingRadius+.06){separated=true;break}
+  }
+  if(!separated)return true;
+ }
+ return false;
+}
+function moveCityPoliceOnStreets(bot,targetX,targetZ,dt,speed){
+ const p=bot.root.position;
+ const targetNode=nearestCityRoadNode(targetX,targetZ);
+ const routeRefresh=(bot.routeTimer||0)<=0||!bot.route?.length||!targetNode||bot.routeGoal!==targetNode.id;
+ bot.routeTimer=Math.max(0,(bot.routeTimer||0)-dt);
+ if(routeRefresh){
+  bot.route=cityRoute(p.x,p.z,targetX,targetZ);bot.routeIndex=0;bot.routeGoal=targetNode?.id??-1;bot.routeTimer=bot.policeRole==="INTERCEPT"?.62:bot.policeRole==="FLANK"?.42:.78;
+ }
+ let waypoint=null;
+ if(bot.route&&bot.route.length){
+  while(bot.routeIndex<bot.route.length-1&&Math.hypot(bot.route[bot.routeIndex].x-p.x,bot.route[bot.routeIndex].z-p.z)<5)bot.routeIndex++;
+  waypoint=bot.route[Math.min(bot.routeIndex,bot.route.length-1)];
+ }
+ let aimX=waypoint?waypoint.x:targetX,aimZ=waypoint?waypoint.z:targetZ;
+ if(waypoint&&bot.routeIndex>=bot.route.length-1&&!citySegmentBlocked(p.x,p.z,targetX,targetZ,1.25)){aimX=targetX;aimZ=targetZ}
+ let dx=aimX-p.x,dz=aimZ-p.z,dist=Math.hypot(dx,dz)||.001;
+ const desiredYaw=Math.atan2(dx,dz);let turn=desiredYaw-(bot.root.rotation.y||0);turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+ const turnRate=bot.turnRate||1.65,turnStep=clamp(turn,-turnRate*dt,turnRate*dt);bot.root.rotation.y=(bot.root.rotation.y||0)+turnStep;
+ const cornerFactor=clamp(1-Math.abs(turn)/1.65*.68,.28,1);
+ let desiredSpeed=speed*cornerFactor;
+ if(dist<8)desiredSpeed=Math.min(desiredSpeed,Math.max(3,dist*1.6));
+ if(Math.abs(turn)>1.15)desiredSpeed=Math.min(desiredSpeed,speed*.48);
+ const current=bot.roadSpeed||0,accel=bot.policeAccel||10.5,brake=bot.policeBrake||22;
+ bot.roadSpeed=current+clamp(desiredSpeed-current,-brake*dt,accel*dt);
+ const nx=p.x+Math.sin(bot.root.rotation.y)*bot.roadSpeed*dt,nz=p.z+Math.cos(bot.root.rotation.y)*bot.roadSpeed*dt;
+ if(cityVehicleBlocked(bot.root,nx,nz,bot.root.rotation.y)){
+  bot.roadSpeed=Math.max(0,bot.roadSpeed-brake*dt);
+  bot.routeTimer=0;
+ }else{
+  p.x=clamp(nx,-88,88);p.z=clamp(nz,-88,88);
+ }
 }
 function spawnCityPolice(wave){
  const spawns=[[[0,-80],[0,80]],[[-80,0],[80,0]],[[-80,-40],[80,40]],[[80,-40],[-80,40]]];
@@ -1515,8 +1582,8 @@ function updateBots(dt){
   }
   b.root.position.x=p.x;b.root.position.z=p.z;
   if(b.root.metadata&&b.root.metadata.wheels)b.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*6);
-  if(b.police&&collision({x:p.x,z:p.z},{x:player.root.position.x,z:player.root.position.z},3.5)&&player.jumpY<1.3&&player.hitCD<=0){
-   player.hitCD=1.2;if(shieldTimer>0||phaseTimer>0){b.stun=1.8;toast("KONTAKT ABGEWEHRT")}else{modeState.health++;playSfx("hit");toast("POLIZEIKONTAKT · "+modeState.health+"/4");if(modeState.health>=4){finishRun(false,"POLIZEI HAT DICH GESTOPPT");return}}
+  if(b.police&&selectedMode==="CITY"&&player.jumpY<1.3&&player.hitCD<=0&&bumperContact(player,b)){
+   player.hitCD=1.2;if(shieldTimer>0||phaseTimer>0){b.stun=1.4;b.roadSpeed=0;toast("KONTAKT ABGEWEHRT")}else{modeState.health++;const n=bumperContact(player,b);player.root.position.x-=n.nx*.42;player.root.position.z-=n.nz*.42;player.slowTimer=Math.max(player.slowTimer,.42);b.roadSpeed=Math.max(0,(b.roadSpeed||0)*.38);playSfx("hit");toast("POLIZEIKONTAKT · "+modeState.health+"/4");if(modeState.health>=4){finishRun(false,"POLIZEI HAT DICH GESTOPPT");return}}
   }
   if((selectedMode==="BUMPER"&&Math.hypot(p.x,p.z)>33)||(selectedMode==="DROP"&&(Math.abs(p.x)>27||p.z>40||p.z<-32))){b.alive=false;b.root.setEnabled(false);modeState.progress++}
  }
@@ -1575,8 +1642,8 @@ function update(dt){
  const v=currentCar(),mode=selectedMode,road=selectedMode==="TUTORIAL"||MODE_BY_ID[selectedMode].kind==="road",turnPower=(gripTimer>0?v.grip*1.3:v.grip)*(1+(saveData.upgrades.grip||0)*.05);
  if(mode==="CITY"){
   const oldX=player.root.position.x,oldZ=player.root.position.z;player.yaw+=steer*dt*2.55*turnPower;player.speed=(24+v.speed*3.2+(boostTimer>0?10:0))*(player.slowTimer>0?.72:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt;
-  const hitX=cityBlockers.some(b=>player.root.position.x>b.minX&&player.root.position.x<b.maxX&&oldZ>b.minZ&&oldZ<b.maxZ),hitZ=cityBlockers.some(b=>oldX>b.minX&&oldX<b.maxX&&player.root.position.z>b.minZ&&player.root.position.z<b.maxZ);
-  if(hitX)player.root.position.x=oldX;if(hitZ)player.root.position.z=oldZ;
+  const nextX=player.root.position.x,nextZ=player.root.position.z;
+  if(cityVehicleBlocked(player.root,nextX,nextZ,player.yaw)){const blockedX=cityVehicleBlocked(player.root,nextX,oldZ,player.yaw),blockedZ=cityVehicleBlocked(player.root,oldX,nextZ,player.yaw);player.root.position.x=blockedX?oldX:nextX;player.root.position.z=blockedZ?oldZ:nextZ;if(blockedX&&blockedZ){player.slowTimer=Math.max(player.slowTimer,.18);if(player.hitCD<=0){player.hitCD=.28;playSfx("hit");toast("BORDSTEIN / GEBÄUDEKONTAKT")}}}
   if(modeState.lastSteer*steer<-.38&&Math.abs(steer)>.45&&modeState.time-modeState.lastFeint>2.0){const previous=modeState.lastSteer;modeState.decoyTimer=1.35;modeState.decoyX=oldX+previous*11;modeState.decoyZ=oldZ+Math.cos(player.yaw)*14;if(cityDecoyMesh)cityDecoyMesh.setEnabled(true);const nearby=bots.filter(b=>b.police&&collision({x:b.root.position.x,z:b.root.position.z},{x:oldX,z:oldZ},38));nearby.forEach(b=>{b.planTimer=.7;b.stun=Math.max(b.stun,.16)});modeState.lastFeint=modeState.time;modeState.score+=85;playSfx("uiOpen");toast("RICHTUNGS-FEINT · POLIZEI FÄLLT AUF DEINE SPUR REIN · +85")}
   modeState.lastSteer=steer;
  }else if(road){player.yaw=clamp(player.yaw+steer*dt*(mode==="DRIFT"?2.25:1.75)*turnPower,-.86,.86);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);const baseSpeed=mode==="CONVOY"?15.5:mode==="DRIFT"?23:mode==="CHECK"?22:mode==="STUNT"?20:mode==="MONEY"?17:mode==="RELAY"?18:mode==="DOZER"?19:14;player.speed=(baseSpeed*v.speed+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
