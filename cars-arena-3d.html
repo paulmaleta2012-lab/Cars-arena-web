@@ -1029,7 +1029,7 @@ function createScenarioCars(mode){
  if(mode==="TUTORIAL")return;
  if(mode==="CONVOY"){for(let i=0;i<3;i++){spawnBot(["RAPTOR","COMET","VORTEX"][i],(i-1)*7,42+i*19,false);bots[bots.length-1].convoyRaider=true;bots[bots.length-1].convoyRole=i===1?"PLAYER_BLOCKER":"TRANSPORT_RAIDER"}return}
  if(mode==="BUMPER"){
-  const spawns=[{x:0,z:22},{x:22,z:0},{x:0,z:-22},{x:-22,z:0}],ids=["RAPTOR","BASTION","NOVA","VORTEX"];
+  const spawns=[{x:21,z:-7},{x:13,z:18},{x:-13,z:18},{x:-21,z:-7}],ids=["RAPTOR","BASTION","NOVA","VORTEX"];
   spawns.forEach((s,i)=>{spawnBot(ids[i],s.x,s.z,false);const b=bots[bots.length-1];b.root.rotation.y=Math.atan2(-s.x,-s.z);b.aiId=i;b.mass=CAR_BY_ID[ids[i]].mass});
   return;
  }
