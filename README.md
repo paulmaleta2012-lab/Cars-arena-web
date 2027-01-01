@@ -32,3 +32,14 @@ Diese Tests bestätigen die genannten Browser-Szenarien in Chromium bei 390×844
 **Noch offen:** echter Samsung-/Android-Gerätetest, FPS-/Temperaturmessung, vollständige Mission-Sieg-/Niederlagenpfade für alle Modi, generierte Rastergrafiken vollständig integrieren, echter Online-Server und Cloud-Save.
 
 Die bisherige Underground Edition bleibt als Rückfallebene bestehen: [Underground Edition spielen](https://paulmaleta2012-lab.github.io/Cars-arena-web/?v=underground).
+
+
+## Alpha 0.8 Recovery Candidate (not yet released)
+
+The recovery branch addresses the reported Drop Arena, tutorial, and vehicle-hitbox regressions and adds runtime tests for those cases.
+
+- [Recovery handover](HANDOVER_ALPHA_0_8_RECOVERY.md)
+- [Recovery QA report](QA_REPORT_ALPHA_0_8_RECOVERY.md)
+- [Recovery branch source](https://github.com/paulmaleta2012-lab/Cars-arena-web/tree/alpha-0.8-drop-recovery)
+
+Alpha 0.7 remains the public release until the recovery candidate passes its own browser QA and is checked on the target Samsung device.
