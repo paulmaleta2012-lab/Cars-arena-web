@@ -88,6 +88,39 @@ test("Bumper Arena has separated cars, no auto-drive, two-axis movement and real
   expect(pageErrors).toEqual([]);
 });
 
+test("City Escape police use planned road routes, respect building colliders and react to a feint", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startMode("CITY"));
+  expect(started.cityGraphReady).toBeTruthy();
+  expect(started.cityGraphNodes).toBeGreaterThan(10);
+  expect(started.bots.filter(bot => bot.alive)).toHaveLength(2);
+  const before = started.bots.map(bot => ({ x: bot.x, z: bot.z }));
+
+  await page.evaluate(() => window.__CARS_ARENA_QA__.advance(1.1));
+  const moving = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(moving.policeRoutes).toHaveLength(2);
+  expect(moving.policeRoutes.every(route => route.length > 1)).toBeTruthy();
+  expect(moving.policeRoutes.every(route => route.speed > 0)).toBeTruthy();
+  expect(await page.evaluate(() => window.__CARS_ARENA_QA__.cityColliderAudit())).toEqual([]);
+
+  const displacement = moving.bots.map((bot, i) => Math.hypot(bot.x - before[i].x, bot.z - before[i].z));
+  expect(displacement.every(distance => distance > .2 && distance < 35)).toBeTruthy();
+
+  await page.evaluate(() => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.setInput(-1, 0);
+    qa.advance(.35);
+    qa.setInput(1, 0);
+    qa.advance(.3);
+    qa.setInput(0, 0);
+  });
+  const feint = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(feint.cityFeintTime).toBeGreaterThan(.5);
+  expect(await page.evaluate(() => window.__CARS_ARENA_QA__.cityColliderAudit())).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
 test("mobile mode menu fits the viewport without horizontal overflow", async ({ page }) => {
   const pageErrors = [];
   await openGame(page, pageErrors);
