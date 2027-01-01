@@ -1046,7 +1046,7 @@ function startMode(modeId){
  setupScene(selectedMode,false);
  player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:isTutorial?-5:0,yaw:0,speed:14,vx:0,vz:0,mass:currentCar().mass,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};
  player.groundY=selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16;
- player.root.position.set(0,player.groundY,selectedMode==="BUMPER"?-20:(isTutorial?-5:0));player.root.rotation.y=0;arenaThrottle=0;
+ player.root.position.set(0,player.groundY,selectedMode==="BUMPER"?-22:(isTutorial?-5:0));player.root.rotation.y=0;arenaThrottle=0;
  const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
  if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
  if(selectedMode==="BUMPER"){
@@ -1523,12 +1523,21 @@ function update(dt){
   modeState.lastSteer=steer;
  }else if(road){player.yaw=clamp(player.yaw+steer*dt*(mode==="DRIFT"?2.25:1.75)*turnPower,-.86,.86);if(Math.abs(steer)<.05)player.yaw*=Math.max(0,1-dt*1.15);const baseSpeed=mode==="CONVOY"?15.5:mode==="DRIFT"?23:mode==="CHECK"?22:mode==="STUNT"?20:mode==="MONEY"?17:mode==="RELAY"?18:mode==="DOZER"?19:14;player.speed=(baseSpeed*v.speed+(saveData.upgrades.turbo||0)*.8+(boostTimer>0?9:0))*(player.slowTimer>0?.58:1);player.root.position.x+=Math.sin(player.yaw)*player.speed*dt;player.root.position.z+=Math.cos(player.yaw)*player.speed*dt}
  else if(mode==="DROP"){player.speed=19.5+v.speed*2+(boostTimer>0?8:0);player.root.position.x+=steer*dt*19.5*turnPower;player.root.position.z+=Math.sin(modeState.time*2.2)*dt*3.2;player.yaw=steer*.58}
- else{player.speed=10+(boostTimer>0?5:0);player.root.position.x+=steer*dt*9.5*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
+ else if(mode==="BUMPER"){
+  player.yaw+=steer*dt*2.65*turnPower;
+  const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw),accel=29*arenaThrottle;
+  player.vx+=fx*accel*dt;player.vz+=fz*accel*dt;
+  const maxSpeed=arenaThrottle<-.05?8.5:17.5,speed=Math.hypot(player.vx,player.vz);
+  if(speed>maxSpeed){const s=maxSpeed/speed;player.vx*=s;player.vz*=s}
+  const drag=Math.exp((Math.abs(arenaThrottle)>.12?-.72:-2.1)*dt);player.vx*=drag;player.vz*=drag;
+  player.root.position.x+=player.vx*dt;player.root.position.z+=player.vz*dt;
+  player.speed=Math.hypot(player.vx,player.vz);
+ }else{player.speed=10+(boostTimer>0?5:0);player.root.position.x+=steer*dt*9.5*turnPower;player.root.position.z+=Math.sin(modeState.time*.7)*dt*1.2;player.yaw=steer*.42}
  if(player.jumpY>0||player.vy>0){player.vy-=22*dt;player.jumpY=Math.max(0,player.jumpY+player.vy*dt);if(player.jumpY===0){player.vy=0;if(mode==="STUNT"&&modeState.landingReady){modeState.landingReady=false;const accurate=Math.abs(player.root.position.x-(modeState.targetLandingX||0))<3.6;if(accurate){modeState.progress++;modeState.score+=120+(modeState.airCombo||1)*35;modeState.airCombo=(modeState.airCombo||1)+1;boostTimer=Math.max(boostTimer,1.4);playSfx("land");toast("PRÄZISE LANDUNG · x"+modeState.airCombo+" · "+modeState.progress+"/3")}else{modeState.airCombo=0;modeState.health++;playSfx("hit");toast("LANDUNG VERFEHLT · ZIELFELD TREFFEN")}}}}
  if(phaseTimer<=0&&player.phaseVisual){player.root.getChildMeshes().forEach(m=>m.visibility=1);player.phaseVisual=false;}
  player.root.position.y=player.groundY+player.jumpY;player.root.rotation.y=player.yaw;if(player.root.metadata.wheels)player.root.metadata.wheels.forEach(w=>w.rotation.x+=dt*player.speed*.55);
  if(player.ram)player.ram=Math.max(0,player.ram-dt);if(player.magnet)player.magnet=Math.max(0,player.magnet-dt);
- if(mode==="DROP"||mode==="BUMPER"){player.root.position.x=clamp(player.root.position.x,-31,31)}
+ if(mode==="DROP"){player.root.position.x=clamp(player.root.position.x,-31,31)}
  updateModeVisuals(dt);
  if(selectedMode==="DRIFT"){modeState.driftSkillTimer=Math.max(0,(modeState.driftSkillTimer||0)-dt);driftOn=Math.abs(steer)>.22||modeState.driftSkillTimer>0;if(driftOn&&player.speed>8){const clean=Math.abs(steer)>.38&&Math.abs(steer)<.82;modeState.driftCombo=clean?Math.min(5,(modeState.driftCombo||1)+dt*.22):Math.max(1,(modeState.driftCombo||1)-dt*.8);modeState.score+=dt*(28+Math.abs(steer)*58)*modeState.driftCombo;if(modeState.driftCombo>2.6&&modeState.time-modeState.lastDriftBurst>8){modeState.lastDriftBurst=modeState.time;boostTimer=Math.max(boostTimer,1.3);playSfx("gate");toast("APEX-KOMBO · NITRO FREI!")}$("hudProgress").textContent=Math.floor(modeState.score)+" · x"+modeState.driftCombo.toFixed(1)}}
  updateBots(dt);updateTraffic(dt);updateObstacles();updatePickups();updateGates();updateMode(dt);
@@ -1638,8 +1647,8 @@ function init(){
 $("abilityBtn").addEventListener("pointerdown",e=>{e.preventDefault();activateAbility()});
 $("pauseBtn").addEventListener("click",()=>{if(!gameActive)return;paused=!paused;if(paused)stopEngineAudio();else startEngineAudio();$("pauseBtn").innerHTML=paused?"▶ WEITER<small>FAHRT</small>":"Ⅱ PAUSE<small>MENÜ</small>";if(paused)toast("PAUSE · ERNEUT TIPPEN ZUM WEITERSPIELEN")});
 $("renderCanvas").addEventListener("pointerdown",e=>{if(!gameActive||e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,moved:false};$("renderCanvas").setPointerCapture(e.pointerId)});
-$("renderCanvas").addEventListener("pointermove",e=>{if(!drag||!gameActive)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>12||Math.abs(dy)>12)drag.moved=true;if(Math.abs(dx)>12){steer=clamp(dx/(innerWidth*.28),-1,1);if(selectedMode==="TUTORIAL"&&tutorialPractice){if(dx<-innerWidth*.045)markTutorialSteer(-1);if(dx>innerWidth*.045)markTutorialSteer(1)}}});
-function releaseDrag(){if(drag){const tapped=!drag.moved;drag=null;steer=0;if(tapped&&gameActive)jumpPlayer()}}$("renderCanvas").addEventListener("pointerup",releaseDrag);$("renderCanvas").addEventListener("pointercancel",()=>{drag=null;steer=0});
+$("renderCanvas").addEventListener("pointermove",e=>{if(!drag||!gameActive)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>12||Math.abs(dy)>12)drag.moved=true;if(selectedMode==="BUMPER"){steer=clamp(dx/(innerWidth*.3),-1,1);arenaThrottle=clamp(-dy/(innerHeight*.24),-1,1)}else if(Math.abs(dx)>12){steer=clamp(dx/(innerWidth*.28),-1,1);if(selectedMode==="TUTORIAL"&&tutorialPractice){if(dx<-innerWidth*.045)markTutorialSteer(-1);if(dx>innerWidth*.045)markTutorialSteer(1)}}});
+function releaseDrag(){if(drag){const tapped=!drag.moved;drag=null;steer=0;arenaThrottle=0;if(tapped&&gameActive)jumpPlayer()}}$("renderCanvas").addEventListener("pointerup",releaseDrag);$("renderCanvas").addEventListener("pointercancel",()=>{drag=null;steer=0;arenaThrottle=0});
 window.addEventListener("keydown",e=>{keyboard[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();jumpPlayer()}if(e.key.toLowerCase()==="q")activateAbility();if(e.key.toLowerCase()==="p"&&gameActive)paused=!paused});
 window.addEventListener("keyup",e=>{delete keyboard[e.key.toLowerCase()]});
 $("openModes").onclick=()=>{showScreen("modeScreen");setModeSelection()};
