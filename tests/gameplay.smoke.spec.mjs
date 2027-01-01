@@ -77,7 +77,7 @@ test("Bumper Arena has separated cars, no auto-drive, two-axis movement and real
 
   await page.evaluate(() => {
     const qa = window.__CARS_ARENA_QA__;
-    qa.setCarPose("player", 0, -4, 0, 0);
+    qa.setCarPose("player", 0, 0, -4, 0);
     qa.setCarPose("bot", 0, 0, 0, Math.PI);
     qa.advance(0.16);
   });
