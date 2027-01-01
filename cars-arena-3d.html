@@ -1570,14 +1570,18 @@ function updateBots(dt){
   }
   p.x+=(b.vx||0)*dt;p.z+=(b.vz||0)*dt;
   const damping=Math.exp(-2.6*dt);b.vx=(b.vx||0)*damping;b.vz=(b.vz||0)*damping;
-  if(!b.police&&(selectedMode==="BUMPER"||selectedMode==="DROP")){
-   const dx=p.x-player.root.position.x,dz=p.z-player.root.position.z,dist=Math.hypot(dx,dz)||.001;
-   if(dist<3.05&&b.bumpCooldown<=0&&player.hitCD<=0){
-    const nx=dx/dist,nz=dz/dist,force=(player.ram>0||shieldTimer>0)?13.5:8.2;
-    b.vx+=nx*force;b.vz+=nz*force;b.stun=Math.max(b.stun,.22);b.bumpCooldown=.52;player.hitCD=.28;
-    player.root.position.x-=nx*(force>10?.34:.18);player.root.position.z-=nz*(force>10?.34:.18);
+  if(!b.police&&selectedMode!=="BUMPER"&&selectedMode!=="CITY"&&b.bumpCooldown<=0&&player.hitCD<=0){
+   const contact=bumperContact(player,b);
+   if(contact){
+    const force=(player.ram>0||shieldTimer>0)?13.5:8.2,depth=Math.max(.08,contact.depth);
+    b.vx+=contact.nx*force;b.vz+=contact.nz*force;b.stun=Math.max(b.stun,.18);
+    b.bumpCooldown=.52;player.hitCD=.38;
+    const separation=Math.min(.62,depth*.42);
+    player.root.position.x-=contact.nx*separation;player.root.position.z-=contact.nz*separation;
+    p.x+=contact.nx*separation;p.z+=contact.nz*separation;
+    modeState.bumpCount=(modeState.bumpCount||0)+1;
     if(force>10)playSfx("ability");else playSfx("hit");
-    toast(force>10?"POWER-RAMMSTOSS · RIVALE WEGGEDRÜCKT":"REMPLER · RIVALE ZURÜCKGESTOSSEN");
+    toast(force>10?"POWER-RAMMSTOSS · RIVALE WEGGEDRÜCKT":"KAROSSERIE-KONTAKT · RIVALE ZURÜCKGESTOSSEN");
    }
   }
   b.root.position.x=p.x;b.root.position.z=p.z;
