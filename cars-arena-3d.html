@@ -1059,7 +1059,7 @@ function createHexField(neon,gold,stone){
   const x=col*3.15+((row%2)?1.575:0),z=-30+row*2.72;
   const tile=BABYLON.MeshBuilder.CreateCylinder("hex platform tile",{height:.62,diameter:3.25,tessellation:6},scene);tile.position.set(x,-.02,z);tile.material=hexMat;addShadow(tile);
   const edge=BABYLON.MeshBuilder.CreateTorus("hex light trim",{diameter:3.02,thickness:.075,tessellation:6},scene);edge.rotation.y=Math.PI/6;edge.position.set(0,.30,0);edge.material=neon;edge.parent=tile;
-  tiles.push({mesh:tile,edge,x,z,state:0,t:0,warningMaterial:warnMat});
+  tiles.push({mesh:tile,edge,x,z,state:0,t:0});
  }
 }
 function addArenaLight(i,neon,gold){const a=i*Math.PI*2/5,x=Math.cos(a)*36,z=Math.sin(a)*42+7;const pole=box("arena tower",.35,8,.35,x,4,z,material("tower steel","#304e60"));const orb=BABYLON.MeshBuilder.CreateSphere("arena lamp",{diameter:1.2,segments:12},scene);orb.position.set(x,8.4,z);orb.material=i%2?neon:gold}
@@ -1494,8 +1494,9 @@ function updateTiles(dt){
   const botsOnTile=bots.filter(b=>b.alive&&collision({x:b.root.position.x,z:b.root.position.z},t,1.52));
   if((onPlayer||botsOnTile.length)&&t.state===0){
    t.state=1;t.t=0;
-   t.mesh.material=t.warningMaterial||material("drop warning amber","#d85c37","#ffbd58",.5);
-   if(t.edge){t.edge.material=t.warningMaterial||t.edge.material;t.edge.isVisible=true}
+   const warning=t.warningMaterial||(t.warningMaterial=material("drop warning amber","#d85c37","#ffbd58",.5));
+   t.mesh.material=warning;
+   if(t.edge){t.edge.material=warning;t.edge.isVisible=true}
    if(onPlayer)toast("ACHTUNG · FELD BRICHT!");
   }
   if(t.state===1){
@@ -1942,7 +1943,7 @@ if(new URLSearchParams(location.search).get("qa")==="1"){
    for(const t of tiles){const d=Math.hypot(t.x-x,t.z-z);if(d<bestDist){best=t;bestDist=d}}
    if(!best||bestDist>2.2)return false;
    best.state=state;best.t=time;
-   if(state===1){best.mesh.material=best.warningMaterial||best.mesh.material;if(best.edge)best.edge.material=best.warningMaterial||best.edge.material}
+   if(state===1){const warning=best.warningMaterial||(best.warningMaterial=material("drop warning amber","#d85c37","#ffbd58",.5));best.mesh.material=warning;if(best.edge)best.edge.material=warning}
    return true;
   },
   setPickupPose(kind,index,x,z){
