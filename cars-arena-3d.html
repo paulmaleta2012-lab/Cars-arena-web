@@ -1739,6 +1739,34 @@ $("backHome").onclick=()=>{gameActive=false;tutorialPracticeActive=false;$("game
 $("playAgain").onclick=()=>{const m=selectedMode;$("resultScreen").classList.remove("active");if(m==="TUTORIAL")startTutorialPractice();else{startMode(m);createObstacles()}};
 $("nextChallenge").onclick=()=>{const group=MODE_GROUPS.find(g=>g.modes.includes(selectedMode));if(!group)return;const idx=group.modes.indexOf(selectedMode);selectedMode=group.modes[(idx+1)%group.modes.length];$("resultScreen").classList.remove("active");beginPlay(selectedMode)};
 
+
+if(new URLSearchParams(location.search).get("qa")==="1"){
+ window.__CARS_ARENA_QA__={
+  snapshot(){
+   const screen=document.querySelector(".screen.active");
+   const cameraInfo=scene&&scene.activeCamera?{name:scene.activeCamera.name,type:scene.activeCamera.getClassName()}:null;
+   const carState=o=>({x:Number(o.root.position.x.toFixed(3)),z:Number(o.root.position.z.toFixed(3)),yaw:Number(o.root.rotation.y.toFixed(3)),vx:Number((o.vx||0).toFixed(3)),vz:Number((o.vz||0).toFixed(3)),mass:o.mass||1,halfWidth:o.root.metadata?.halfWidth||0,halfLength:o.root.metadata?.halfLength||0,alive:o.alive!==false});
+   return {mode:selectedMode,screen:screen?screen.id:null,gameActive,paused,engineReady:!!engine&&!engine.isDisposed,sceneReady:!!scene,camera:cameraInfo,meshCount:scene?scene.meshes.length:0,player:player?carState(player):null,bots:bots.map(carState),time:modeState?Number(modeState.time.toFixed(2)):0,bumpCount:modeState?.bumpCount||0,progress:modeState?.progress||0,engineError:$("engineError").style.display!=="none"};
+  },
+  startMode(mode){beginPlay(mode);return this.snapshot()},
+  setInput(x=0,y=0){steer=clamp(Number(x)||0,-1,1);arenaThrottle=clamp(Number(y)||0,-1,1)},
+  advance(seconds=1){const steps=Math.max(1,Math.min(900,Math.ceil(seconds*60)));for(let i=0;i<steps;i++){if(gameActive&&!paused)update(1/60)}return this.snapshot()},
+  setCarPose(kind,index,x,z,yaw=0){
+   const o=kind==="player"?player:bots[index];if(!o||!o.root)return false;
+   o.root.position.x=x;o.root.position.z=z;o.root.rotation.y=yaw;o.vx=0;o.vz=0;return true;
+  },
+  setBotsDisabled(disabled=true){bots.forEach(b=>{b.stun=disabled?999:0;b.vx=0;b.vz=0})},
+  overlaps(){
+   if(selectedMode!=="BUMPER")return [];
+   const cars=[{kind:"player",index:-1,ref:player},...bots.filter(b=>b.alive).map((b,index)=>({kind:"bot",index,ref:b}))],out=[];
+   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const hit=bumperContact(cars[i].ref,cars[j].ref);if(hit)out.push({a:cars[i].kind+":"+cars[i].index,b:cars[j].kind+":"+cars[j].index,depth:Number(hit.depth.toFixed(3))})}
+   return out;
+  },
+  exitToHome(){gameActive=false;paused=false;steer=0;arenaThrottle=0;stopEngineAudio();$("gameHud").classList.remove("active");$("controls").classList.remove("active");$("tutorialPracticeHud").classList.remove("active");showScreen("homeScreen");return this.snapshot()},
+  setHitboxesVisible(visible){if(!scene)return 0;let count=0;for(const root of scene.transformNodes){const cm=root.metadata?.colliderMesh;if(cm){cm.isVisible=!!visible;if(visible)count++}}return count}
+ };
+}
+
 init();
 })();
 </script>
