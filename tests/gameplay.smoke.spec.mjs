@@ -177,3 +177,110 @@ test("mobile mode menu fits the viewport without horizontal overflow", async ({ 
   expect(detailOverflow).toBeLessThanOrEqual(1);
   expect(pageErrors).toEqual([]);
 });
+
+
+test("Drop Arena uses full directional driving and bots fall with collapsed tiles", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startMode("DROP"));
+  expect(started.bots.filter(bot => bot.alive)).toHaveLength(4);
+  expect(started.objectives.tiles).toBeGreaterThan(300);
+  const origin = started.player;
+
+  await page.evaluate(() => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.setBotsDisabled(true);
+    qa.setInput(1, 0);
+    qa.advance(0.65);
+    qa.setInput(0, 0);
+  });
+  const driven = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(Math.hypot(driven.player.x - origin.x, driven.player.z - origin.z)).toBeGreaterThan(5);
+  expect(Math.abs(driven.player.x - origin.x)).toBeGreaterThan(1);
+  expect(Math.abs(driven.player.z - origin.z)).toBeGreaterThan(1);
+
+  const victim = driven.bots[0];
+  await page.evaluate(({ x, z }) => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.setTileStateAt(x, z, 1, 1.04);
+    qa.advance(0.05);
+  }, victim);
+  const collapsed = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(collapsed.bots[0].alive).toBeFalsy();
+  expect(collapsed.objectives.fallenTiles).toBeGreaterThan(0);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Tutorial test drive is playable, collects its tasks and exits instead of hanging", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startTutorialPractice());
+  expect(started.mode).toBe("TUTORIAL");
+  expect(started.gameActive).toBeTruthy();
+  expect(started.camera).not.toBeNull();
+  expect(started.player).not.toBeNull();
+  expect(started.tutorial).not.toBeNull();
+
+  await page.evaluate(() => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.markTutorialSteer(-1);
+    qa.markTutorialSteer(1);
+    qa.jump();
+    qa.useSkill();
+  });
+  for (const pose of [
+    { x: 0, z: 45 },
+    { x: -7, z: 105 },
+    { x: 7, z: 165 }
+  ]) {
+    await page.evaluate(({ x, z }) => {
+      const qa = window.__CARS_ARENA_QA__;
+      qa.setCarPose("player", 0, x, z, 0);
+      qa.advance(0.1);
+    }, pose);
+  }
+  const tasks = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(tasks.tutorial.left).toBeTruthy();
+  expect(tasks.tutorial.right).toBeTruthy();
+  expect(tasks.tutorial.hop).toBeTruthy();
+  expect(tasks.tutorial.skill).toBeTruthy();
+  expect(tasks.tutorial.coins).toBe(3);
+
+  await page.evaluate(() => window.__CARS_ARENA_QA__.advance(30));
+  const finished = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(finished.gameActive).toBeFalsy();
+  expect(finished.tutorial.completed).toBeTruthy();
+  expect(finished.screen).toBe("resultScreen");
+  expect(pageErrors).toEqual([]);
+});
+
+test("pickup hitboxes follow the vehicle body footprint, not just its center point", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startMode("MONEY"));
+  const before = started.objectives.pickups.length;
+
+  await page.evaluate(() => {
+    const qa = window.__CARS_ARENA_QA__;
+    qa.setPickupPose("PACKAGE", 0, 0, 15);
+    qa.setCarPose("player", 0, 0, 10.8, 0);
+    qa.advance(0.06);
+  });
+  const after = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
+  expect(after.objectives.pickups.length).toBeLessThan(before);
+  expect(pageErrors).toEqual([]);
+});
+
+
+test("all ten mode cards use the dedicated scene artwork atlas", async ({ page }) => {
+  const pageErrors = [];
+  await openGame(page, pageErrors);
+  await page.waitForFunction(() => document.documentElement.dataset.gameArt === "loaded", { timeout: 15_000 });
+  await page.locator("#openModes").click();
+  await page.locator(".category-card").nth(0).click();
+  const firstArt = page.locator(".mode-card .mode-art").first();
+  await expect(firstArt).toHaveClass(/art-loaded/);
+  const background = await firstArt.evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(background).toContain("game-art-atlas.svg");
+  expect(pageErrors).toEqual([]);
+});

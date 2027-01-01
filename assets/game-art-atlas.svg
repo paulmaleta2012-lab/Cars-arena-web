@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="606" viewBox="0 0 1440 606">
+<defs>
+ <linearGradient id="bg0" x2="1" y2="1"><stop stop-color="#14213c"/><stop offset="1" stop-color="#51275e"/></linearGradient>
+ <linearGradient id="bg1" x2="0" y2="1"><stop stop-color="#0d2944"/><stop offset="1" stop-color="#27677c"/></linearGradient>
+ <linearGradient id="bg2" x2="1" y2="1"><stop stop-color="#1b153c"/><stop offset="1" stop-color="#145c76"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#d8e9f1"/><stop offset=".45" stop-color="#668395"/><stop offset="1" stop-color="#263c50"/></linearGradient>
+ <linearGradient id="cyan" x2="0" y2="1"><stop stop-color="#83f7ff"/><stop offset="1" stop-color="#00a8cb"/></linearGradient>
+ <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe28a"/><stop offset="1" stop-color="#ff923e"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff8e88"/><stop offset="1" stop-color="#b92b48"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#506575"/><stop offset="1" stop-color="#101c2a"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#75f7ff" stop-opacity=".85"/><stop offset="1" stop-color="#18c6ec" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+ <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 0L28 7V21L14 28L0 21V7Z" fill="none" stroke="#9af9ff" stroke-opacity=".16" stroke-width="2"/></pattern>
+ <g id="car">
+  <ellipse cx="0" cy="33" rx="60" ry="17" fill="#020914" opacity=".65"/>
+  <path d="M-65 6L-51-20Q-44-31-22-32H28Q47-30 54-14L67 6L55 24H-54Z" fill="url(#metal)" stroke="#d4f7ff" stroke-width="3"/>
+  <path d="M-32-24H25Q38-23 45-7H-43Z" fill="#102c42" stroke="#79c8df" stroke-width="2"/>
+  <path d="M-65 6H67L53 24H-54Z" fill="#22364a"/>
+  <path d="M-46 5H43" stroke="#a9f5ff" stroke-width="3" opacity=".8"/>
+  <rect x="-47" y="21" width="22" height="18" rx="6" fill="#07101b"/><rect x="26" y="21" width="22" height="18" rx="6" fill="#07101b"/>
+  <path d="M-56 2L-72-4M56 2L72-4" stroke="#f8fbff" stroke-width="8" stroke-linecap="round"/>
+ </g>
+</defs>
+<!-- 01 Drop Arena -->
+<g transform="translate(0 0)">
+ <rect width="360" height="202" fill="url(#bg0)"/><rect width="360" height="202" fill="url(#grid)"/>
+ <circle cx="175" cy="95" r="118" fill="url(#glow)" opacity=".55"/>
+ <g fill="#20354f" stroke="#58e5f3" stroke-width="3">
+  <path d="M42 54l22-13 22 13v26L64 93 42 80Z"/><path d="M93 35l22-13 22 13v26l-22 13-22-13Z"/><path d="M144 54l22-13 22 13v26l-22 13-22-13Z"/><path d="M195 35l22-13 22 13v26l-22 13-22-13Z"/><path d="M246 54l22-13 22 13v26l-22 13-22-13Z"/>
+  <path d="M68 105l22-13 22 13v26l-22 13-22-13Z"/><path d="M119 124l22-13 22 13v26l-22 13-22-13Z"/><path d="M170 105l22-13 22 13v26l-22 13-22-13Z"/><path d="M221 124l22-13 22 13v26l-22 13-22-13Z"/>
+ </g>
+ <path d="M43 166Q177 124 317 164" fill="none" stroke="#ffb05e" stroke-width="5" stroke-dasharray="12 10"/>
+ <use href="#car" transform="translate(182 118) scale(.65) rotate(-12)"/>
+</g>
+<!-- 02 City Escape -->
+<g transform="translate(360 0)">
+ <rect width="360" height="202" fill="url(#bg1)"/>
+ <g fill="#132a42"><path d="M0 94V42h38v52M44 94V23h42v71M93 94V54h31v40M134 94V12h48v82M191 94V43h41v51M244 94V25h55v69M309 94V52h51v42"/></g>
+ <g fill="#71cbe0" opacity=".65"><path d="M51 36h7v8h-7zM67 36h7v8h-7zM145 27h7v8h-7zM162 27h7v8h-7zM255 38h7v8h-7zM274 38h7v8h-7z"/></g>
+ <path d="M0 115L360 115 360 202H0Z" fill="url(#road)"/><path d="M174 116L142 202M185 116L220 202" stroke="#d7eff2" stroke-width="4" opacity=".45"/>
+ <path d="M0 155Q180 134 360 155" fill="none" stroke="#ffd277" stroke-width="4" stroke-dasharray="20 16"/>
+ <use href="#car" transform="translate(215 145) scale(.55) rotate(-7)"/>
+ <use href="#car" transform="translate(92 166) scale(.4) rotate(9)"/>
+ <path d="M68 149l18-7 18 7v7l-18 7-18-7Z" fill="#f3f6ff"/><path d="M77 149h9v8h-9zM93 149h9v8h-9z" fill="#ff425e"/>
+</g>
+<!-- 03 Drift District -->
+<g transform="translate(720 0)">
+ <rect width="360" height="202" fill="url(#bg2)"/>
+ <circle cx="279" cy="44" r="70" fill="url(#glow)" opacity=".75"/>
+ <path d="M-14 186Q73 142 122 163T233 147T375 82" fill="none" stroke="#091424" stroke-width="92"/>
+ <path d="M-14 186Q73 142 122 163T233 147T375 82" fill="none" stroke="#bcecf1" stroke-width="3" stroke-dasharray="15 18"/>
+ <path d="M-14 186Q73 142 122 163T233 147T375 82" fill="none" stroke="#16cce4" stroke-width="5" opacity=".55"/>
+ <path d="M105 105q55-55 100-7t99-29" fill="none" stroke="#d1f6ff" stroke-opacity=".25" stroke-width="12" stroke-linecap="round"/>
+ <use href="#car" transform="translate(181 124) scale(.7) rotate(-22)"/>
+ <path d="M222 134q50 12 74 40" fill="none" stroke="#b8f5ff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+</g>
+<!-- 04 Dozer Run -->
+<g transform="translate(1080 0)">
+ <rect width="360" height="202" fill="#2c3442"/><rect y="0" width="360" height="202" fill="url(#bg0)" opacity=".6"/>
+ <path d="M0 147H360V202H0Z" fill="url(#road)"/>
+ <path d="M14 139L346 139" stroke="#f5b84f" stroke-width="5" stroke-dasharray="14 12"/>
+ <g transform="translate(185 107)">
+  <rect x="-92" y="15" width="185" height="39" rx="15" fill="#0b1521" stroke="#f0c05e" stroke-width="4"/>
+  <rect x="-71" y="-19" width="97" height="42" rx="8" fill="#a96c31" stroke="#ffcf67" stroke-width="4"/>
+  <path d="M-55-18L-45-49H10L31-18Z" fill="#28495a" stroke="#b6e3ec" stroke-width="3"/>
+  <rect x="-32" y="-42" width="27" height="21" fill="#8bd3e1" opacity=".7"/>
+  <rect x="-108" y="21" width="218" height="31" rx="15" fill="#273748" stroke="#a0afbd" stroke-width="3"/>
+  <g fill="#111a24" stroke="#c1cbd2" stroke-width="3"><circle cx="-67" cy="37" r="15"/><circle cx="-22" cy="37" r="15"/><circle cx="26" cy="37" r="15"/><circle cx="73" cy="37" r="15"/></g>
+  <path d="M88-4L143 17 130 67H66Z" fill="#d58a3f" stroke="#ffe0a2" stroke-width="4"/>
+  <path d="M-87-7l30-8-16 29h-31Z" fill="#ffda75"/>
+ </g>
+ <g stroke="#ffc65f" stroke-width="5"><path d="M35 54v22M24 65h22M312 48v24M300 60h24"/></g>
+</g>
+<!-- 05 Money Job -->
+<g transform="translate(0 202)">
+ <rect width="360" height="202" fill="#18374b"/><rect width="360" height="202" fill="url(#bg1)" opacity=".6"/>
+ <path d="M0 142H360V202H0Z" fill="url(#road)"/>
+ <g transform="translate(68 87)"><rect x="-48" y="-39" width="96" height="92" rx="8" fill="#304b5c" stroke="#a5dce5" stroke-width="3"/><path d="M-48-39h96v20h-96Z" fill="#ffae4f"/><rect x="-30" y="-4" width="24" height="32" fill="#172a3d"/><rect x="8" y="-4" width="23" height="32" fill="#172a3d"/><path d="M-48 54H48" stroke="#f7cb80" stroke-width="5"/></g>
+ <g transform="translate(252 113)"><rect x="-39" y="-31" width="72" height="59" rx="6" fill="#bd8352" stroke="#f4d0a6" stroke-width="3"/><path d="M-39-5h72M-3-31v59" stroke="#f8dfaf" stroke-width="4"/><rect x="-19" y="-59" width="72" height="59" rx="6" fill="#db995e" stroke="#ffe0aa" stroke-width="3"/><path d="M-19-32h72M17-59v59" stroke="#f9e1b8" stroke-width="4"/></g>
+ <use href="#car" transform="translate(176 163) scale(.45)"/>
+ <circle cx="305" cy="37" r="21" fill="#ffcd5b"/><path d="M305 24v26M292 37h26" stroke="#925628" stroke-width="4"/>
+</g>
+<!-- 06 Checkpoint Rush -->
+<g transform="translate(360 202)">
+ <rect width="360" height="202" fill="#101e38"/>
+ <path d="M0 140L360 140V202H0Z" fill="url(#road)"/>
+ <g fill="none" stroke-width="10"><path d="M67 151V63Q67 38 92 38H145Q170 38 170 63V151" stroke="#ffac59"/><path d="M203 151V45Q203 20 228 20H280Q305 20 305 45V151" stroke="#59e3f2"/></g>
+ <g stroke="#f1f8ff" stroke-width="3" opacity=".65"><path d="M67 63h103M203 45h102"/></g>
+ <path d="M0 166H360" stroke="#d3eaf1" stroke-width="3" stroke-dasharray="18 15" opacity=".6"/>
+ <use href="#car" transform="translate(179 154) scale(.52)"/>
+ <circle cx="92" cy="84" r="9" fill="#ffe18b"/><circle cx="228" cy="66" r="9" fill="#a8f8ff"/>
+</g>
+<!-- 07 Convoy Guard -->
+<g transform="translate(720 202)">
+ <rect width="360" height="202" fill="#1a3142"/>
+ <path d="M0 130L360 130V202H0Z" fill="url(#road)"/>
+ <path d="M0 155H360" stroke="#f7c66e" stroke-width="4" stroke-dasharray="18 14"/>
+ <g transform="translate(188 104)"><rect x="-74" y="-32" width="146" height="61" rx="8" fill="#496d7c" stroke="#d6f1f6" stroke-width="4"/><rect x="21" y="-54" width="44" height="25" rx="5" fill="#7e9eac" stroke="#d6f1f6" stroke-width="3"/><rect x="-58" y="-17" width="47" height="23" fill="#132d43"/><rect x="2" y="-17" width="49" height="23" fill="#132d43"/><path d="M-74 29H72" stroke="#192637" stroke-width="8"/><circle cx="-43" cy="31" r="15" fill="#0a1520" stroke="#9fb4c0" stroke-width="4"/><circle cx="43" cy="31" r="15" fill="#0a1520" stroke="#9fb4c0" stroke-width="4"/></g>
+ <use href="#car" transform="translate(62 157) scale(.36) rotate(-4)"/><use href="#car" transform="translate(300 157) scale(.36) rotate(4)"/>
+</g>
+<!-- 08 Stunt Lab -->
+<g transform="translate(1080 202)">
+ <rect width="360" height="202" fill="#152b45"/>
+ <circle cx="280" cy="47" r="70" fill="url(#glow)" opacity=".55"/>
+ <path d="M0 166H360V202H0Z" fill="#1b3345"/>
+ <path d="M18 168L102 168 144 106 181 106" fill="none" stroke="#90aab7" stroke-width="22"/>
+ <path d="M18 168L102 168 144 106 181 106" fill="none" stroke="#ffd36c" stroke-width="4" stroke-dasharray="12 10"/>
+ <path d="M225 150V52Q225 29 248 29H296Q319 29 319 52V150" fill="none" stroke="#5fe7f3" stroke-width="9"/>
+ <use href="#car" transform="translate(188 76) scale(.52) rotate(-18)"/>
+ <path d="M187 116l-25 34M220 116l26 34" stroke="#9cecf1" stroke-width="4" opacity=".65"/>
+</g>
+<!-- 09 Bumper Arena -->
+<g transform="translate(0 404)">
+ <rect width="360" height="202" fill="#251b3d"/>
+ <ellipse cx="180" cy="131" rx="156" ry="62" fill="#16293a" stroke="#ffb76a" stroke-width="8"/>
+ <ellipse cx="180" cy="131" rx="130" ry="45" fill="none" stroke="#56d9ef" stroke-width="4" stroke-dasharray="12 10"/>
+ <g fill="#647d91" opacity=".55"><path d="M25 86V41h24v45M80 76V30h24v46M250 76V30h24v46M311 86V41h24v45"/></g>
+ <use href="#car" transform="translate(180 110) scale(.43) rotate(0)"/>
+ <use href="#car" transform="translate(74 136) scale(.32) rotate(40)"/>
+ <use href="#car" transform="translate(286 135) scale(.32) rotate(-40)"/>
+ <circle cx="180" cy="32" r="12" fill="#ffcb66"/><circle cx="32" cy="140" r="8" fill="#69efff"/><circle cx="328" cy="140" r="8" fill="#69efff"/>
+</g>
+<!-- 10 Relay Heist -->
+<g transform="translate(360 404)">
+ <rect width="360" height="202" fill="#141b36"/>
+ <rect x="57" y="27" width="246" height="145" rx="8" fill="#24394d" stroke="#83e8f4" stroke-width="4"/>
+ <rect x="75" y="44" width="210" height="110" fill="#101b2c" stroke="#59778a" stroke-width="3"/>
+ <path d="M75 78H285M75 114H285" stroke="#ef5269" stroke-width="4" opacity=".8"/>
+ <path d="M111 44V154M180 44V154M249 44V154" stroke="#60e6f4" stroke-width="3" opacity=".7"/>
+ <g fill="url(#cyan)" stroke="#bbfaff" stroke-width="3"><path d="M104 95l13-16 13 16v18l-13 15-13-15Z"/><path d="M167 95l13-16 13 16v18l-13 15-13-15Z"/><path d="M230 95l13-16 13 16v18l-13 15-13-15Z"/></g>
+ <path d="M20 171L340 171" stroke="#ffbd66" stroke-width="4" stroke-dasharray="9 12"/>
+</g>
+<!-- 11 Rudi coach -->
+<g transform="translate(720 404)">
+ <rect width="360" height="202" fill="#18364d"/><circle cx="180" cy="96" r="100" fill="url(#glow)" opacity=".45"/>
+ <path d="M95 202Q98 139 137 127H222Q261 140 265 202Z" fill="#d8e4ed"/>
+ <path d="M121 84Q117 25 180 22Q245 25 240 88L227 121Q206 148 180 148Q150 148 133 119Z" fill="#c9875f"/>
+ <path d="M116 88Q103 15 180 12Q256 17 244 91Q229 58 205 49Q163 38 137 67Z" fill="#283344"/>
+ <path d="M140 96q17-12 31 0M192 96q17-12 31 0" fill="none" stroke="#472b31" stroke-width="5" stroke-linecap="round"/>
+ <path d="M161 121q19 15 39 0" fill="none" stroke="#783f42" stroke-width="4" stroke-linecap="round"/>
+ <path d="M117 68Q97 65 96 91M244 68Q265 65 265 91" fill="none" stroke="#72e7f1" stroke-width="8" stroke-linecap="round"/>
+</g>
+<!-- 12 Raptor -->
+<g transform="translate(1080 404)">
+ <rect width="360" height="202" fill="#182c42"/>
+ <path d="M0 144H360V202H0Z" fill="url(#road)"/>
+ <path d="M0 166H360" stroke="#ffd16c" stroke-width="4" stroke-dasharray="18 16"/>
+ <use href="#car" transform="translate(183 120) scale(.9)"/>
+ <path d="M127 86L146 44H222L246 86" fill="#2a455b" stroke="#d5f8ff" stroke-width="4"/>
+ <path d="M142 49H228" stroke="#ffb75e" stroke-width="6"/>
+ <path d="M78 129l-29-12M284 129l29-12" stroke="#b3f3ff" stroke-width="4"/>
+ <circle cx="315" cy="43" r="18" fill="#ffca70"/><path d="M315 30v26M302 43h26" stroke="#80512d" stroke-width="3"/>
+</g>
+</svg>
