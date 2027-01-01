@@ -1044,13 +1044,18 @@ function startMode(modeId){
  gates=[];pickups=[];worldObjects=[];obstacles=[];particles=[];tiles=[];convoy=null;dozerRoot=null;
  cityDecoyMesh=null;
  setupScene(selectedMode,false);
- player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:isTutorial?-5:0,yaw:0,speed:14,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};
+ player={root:makeCar(currentCar().id,currentCar().color,false),x:0,z:isTutorial?-5:0,yaw:0,speed:14,vx:0,vz:0,mass:currentCar().mass,vy:0,jumpY:0,shield:0,hitCD:0,slowTimer:0,alive:true,score:0,progress:0,packages:0,cores:0,landings:0,nearMiss:0};
  player.groundY=selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16;
- player.root.position.set(0,player.groundY,isTutorial?-5:0);player.root.rotation.y=0;
+ player.root.position.set(0,player.groundY,selectedMode==="BUMPER"?-20:(isTutorial?-5:0));player.root.rotation.y=0;arenaThrottle=0;
  const cameraAnchor=BABYLON.MeshBuilder.CreateBox("camera follow anchor",{size:.08},scene);cameraAnchor.parent=player.root;cameraAnchor.position.set(0,1.25,0);cameraAnchor.visibility=0;cameraAnchor.isPickable=false;
  if(camera){try{camera.detachControl()}catch(e){}camera.dispose()}
- camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);
- camera.radius=isTutorial?28:(selectedMode==="CITY"?30:(selectedMode==="DROP"||selectedMode==="BUMPER"?31:25));camera.heightOffset=isTutorial?13.5:(selectedMode==="CITY"?14:12);camera.rotationOffset=180;camera.cameraAcceleration=.055;camera.maxCameraSpeed=65;camera.lowerRadiusLimit=21;camera.upperRadiusLimit=39;camera.fov=1.0;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
+ if(selectedMode==="BUMPER"){
+  camera=new BABYLON.ArcRotateCamera("bumper tactical overview",Math.PI*1.25,1.02,61,new BABYLON.Vector3(0,0,0),scene);
+  camera.lowerRadiusLimit=55;camera.upperRadiusLimit=66;camera.panningSensibility=0;camera.wheelPrecision=100;camera.fov=.82;scene.activeCamera=camera;
+ }else{
+  camera=new BABYLON.FollowCamera("elevated rear chase camera",new BABYLON.Vector3(0,9,-18),scene);
+  camera.radius=isTutorial?28:(selectedMode==="CITY"?30:selectedMode==="DROP"?31:25);camera.heightOffset=isTutorial?13.5:(selectedMode==="CITY"?14:12);camera.rotationOffset=180;camera.cameraAcceleration=.055;camera.maxCameraSpeed=65;camera.lowerRadiusLimit=21;camera.upperRadiusLimit=39;camera.fov=1.0;camera.lockedTarget=cameraAnchor;scene.activeCamera=camera;
+ }
  skillCooldown=0;boostTimer=0;shieldTimer=0;phaseTimer=0;gripTimer=0;driftOn=false;elapsed=0;paused=false;
  modeState={time:0,progress:0,score:0,health:0,convoyHealth:100,heat:0,wallZ:-85,delivery:false,sequence:0,landingReady:false,previousZ:0,near:0,zoneStage:0,cityHalf:78,zoneOutside:0,cityWave:0,decoyTimer:0,decoyX:0,decoyZ:0,lastSteer:0,lastFeint:-10,driftCombo:1,lastDriftBurst:0,packageChain:0,bonusPackages:0,airCombo:0,stuntHoops:0,lastShockwave:0,warningCool:0,relayAlert:0,perfectChain:0};
  createScenarioCars(selectedMode);
@@ -1063,7 +1068,7 @@ function startMode(modeId){
  gameActive=true;startEngineAudio();showScreen("");
  $("gameHud").classList.add("active");$("controls").classList.add("active");
  $("tutorialPracticeHud").classList.toggle("active",isTutorial);
- $("controlTip").textContent="WISCHEN = LENKEN · TIPPEN = SPRINGEN · SKILL";
+ $("controlTip").textContent=selectedMode==="BUMPER"?"ZIEHEN = FAHREN & DREHEN · TIPPEN = SPRINGEN":"WISCHEN = LENKEN · TIPPEN = SPRINGEN · SKILL";
  $("hudMode").textContent=def.tag;$("hudMission").textContent=isTutorial?"RUDIS 30-SEKUNDEN-TESTFAHRT":def.goal;
  $("hudProgress").textContent=isTutorial?"0 / 4":selectedMode==="DRIFT"?"0 / 3200":selectedMode==="CHECK"?"0 / 8":selectedMode==="STUNT"?"0 / 3":selectedMode==="RELAY"?"0 / 3":selectedMode==="MONEY"?"0 / 5":selectedMode==="BUMPER"?"4 übrig":"00:00";
  $("abilityBtn").querySelector("small").textContent=currentCar().skill+" · BEREIT";$("hudSkill").textContent="BEREIT";
