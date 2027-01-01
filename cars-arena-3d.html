@@ -1036,7 +1036,7 @@ function createScenarioCars(mode){
  const count=mode==="DROP"?4:mode==="DOZER"?0:mode==="RELAY"?3:2;
  for(let i=0;i<count;i++){const x=[-8,8,-5,5][i%4],z=mode==="DROP"?[5,12,-7,-13][i%4]:34+i*22;spawnBot(VEHICLES[(i+3)%VEHICLES.length].id,x,z,false)}
 }
-function spawnBot(carId,x,z,police){const root=makeCar(carId,police?"#dce8f1":CAR_BY_ID[carId].color,police);root.position.set(x,selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,bumpSfxCooldown:0,vx:0,vz:0,mass:v.mass,aiId:bots.length,planTimer:0});return root}
+function spawnBot(carId,x,z,police){const v=CAR_BY_ID[carId]||VEHICLES[0],root=makeCar(carId,police?"#dce8f1":v.color,police);root.position.set(x,selectedMode==="DROP"?.275:selectedMode==="BUMPER"?.35:-.16,z);bots.push({root,x,z,police:!!police,alive:true,stun:0,side:(Math.random()>.5?1:-1),hitCD:0,bumpCooldown:0,bumpSfxCooldown:0,vx:0,vz:0,mass:v.mass||1,aiId:bots.length,planTimer:0});return root}
 function startMode(modeId){
  const isTutorial=modeId==="TUTORIAL";
  selectedMode=MODE_BY_ID[modeId]?modeId:(isTutorial?"TUTORIAL":"DROP");
