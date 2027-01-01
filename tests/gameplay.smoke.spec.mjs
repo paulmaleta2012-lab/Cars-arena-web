@@ -258,16 +258,16 @@ test("pickup hitboxes follow the vehicle body footprint, not just its center poi
   const pageErrors = [];
   await openGame(page, pageErrors);
   const started = await page.evaluate(() => window.__CARS_ARENA_QA__.startMode("MONEY"));
-  const before = started.progress;
+  const before = started.objectives.pickups.length;
 
   await page.evaluate(() => {
     const qa = window.__CARS_ARENA_QA__;
     qa.setPickupPose("PACKAGE", 0, 0, 15);
-    qa.setCarPose("player", 0, 0, 11.3, 0);
+    qa.setCarPose("player", 0, 0, 10.8, 0);
     qa.advance(0.06);
   });
   const after = await page.evaluate(() => window.__CARS_ARENA_QA__.snapshot());
-  expect(after.progress).toBeGreaterThan(before);
+  expect(after.objectives.pickups.length).toBeLessThan(before);
   expect(pageErrors).toEqual([]);
 });
 
