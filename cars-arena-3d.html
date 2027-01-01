@@ -1944,6 +1944,12 @@ if(new URLSearchParams(location.search).get("qa")==="1"){
    if(state===1){best.mesh.material=best.warningMaterial||best.mesh.material;if(best.edge)best.edge.material=best.warningMaterial||best.edge.material}
    return true;
   },
+  setPickupPose(kind,index,x,z){
+   const list=pickups.filter(p=>p.kind===kind),p=list[index];
+   if(!p)return false;
+   p.x=x;p.z=z;p.root.position.x=x;p.root.position.z=z;
+   return true;
+  },
   overlaps(){
    const cars=[{kind:"player",index:-1,ref:player},...bots.filter(b=>b.alive).map((b,index)=>({kind:"bot",index,ref:b}))],out=[];
    for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const hit=bumperContact(cars[i].ref,cars[j].ref);if(hit)out.push({a:cars[i].kind+":"+cars[i].index,b:cars[j].kind+":"+cars[j].index,depth:Number(hit.depth.toFixed(3))})}
