@@ -1421,6 +1421,64 @@ function updateTiles(dt){
   }
  }
 }
+function bumperAxes(root){
+ const yaw=root.rotation.y||0;
+ return {right:{x:Math.cos(yaw),z:-Math.sin(yaw)},forward:{x:Math.sin(yaw),z:Math.cos(yaw)}};
+}
+function bumperContact(a,b){
+ const ra=a.root.metadata||{},rb=b.root.metadata||{},A=bumperAxes(a.root),B=bumperAxes(b.root),pa=a.root.position,pb=b.root.position,dx=pb.x-pa.x,dz=pb.z-pa.z;
+ const axes=[A.right,A.forward,B.right,B.forward];let best=null;
+ for(const axis of axes){
+  const ar=(ra.halfWidth||1.35)*Math.abs(axis.x*A.right.x+axis.z*A.right.z)+(ra.halfLength||2.2)*Math.abs(axis.x*A.forward.x+axis.z*A.forward.z);
+  const br=(rb.halfWidth||1.35)*Math.abs(axis.x*B.right.x+axis.z*B.right.z)+(rb.halfLength||2.2)*Math.abs(axis.x*B.forward.x+axis.z*B.forward.z);
+  const projection=dx*axis.x+dz*axis.z,overlap=ar+br-Math.abs(projection);
+  if(overlap<=0)return null;
+  if(!best||overlap<best.depth){const sign=projection<0?-1:1;best={depth:overlap,nx:axis.x*sign,nz:axis.z*sign}}
+ }
+ return best;
+}
+function updateBumperBot(b,dt){
+ const p=b.root.position,radius=Math.hypot(p.x,p.z);let target=null,targetX=0,targetZ=0,targetVX=0,targetVZ=0;
+ if(radius>27){targetX=-p.x*.5;targetZ=-p.z*.5}
+ else{
+  const useRival=Math.floor((modeState.time+b.aiId*1.15)/4)%3===1;
+  const candidates=[player,...bots.filter(q=>q!==b&&q.alive)];
+  if(useRival)candidates.sort((a,c)=>Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)-Math.hypot(c.root.position.x-p.x,c.root.position.z-p.z));
+  else candidates.sort((a,c)=>(a===player?-100:0)-(c===player?-100:0)||Math.hypot(a.root.position.x-p.x,a.root.position.z-p.z)-Math.hypot(c.root.position.x-p.x,c.root.position.z-p.z));
+  target=candidates[0];targetX=target.root.position.x;targetZ=target.root.position.z;targetVX=target.vx||0;targetVZ=target.vz||0;
+  const phase=modeState.time*.9+b.aiId*1.7;
+  targetX+=targetVX*.34+Math.cos(phase)*2.5;targetZ+=targetVZ*.34+Math.sin(phase)*2.5;
+ }
+ if(b.stun<=0){
+  const dx=targetX-p.x,dz=targetZ-p.z,dist=Math.hypot(dx,dz)||.001,desired=Math.atan2(dx,dz);
+  let turn=desired-b.root.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+  b.root.rotation.y+=(Math.max(-2.8*dt,Math.min(2.8*dt,turn)));
+  const throttle=radius>28?1:dist>4.5?1:.52,accel=radius>28?34:25;
+  b.vx+=(Math.sin(b.root.rotation.y)*accel*throttle)*dt;b.vz+=(Math.cos(b.root.rotation.y)*accel*throttle)*dt;
+ }
+ const max=15.5+(b.aiId%2)*1.8,speed=Math.hypot(b.vx,b.vz);
+ if(speed>max){b.vx*=max/speed;b.vz*=max/speed}
+ const drag=Math.exp((b.stun>0?-2.8:-1.12)*dt);b.vx*=drag;b.vz*=drag;
+ p.x+=b.vx*dt;p.z+=b.vz*dt;
+}
+function resolveBumperCollisions(dt){
+ const cars=[player,...bots.filter(b=>b.alive)];
+ for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
+  const a=cars[i],b=cars[j],contact=bumperContact(a,b);if(!contact)continue;
+  const invA=1/Math.max(.65,Math.min(2.4,a.mass||1)),invB=1/Math.max(.65,Math.min(2.4,b.mass||1)),sum=invA+invB;
+  const correction=Math.max(0,contact.depth-.025)*.84/sum;
+  a.root.position.x-=contact.nx*correction*invA;a.root.position.z-=contact.nz*correction*invA;
+  b.root.position.x+=contact.nx*correction*invB;b.root.position.z+=contact.nz*correction*invB;
+  const avx=a.vx||0,avz=a.vz||0,bvx=b.vx||0,bvz=b.vz||0,relative=(bvx-avx)*contact.nx+(bvz-avz)*contact.nz;
+  if(relative<0){
+   const impulse=-(1+.62)*relative/sum;
+   a.vx=avx-contact.nx*impulse*invA;a.vz=avz-contact.nz*impulse*invA;
+   b.vx=bvx+contact.nx*impulse*invB;b.vz=bvz+contact.nz*impulse*invB;
+  }
+  if(modeState)modeState.bumpCount=(modeState.bumpCount||0)+1;
+  if((a.bumpSfxCooldown||0)<=0||(b.bumpSfxCooldown||0)<=0){playSfx("hit");a.bumpSfxCooldown=.28;b.bumpSfxCooldown=.28}
+ }
+}
 function updateBots(dt){
  for(const b of bots){
   if(!b.alive)continue;b.stun=Math.max(0,b.stun-dt);b.bumpCooldown=Math.max(0,(b.bumpCooldown||0)-dt);b.planTimer=Math.max(0,(b.planTimer||0)-dt);
