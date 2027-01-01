@@ -1257,15 +1257,16 @@ function applyGeneratedArt(){
   el.classList.add("art-loaded");
  });
 }
-async function loadGeneratedArt(){
+async async function loadGeneratedArt(){
  try{
-  const parts=await Promise.all([1,2,3].map(n=>fetch("assets/art-atlas-part-"+n+".txt",{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("missing artwork part "+n);return r.text()})));
-  generatedArtAtlas="data:image/webp;base64,"+parts.join("").replace(/\s+/g,"");
-  applyGeneratedArt();
+  const response=await fetch("assets/game-art-atlas.svg",{cache:"force-cache"});
+  if(!response.ok)throw new Error("art atlas HTTP "+response.status);
+  const image=new Image();image.src="assets/game-art-atlas.svg";await image.decode();
+  generatedArtAtlas=image.src;applyGeneratedArt();
   document.documentElement.dataset.gameArt="loaded";
  }catch(e){
   document.documentElement.dataset.gameArt="fallback";
-  console.warn("Cars Arena AI artwork could not be loaded:",e);
+  console.warn("Cars Arena artwork could not be loaded:",e);
  }
 }
 function setModeSelection(categoryId=null){
